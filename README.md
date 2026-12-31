@@ -3,10 +3,13 @@
 **Live:** https://deeproot.vercel.app · **Repo:** https://github.com/passionaku/deeproot
 
 DeepRoot memandu membongkar masalah sampai ke prinsip paling dasar lewat kanvas
-bertahap 11 tahap (Stage 0–10): Problem Intake → Assumption Extraction →
-Requirement Interrogation → Fundamental Truths → Deletion → Simplification →
-Rebuild From Zero → Acceleration & Automation → MVP Distillation → Validation
-Experiments → Final Blueprint.
+bertahap 11 tahap (Stage 0–10), **satu tahap satu halaman**: Problem Intake →
+Assumption Extraction → Requirement Interrogation → Fundamental Truths →
+Deletion → Simplification → Rebuild From Zero → Acceleration & Automation →
+MVP Distillation → Validation Experiments → Final Blueprint. Struktur ini
+menyimpang dari pengelompokan P1–P7 di PRD (yang memasangkan tahap 2–3, 4–5,
+6–7, 8–9 dalam satu halaman) atas keputusan pemilik pada 31 Des 2026, supaya
+tiap tahap punya halaman, judul, dan penjelasannya sendiri.
 
 Alih-alih chatbot yang langsung melompat ke jawaban, DeepRoot memaksa urutan
 berpikir: audit asumsi dan fakta dasar dulu, hapus yang tidak perlu, sederhanakan,
@@ -32,7 +35,7 @@ dijalankan dan diekspor (Markdown/PDF).
 4. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
    ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk blueprint dan
    tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat ulang (regenerate).
-   Di halaman Fakta Dasar ada panel **Lensa Invert — Cara Pasti Gagal**
+   Di halaman Tahap 3 (Fakta Dasar) ada panel **Lensa Invert — Cara Pasti Gagal**
    (terinspirasi metode *inversion* Charlie Munger): balik pertanyaannya menjadi
    "bagaimana cara proyek ini pasti gagal?", lalu tiap mode kegagalan yang
    diterima menjadi **pagar pengaman** di blueprint dan konteks tahap berikutnya.

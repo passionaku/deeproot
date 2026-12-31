@@ -202,8 +202,6 @@ table.mvp tr:last-child td,table.mvp tr:last-child th{border-bottom:none}
 .loading-box p{color:var(--muted);font-size:.92rem}
 .edit-form{display:grid;gap:10px}
 .edit-form label{font-size:.82rem;color:var(--muted)}
-.footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0 8px;color:var(--faint);font-size:.87rem;display:flex;gap:14px;flex-wrap:wrap}
-.footer .spacer{flex:1}
 #printDoc{display:none}
 
 /* ---------- polish: bahasa desain terang ---------- */
@@ -270,7 +268,7 @@ table.mvp tr:nth-child(even){background:#f7f9ef}
 
 /* ---------- compact: skala rapat di semua halaman (permintaan Aldy) ---------- */
 body{font-size:14.5px;line-height:1.48}
-.wrap{max-width:1180px;padding:0 16px 56px}
+.wrap{max-width:1180px;padding:0 16px 36px}
 .top-in{max-width:1180px;padding:7px 16px;gap:10px}
 .logo{font-size:1.04rem;gap:8px}
 .logo svg{width:28px;height:28px;border-radius:9px}
@@ -387,7 +385,6 @@ table.mvp th{width:152px;font-size:.82rem}
 .spinner{width:36px;height:36px;margin-bottom:10px}
 .loading-box p{font-size:.88rem}
 .edit-form{gap:8px}
-.footer{margin-top:34px;padding:16px 0 6px;font-size:.83rem;gap:10px}
 @media(max-width:820px){
   .hero{padding-top:17px}
   .title-edit input{font-size:1.06rem}
@@ -439,28 +436,31 @@ const LS_SETTINGS = "deeproot.settings.v1";
 const LS_UI = "deeproot.ui.v1";
 
 const STAGES = [
-  {n:0, name:"Problem",        page:1, desc:"Rumuskan masalahnya dulu, jangan langsung lompat ke solusi."},
-  {n:1, name:"Asumsi",         page:2, desc:"Bongkar semua asumsi yang selama ini dipercaya tanpa diuji."},
-  {n:2, name:"Requirement",    page:3, desc:"Pertanyakan setiap hal yang katanya “wajib ada”: siapa yang minta, apa buktinya?"},
-  {n:3, name:"Fakta Dasar",    page:3, desc:"Pisahkan fakta yang benar-benar pasti dari kebiasaan dan opini."},
-  {n:4, name:"Hapus",          page:4, desc:"Hapus dulu yang tidak perlu, sebelum menyederhanakan atau menambah."},
-  {n:5, name:"Sederhanakan",   page:4, desc:"Yang tersisa dibuat lebih ringkas: langkah lebih sedikit, bahasa lebih jelas."},
-  {n:6, name:"Bangun Ulang",   page:5, desc:"Susun solusi baru dari fakta dasar, bebas dari pola lama."},
-  {n:7, name:"Percepat & Otomasi", page:5, desc:"Percepat siklusnya dulu, otomasi paling akhir."},
-  {n:8, name:"MVP",            page:6, desc:"Ringkas solusi jadi versi paling kecil yang tetap menyelesaikan masalah inti."},
-  {n:9, name:"Eksperimen",     page:6, desc:"Uji asumsi paling berisiko dengan eksperimen murah sebelum membangun besar."},
-  {n:10,name:"Blueprint",      page:7, desc:"Semua tahap dirangkum jadi satu dokumen siap dibagikan."}
+  {n:0, name:"Problem",        desc:"Rumuskan masalahnya dulu, jangan langsung lompat ke solusi."},
+  {n:1, name:"Asumsi",         desc:"Bongkar semua asumsi yang selama ini dipercaya tanpa diuji."},
+  {n:2, name:"Requirement",    desc:"Pertanyakan setiap hal yang katanya “wajib ada”: siapa yang minta, apa buktinya?"},
+  {n:3, name:"Fakta Dasar",    desc:"Pisahkan fakta yang benar-benar pasti dari kebiasaan dan opini."},
+  {n:4, name:"Hapus",          desc:"Hapus dulu yang tidak perlu, sebelum menyederhanakan atau menambah."},
+  {n:5, name:"Sederhanakan",   desc:"Yang tersisa dibuat lebih ringkas: langkah lebih sedikit, bahasa lebih jelas."},
+  {n:6, name:"Bangun Ulang",   desc:"Susun solusi baru dari fakta dasar, bebas dari pola lama."},
+  {n:7, name:"Percepat & Otomasi", desc:"Percepat siklusnya dulu, otomasi paling akhir."},
+  {n:8, name:"MVP",            desc:"Ringkas solusi jadi versi paling kecil yang tetap menyelesaikan masalah inti."},
+  {n:9, name:"Eksperimen",     desc:"Uji asumsi paling berisiko dengan eksperimen murah sebelum membangun besar."},
+  {n:10,name:"Blueprint",      desc:"Semua tahap dirangkum jadi satu dokumen siap dibagikan."}
 ];
 const QUICK_STAGES = [0,1,3,4,6,8,9,10];
-const PAGE_STAGES = {1:[0],2:[1],3:[2,3],4:[4,5],5:[6,7],6:[8,9],7:[10]};
-const PAGE_TITLES = {
-  1:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Tulis masalahnya apa adanya. Hanya kolom pertama yang wajib — sisanya bantu AI memahami konteks, boleh dikosongkan."},
-  2:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
-  3:{k:"Tahap 2–3 · Requirement & Fakta Dasar", t:"Mana fakta, mana kebiasaan?", d:"Di kiri fakta dasar yang bisa dipertanggungjawabkan, di kanan asumsi paling berisiko. Requirement yang katanya wajib ada dipertanyakan satu per satu."},
-  4:{k:"Tahap 4–5 · Hapus & Sederhanakan", t:"Kurangi dulu, baru rapikan", d:"Hapus bagian yang tidak menambah nilai. Yang masih dipertahankan dibuat lebih sederhana."},
-  5:{k:"Tahap 6–7 · Bangun Ulang", t:"Solusi baru dari akar masalah", d:"Solusi disusun ulang dari fakta dasar — bukan meniru cara orang lain. Percepatan dan otomasi dievaluasi paling akhir."},
-  6:{k:"Tahap 8–9 · MVP & Eksperimen", t:"Versi terkecil + cara mengujinya", d:"MVP adalah versi paling ringkas yang tetap menyelesaikan masalah inti. Eksperimen menguji asumsi paling berisiko dengan biaya sekecil mungkin."},
-  7:{k:"Tahap 10 · Final Blueprint", t:"Blueprint akhir", d:"Rangkuman seluruh analisis dalam satu dokumen. Bisa diunduh sebagai Markdown atau dicetak jadi PDF."}
+const STAGE_TITLES = {
+  0:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Tulis masalahnya apa adanya. Hanya kolom pertama yang wajib — sisanya bantu AI memahami konteks, boleh dikosongkan."},
+  1:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
+  2:{k:"Tahap 2 · Requirement Interrogation", t:"Mana yang benar-benar wajib ada?", d:"Setiap hal yang katanya “wajib ada” dipertanyakan satu per satu: siapa yang minta, untuk apa, apa buktinya, dan apa yang terjadi kalau dihapus."},
+  3:{k:"Tahap 3 · Fundamental Truths", t:"Mana fakta, mana kebiasaan?", d:"Fakta dasar yang bisa dipertanggungjawabkan, lengkap dengan bukti dan tingkat keyakinan — bukan karena “biasanya begitu”."},
+  4:{k:"Tahap 4 · Deletion", t:"Hapus dulu yang tidak perlu", d:"Hapus bagian yang tidak menambah nilai sebelum menyederhanakan atau menambah apa pun."},
+  5:{k:"Tahap 5 · Simplification", t:"Yang tersisa, dibuat ringkas", d:"Untuk semua yang tidak dihapus: langkah lebih sedikit, kolom lebih sedikit, bahasa lebih jelas."},
+  6:{k:"Tahap 6 · Rebuild From Zero", t:"Solusi baru dari akar masalah", d:"Solusi disusun ulang dari fakta dasar — bukan meniru cara orang lain."},
+  7:{k:"Tahap 7 · Acceleration & Automation", t:"Percepat dulu, otomasi terakhir", d:"Percepat siklus proses yang sudah sederhana, baru nilai mana yang layak diotomasi."},
+  8:{k:"Tahap 8 · MVP Distillation", t:"Versi terkecil yang tetap menyelesaikan masalah inti", d:"Solusi diringkas jadi pengguna inti, masalah inti, janji inti, input, output, dan daftar yang ditunda."},
+  9:{k:"Tahap 9 · Validation Experiments", t:"Uji asumsi paling berisiko", d:"Eksperimen murah untuk membuktikan asumsi paling berisiko sebelum membangun besar."},
+  10:{k:"Tahap 10 · Final Blueprint", t:"Blueprint akhir", d:"Rangkuman seluruh analisis dalam satu dokumen. Bisa diunduh sebagai Markdown atau dicetak jadi PDF."}
 };
 const ASSUMPTION_TYPES = {
   fact:"Fakta", assumption:"Asumsi", analogy:"Analogi", industry_habit:"Kebiasaan Industri",
@@ -492,7 +492,11 @@ let settings = loadJSON(LS_SETTINGS, {source:"endpoint", endpoint:"https://api.o
 if(!settings.source) settings.source = settings.apiKey && settings.apiKey.trim() ? "byok" : "endpoint";
 function aiReady(){ return settings.source === "endpoint" || !!(settings.apiKey && settings.apiKey.trim()); }
 let projects = loadJSON(LS_PROJECTS, null);
-let ui = loadJSON(LS_UI, {view:"home", projectId:null, page:1, filter:"active"});
+let ui = loadJSON(LS_UI, {view:"home", projectId:null, stage:0, filter:"active"});
+if(ui.stage === undefined){ // migrasi posisi halaman lama P1–P7 ke tahap setara
+  ui.stage = [0,1,2,4,6,8,10][Math.min(7,Math.max(1,ui.page||1))-1];
+  delete ui.page; saveUI();
+}
 let editing = null; // {collection, id} or {collection:'new'}
 
 function loadJSON(key, fallback){
@@ -529,7 +533,13 @@ function ensureProject(p){
 }
 function acceptedFailureModes(p){ return (p.failureModes||[]).filter(i => i.status === "accepted"); }
 function stagesFor(p){ return p.mode === "quick" ? QUICK_STAGES : STAGES.map(s=>s.n); }
-function pageStages(p, page){ return PAGE_STAGES[page].filter(n => stagesFor(p).includes(n)); }
+function snapStage(p, stage){
+  const list = stagesFor(p);
+  stage = Math.min(10, Math.max(0, Number(stage)||0));
+  if(list.includes(stage)) return stage;
+  const next = list.find(n => n > stage);
+  return next !== undefined ? next : list[list.length-1];
+}
 function hasStageData(p, n){
   switch(n){
     case 0: return !!p.intake.problem.trim();
@@ -659,8 +669,9 @@ function render(){
   window.scrollTo({top:0});
 }
 function goHome(){ ui.view = "home"; saveUI(); render(); }
-function openProject(id, page){
-  ui.view = "canvas"; ui.projectId = id; ui.page = page || 1; editing = null; saveUI(); render();
+function openProject(id, stage){
+  const p = projects.find(x=>x.id===id);
+  ui.view = "canvas"; ui.projectId = id; ui.stage = p ? snapStage(p, stage||0) : 0; editing = null; saveUI(); render();
 }
 function statusLabel(p){
   if(p.archived) return "Diarsipkan";
@@ -702,10 +713,7 @@ function renderHome(){
       <p>${ui.filter==="archived" ? "Project yang kamu arsipkan akan muncul di sini." : "Mulai dari satu masalah yang paling mengganjal, atau lihat contohnya dulu."}</p>
       ${ui.filter==="archived" ? "" : `<button class="btn primary" onclick="newProject()">＋ Buat Project Baru</button> <button class="btn" onclick="openExample()">Lihat Contoh</button>`}
     </div>`}
-  <footer class="footer">
-    <span>${APP_NAME} — adaptasi kerangka first-principles dari rangkuman publik, bukan metodologi resmi perusahaan mana pun. <a href="#" onclick="openMethodology();return false;">Baca catatan metodologi</a></span>
-    <span class="spacer"></span><span>Project tersimpan otomatis di browser ini.</span>
-  </footer>`;
+`;
 }
 function projCard(p){
   const pct = progressPct(p);
@@ -730,13 +738,13 @@ function projCard(p){
 function setFilter(f){ ui.filter = f; saveUI(); renderHome(); }
 function newProject(){
   const p = blankProject("deep");
-  projects.unshift(p); saveProjects(); openProject(p.id, 1);
+  projects.unshift(p); saveProjects(); openProject(p.id, 0);
   setTimeout(()=>{ const el = $("#intake-problem"); if(el) el.focus(); }, 60);
 }
 function openExample(){
   let ex = projects.find(p => p.isExample && !p.archived);
   if(!ex){ ex = exampleProject(); projects.unshift(ex); saveProjects(); }
-  openProject(ex.id, 1);
+  openProject(ex.id, 0);
   toast("Ini contoh terisi penuh — bebas diedit, tidak butuh API key.");
 }
 function duplicateProject(id){
@@ -759,9 +767,13 @@ function deleteProject(id){
 
 /* ---------- render: canvas ---------- */
 function renderCanvas(p){
-  const page = Math.min(7, Math.max(1, ui.page));
-  const head = PAGE_TITLES[page];
+  const stage = snapStage(p, ui.stage);
+  if(stage !== ui.stage){ ui.stage = stage; saveUI(); }
+  const head = STAGE_TITLES[stage];
   const inMode = stagesFor(p);
+  const idx = inMode.indexOf(stage);
+  const prev = idx > 0 ? inMode[idx-1] : null;
+  const next = idx < inMode.length-1 ? inMode[idx+1] : null;
   $("#app").innerHTML = `
   <div class="canvas-head">
     <button class="btn small back" onclick="goHome()">← Project</button>
@@ -777,17 +789,17 @@ function renderCanvas(p){
     </div>
   </div>
   <p class="mode-desc">${p.mode==="deep"
-    ? "Deep Mode: 11 tahap penuh, termasuk audit requirement dan evaluasi percepatan/otomasi. Untuk masalah mahal atau kompleks."
+    ? "Deep Mode: 11 tahap penuh, satu tahap satu halaman. Untuk masalah mahal atau kompleks."
     : "Quick Mode: jalur ringkas Problem → Asumsi → Fakta Dasar → Hapus → Bangun Ulang → MVP → Eksperimen → Blueprint. Bisa pindah ke Deep kapan saja, data tidak hilang."}</p>
-  <nav class="stages" aria-label="Kemajuan 11 tahap">
+  <nav class="stages" aria-label="Kemajuan tahap">
     <div class="stages-track">
-      ${STAGES.map(s=>{
-        const skipped = !inMode.includes(s.n);
-        const done = !skipped && hasStageData(p, s.n);
-        const now = pageStages(p, page).includes(s.n);
-        return `<button class="stage-dot ${done?"done":""} ${now?"now":""} ${skipped?"skip":""}"
-          onclick="gotoPage(${s.page})" title="Tahap ${s.n}: ${s.name}${skipped?" (dilewati di Quick Mode)":""}">
-          <span class="dot">${done && !now ? "✓" : s.n}</span><span class="nm">${s.name}</span></button>`;
+      ${inMode.map(n=>{
+        const s = STAGES[n];
+        const done = hasStageData(p, n);
+        const now = n === stage;
+        return `<button class="stage-dot ${done?"done":""} ${now?"now":""}"
+          onclick="gotoStage(${n})" title="Tahap ${n}: ${s.name}" ${now?'aria-current="step"':""}>
+          <span class="dot">${done && !now ? "✓" : n}</span><span class="nm">${s.name}</span></button>`;
       }).join("")}
     </div>
     <div class="progress" style="margin-top:8px"><i style="width:${progressPct(p)}%"></i></div>
@@ -797,19 +809,18 @@ function renderCanvas(p){
     <h2>${head.t}</h2>
     <p>${head.d}</p>
   </div>
-  <div id="pageBody">${pageHTML(p, page)}</div>
+  <div id="pageBody">${stageHTML(p, stage)}</div>
   <div class="nav-row">
-    ${page>1?`<button class="btn" onclick="gotoPage(${page-1})">← Kembali</button>`:""}
+    ${prev !== null?`<button class="btn" onclick="gotoStage(${prev})">← Sebelumnya: ${STAGES[prev].name}</button>`:""}
     <span class="spacer"></span>
-    ${page<7?`<button class="btn primary" id="nextBtn" onclick="nextPage()">${nextLabel(p,page)} →</button>`
+    ${next !== null?`<button class="btn primary" id="nextBtn" onclick="nextStage()">${nextLabel(p,stage,next)} →</button>`
             :`<button class="btn" onclick="goHome()">Selesai — ke Daftar Project</button>`}
   </div>`;
 }
-function nextLabel(p, page){
-  const next = pageStages(p, page+1);
-  const needGen = next.some(n => n>0 && !hasStageData(p,n));
-  if(page===1) return "Mulai Analisis";
-  return needGen && aiReady() ? "Lanjut & Buat dengan AI" : "Lanjut";
+function nextLabel(p, stage, next){
+  if(stage===0) return "Mulai Analisis";
+  const needGen = next > 0 && !hasStageData(p,next);
+  return needGen && aiReady() ? `Berikutnya & Buat ${STAGES[next].name} dengan AI` : `Berikutnya: ${STAGES[next].name}`;
 }
 function renameProject(v){
   const p = cur(); if(!p) return;
@@ -817,14 +828,14 @@ function renameProject(v){
 }
 function setMode(mode){
   const p = cur(); if(!p || p.mode===mode) return;
-  p.mode = mode; touch(p); renderCanvas(p);
+  p.mode = mode; ui.stage = snapStage(p, ui.stage); saveUI(); touch(p); renderCanvas(p);
   toast(mode==="deep" ? "Deep Mode aktif: 11 tahap penuh. Data yang sudah ada tetap tersimpan."
                        : "Quick Mode aktif: jalur ringkas. Data tahap Deep tetap tersimpan.");
 }
-function gotoPage(page){
+function gotoStage(stage){
   const p = cur(); if(!p) return;
   syncIntake(p);
-  ui.page = page; editing = null; saveUI(); renderCanvas(p);
+  ui.stage = snapStage(p, stage); editing = null; saveUI(); renderCanvas(p);
 }
 function syncIntake(p){
   const get = id => { const el = document.getElementById(id); return el ? el.value : null; };
@@ -837,16 +848,20 @@ function syncIntake(p){
 }
 function markBlueprintDirty(p){ if(p.blueprint) p.blueprintDirty = true; }
 
-/* ---------- halaman P1–P7 ---------- */
-function pageHTML(p, page){
-  switch(page){
-    case 1: return pageProblem(p);
-    case 2: return pageAssumptions(p);
+/* ---------- halaman per tahap (satu tahap satu halaman) ---------- */
+function stageHTML(p, stage){
+  switch(stage){
+    case 0: return pageProblem(p);
+    case 1: return pageAssumptions(p);
+    case 2: return pageRequirements(p);
     case 3: return pageTruths(p);
-    case 4: return pageDeleteSimplify(p);
-    case 5: return pageRebuild(p);
-    case 6: return pageMvpExperiments(p);
-    case 7: return pageBlueprint(p);
+    case 4: return pageDelete(p);
+    case 5: return pageSimplify(p);
+    case 6: return pageRebuild(p);
+    case 7: return pageAccelerate(p);
+    case 8: return pageMvp(p);
+    case 9: return pageExperiments(p);
+    case 10: return pageBlueprint(p);
   }
   return "";
 }
@@ -916,7 +931,7 @@ async function answerClarification(){
   syncIntake(p);
   p.clarification.answer = v; touch(p);
   await generatePage([1], false);
-  if(hasStageData(p,1)) gotoPage(2); else renderCanvas(p);
+  if(hasStageData(p,1)) gotoStage(1); else renderCanvas(p);
 }
 
 function pageAssumptions(p){
@@ -925,11 +940,16 @@ function pageAssumptions(p){
     : emptyStage("AI akan mengekstrak asumsi eksplisit dan tersembunyi dari rumusan masalahmu, lengkap dengan tipe dan skor risikonya.")}
   ${addItemBar("assumptions")}`;
 }
+function pageRequirements(p){
+  return `${genToolbar(p,[2],"Audit Requirement dengan AI")}
+  ${p.requirements.length ? `<div class="cards">${p.requirements.map(r=>itemCard("requirements",r)).join("")}</div>`
+    : emptyStage("Belum ada requirement yang diaudit. AI akan mengumpulkan semua hal yang diklaim wajib ada, lalu mempertanyakan pemilik, tujuan, dan buktinya satu per satu.")}
+  ${addItemBar("requirements")}`;
+}
 function pageTruths(p){
   const risky = liveItems(p.assumptions).filter(a=>a.risk>=4 || a.type==="analogy" || a.type==="industry_habit")
                                         .sort((a,b)=>b.risk-a.risk).slice(0,6);
-  const stages = pageStages(p,3);
-  return `${genToolbar(p, stages, p.mode==="deep" ? "Audit Requirement & Temukan Fakta Dasar" : "Temukan Fakta Dasar")}
+  return `${genToolbar(p,[3],"Temukan Fakta Dasar dengan AI")}
   <div class="two-col">
     <section>
       <div class="col-head"><h3>🪨 Fakta Dasar</h3><span class="count">${liveItems(p.truths).length} fakta</span></div>
@@ -949,15 +969,6 @@ function pageTruths(p){
         : emptyStage("Belum ada asumsi berisiko tinggi. Asumsi dengan skor risiko 4–5 dari Tahap 1 akan muncul di sini.")}
     </section>
   </div>
-  ${p.mode==="deep" ? `
-  <section style="margin-top:26px">
-    <div class="col-head"><h3>🧾 Audit Requirement</h3><span class="count">${liveItems(p.requirements).length} requirement dipertanyakan</span></div>
-    <p class="hint" style="margin-bottom:12px">Setiap hal yang katanya “wajib ada” harus bisa menjawab: siapa yang minta, untuk apa, apa buktinya, dan apa yang terjadi kalau dihapus.</p>
-    ${p.requirements.length ? `<div class="cards">${p.requirements.map(r=>itemCard("requirements",r)).join("")}</div>`
-      : emptyStage("Belum ada requirement yang diaudit.")}
-    ${addItemBar("requirements")}
-  </section>` : `
-  <p class="hint" style="margin-top:18px">Audit requirement hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya — data yang sudah ada tidak hilang.</p>`}
   ${invertPanel(p)}`;
 }
 function invertPanel(p){
@@ -977,28 +988,23 @@ function invertPanel(p){
     ${addItemBar("failureModes")}
   </section>`;
 }
-function pageDeleteSimplify(p){
-  const stages = pageStages(p,4);
-  return `${genToolbar(p, stages, p.mode==="deep" ? "Buat Delete List & Sederhanakan" : "Buat Delete List")}
-  <section>
-    <div class="col-head"><h3>🗑 Delete List</h3><span class="count">skor 5 = hapus sekarang · skor 1 = jangan dihapus</span></div>
-    ${p.deletions.length ? `<div class="cards">${p.deletions.map(d=>itemCard("deletions",d)).join("")}</div>`
-      : emptyStage("AI mengusulkan bagian yang sebaiknya dihapus, dijadikan opsional, ditunda, atau dipertahankan — lengkap dengan alasan dan risikonya.")}
-    ${addItemBar("deletions")}
-  </section>
-  ${p.mode==="deep" ? `
-  <section style="margin-top:26px">
-    <div class="col-head"><h3>✂ Penyederhanaan</h3><span class="count">sebelum → sesudah</span></div>
-    ${p.simplifications.length ? `<div class="cards">${p.simplifications.map(s=>itemCard("simplifications",s)).join("")}</div>`
-      : emptyStage("Untuk semua yang tidak dihapus, AI mengusulkan versi yang lebih ringkas.")}
-    ${addItemBar("simplifications")}
-  </section>` : `
-  <p class="hint" style="margin-top:18px">Tahap penyederhanaan hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya.</p>`}`;
+function pageDelete(p){
+  return `${genToolbar(p,[4],"Buat Delete List dengan AI")}
+  <div class="col-head"><h3>🗑 Delete List</h3><span class="count">skor 5 = hapus sekarang · skor 1 = jangan dihapus</span></div>
+  ${p.deletions.length ? `<div class="cards">${p.deletions.map(d=>itemCard("deletions",d)).join("")}</div>`
+    : emptyStage("AI mengusulkan bagian yang sebaiknya dihapus, dijadikan opsional, ditunda, atau dipertahankan — lengkap dengan alasan dan risikonya.")}
+  ${addItemBar("deletions")}`;
+}
+function pageSimplify(p){
+  return `${genToolbar(p,[5],"Sederhanakan dengan AI")}
+  <div class="col-head"><h3>✂ Penyederhanaan</h3><span class="count">sebelum → sesudah</span></div>
+  ${p.simplifications.length ? `<div class="cards">${p.simplifications.map(s=>itemCard("simplifications",s)).join("")}</div>`
+    : emptyStage("Untuk semua yang tidak dihapus di Tahap 4, AI mengusulkan versi yang lebih ringkas: langkah lebih sedikit, bahasa lebih jelas.")}
+  ${addItemBar("simplifications")}`;
 }
 function pageRebuild(p){
-  const stages = pageStages(p,5);
   const r = p.rebuild;
-  return `${genToolbar(p, stages, "Bangun Ulang Solusi dengan AI")}
+  return `${genToolbar(p,[6],"Bangun Ulang Solusi dengan AI")}
   ${r ? `<div class="panel">
       <div class="reframe" style="margin-bottom:14px"><div class="lbl">Solusi yang dibangun ulang</div><p>${esc(r.summary)}</p></div>
       ${r.coreFunction?`<p class="detail" style="color:var(--muted)"><b style="color:var(--text)">Fungsi intinya:</b> ${esc(r.coreFunction)}</p>`:""}
@@ -1008,15 +1014,14 @@ function pageRebuild(p){
       <div style="margin-top:16px"><button class="btn small" onclick="editRebuild()">✎ Edit Solusi Ini</button></div>
       <div id="rebuildEdit"></div>
     </div>`
-    : emptyStage("Berbekal fakta dasar dan delete list, AI menyusun solusi baru tanpa terikat pola lama — lengkap dengan alasan kenapa berbeda.")}
-  ${p.mode==="deep" ? `
-  <section style="margin-top:8px">
-    <div class="col-head"><h3>⚡ Percepat, Lalu Otomasi</h3><span class="count">otomasi selalu paling akhir</span></div>
-    ${p.accelerate.length ? `<div class="cards">${p.accelerate.map(a=>itemCard("accelerate",a)).join("")}</div>`
-      : emptyStage("Setelah solusi sederhana, baru dievaluasi cara mempercepat siklusnya — dan terakhir, mana yang layak diotomasi.")}
-    ${addItemBar("accelerate")}
-  </section>` : `
-  <p class="hint" style="margin-top:6px">Evaluasi percepatan &amp; otomasi hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya.</p>`}`;
+    : emptyStage("Berbekal fakta dasar dan delete list, AI menyusun solusi baru tanpa terikat pola lama — lengkap dengan alasan kenapa berbeda.")}`;
+}
+function pageAccelerate(p){
+  return `${genToolbar(p,[7],"Evaluasi Percepatan & Otomasi")}
+  <div class="col-head"><h3>⚡ Percepat, Lalu Otomasi</h3><span class="count">otomasi selalu paling akhir</span></div>
+  ${p.accelerate.length ? `<div class="cards">${p.accelerate.map(a=>itemCard("accelerate",a)).join("")}</div>`
+    : emptyStage("Setelah solusi sederhana, baru dievaluasi cara mempercepat siklusnya — dan terakhir, mana yang layak diotomasi. Jangan mengotomasi kekacauan.")}
+  ${addItemBar("accelerate")}`;
 }
 function editRebuild(){
   const p = cur(); if(!p || !p.rebuild) return;
@@ -1040,9 +1045,9 @@ function saveRebuild(){
   };
   markBlueprintDirty(p); touch(p); renderCanvas(p); toast("Solusi diperbarui.");
 }
-function pageMvpExperiments(p){
+function pageMvp(p){
   const m = p.mvp;
-  return `${genToolbar(p,[8,9],"Distilasi MVP & Susun Eksperimen")}
+  return `${genToolbar(p,[8],"Distilasi MVP dengan AI")}
   <section>
     <div class="col-head"><h3>🎯 MVP Scope</h3><span class="count">versi terkecil yang tetap menyelesaikan masalah inti</span></div>
     ${m ? `<div class="panel" style="padding:6px 20px"><table class="mvp">
@@ -1056,13 +1061,14 @@ function pageMvpExperiments(p){
     <div style="padding:12px 0"><button class="btn small" onclick="editMvp()">✎ Edit MVP</button></div>
     <div id="mvpEdit"></div></div>`
     : emptyStage("Solusi yang dibangun ulang diringkas jadi pengguna inti, masalah inti, janji inti, input, output, dan daftar yang ditunda.")}
-  </section>
-  <section style="margin-top:22px">
-    <div class="col-head"><h3>🧪 Eksperimen Validasi</h3><span class="count">diurutkan dari asumsi paling berisiko</span></div>
-    ${p.experiments.length ? `<div class="cards">${p.experiments.map(e=>itemCard("experiments",e)).join("")}</div>`
-      : emptyStage("Rencana uji murah untuk asumsi paling berisiko: hipotesis, cara uji, metrik, dan durasi.")}
-    ${addItemBar("experiments")}
   </section>`;
+}
+function pageExperiments(p){
+  return `${genToolbar(p,[9],"Susun Eksperimen dengan AI")}
+  <div class="col-head"><h3>🧪 Eksperimen Validasi</h3><span class="count">diurutkan dari asumsi paling berisiko</span></div>
+  ${p.experiments.length ? `<div class="cards">${p.experiments.map(e=>itemCard("experiments",e)).join("")}</div>`
+    : emptyStage("Rencana uji murah untuk asumsi paling berisiko: hipotesis, cara uji, metrik, dan durasi.")}
+  ${addItemBar("experiments")}`;
 }
 function editMvp(){
   const p = cur(); if(!p || !p.mvp) return;
@@ -1639,7 +1645,7 @@ async function generateStage(p, stage){
 async function generateInvert(){
   const p = cur(); if(!p) return;
   syncIntake(p);
-  if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoPage(1); return; }
+  if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoStage(0); return; }
   if((p.failureModes||[]).length && !confirm("Buat ulang akan mengganti daftar mode kegagalan saat ini, termasuk edit manual di panel Lensa Invert. Lanjut?")) return;
   try{
     showLoading("Lensa Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
@@ -1664,14 +1670,14 @@ Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","dange
 async function generatePage(stages, isRegenerate){
   const p = cur(); if(!p) return;
   syncIntake(p);
-  if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoPage(1); return; }
+  if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoStage(0); return; }
   if(isRegenerate && !confirm("Buat ulang akan mengganti isi tahap ini, termasuk edit manual di tahap tersebut. Lanjut?")) return;
   try{
     for(const stage of stages){
       showLoading(`Tahap ${stage}: ${STAGES[stage].name}`, STAGES[stage].desc);
       const result = await generateStage(p, stage);
       if(result === "clarification"){
-        hideLoading(); gotoPage(1);
+        hideLoading(); gotoStage(0);
         toast("AI butuh klarifikasi singkat dulu sebelum lanjut.");
         return;
       }
@@ -1683,23 +1689,25 @@ async function generatePage(stages, isRegenerate){
     toast(err.message || "Gagal menghubungi AI.", true);
   }
 }
-async function nextPage(){
+async function nextStage(){
   const p = cur(); if(!p) return;
   syncIntake(p);
-  if(ui.page === 1 && !p.intake.problem.trim()){
+  if(ui.stage === 0 && !p.intake.problem.trim()){
     toast("Kolom masalah wajib diisi dulu ya.", true);
     const el = $("#intake-problem"); if(el) el.focus();
     return;
   }
-  const target = ui.page + 1;
-  const stages = pageStages(p, target).filter(n => n > 0 && !hasStageData(p, n));
-  if(stages.length && aiReady()){
-    const before = ui.page;
-    await generatePage(stages, false);
-    if(ui.page !== before) return; // diarahkan ke klarifikasi
-    if(stages.some(n => !hasStageData(p,n))) return; // gagal, tetap di halaman ini
+  const list = stagesFor(p);
+  const idx = list.indexOf(snapStage(p, ui.stage));
+  const target = list[idx+1];
+  if(target === undefined) return;
+  if(target > 0 && !hasStageData(p,target) && aiReady()){
+    const before = ui.stage;
+    await generatePage([target], false);
+    if(ui.stage !== before) return; // diarahkan ke klarifikasi
+    if(!hasStageData(p,target)) return; // gagal, tetap di halaman ini
   }
-  gotoPage(target);
+  gotoStage(target);
 }
 
 /* ---------- modal: pengaturan AI & metodologi ---------- */
@@ -1823,7 +1831,7 @@ function openMethodology(){
     <h2>Tentang Metodologi</h2>
     <p class="sub">${APP_NAME} mengoperasionalkan penalaran prinsip pertama (first principles reasoning): membongkar masalah sampai ke fakta paling dasar, lalu membangun solusi dari sana — bukan meniru cara kompetitor (reasoning by analogy).</p>
     <h3>Alur 11 tahap</h3>
-    <p>Problem → Asumsi → Requirement → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint. Urutannya disengaja: tidak ada jalan pintas langsung ke jawaban, penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
+    <p>Problem → Asumsi → Requirement → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint, satu tahap satu halaman. Urutannya disengaja: tidak ada jalan pintas langsung ke jawaban, penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
     <h3>Lima prinsip pegangan</h3>
     <ul>
       <li>Jangan mulai dari solusi yang sudah ada — mulai dari fungsi/tujuan dasarnya.</li>
