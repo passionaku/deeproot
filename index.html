@@ -975,8 +975,7 @@ function pageProblem(p){
         <textarea id="intake-constraints" rows="2" placeholder="Contoh: budget terbatas, tim hanya 2 orang, harus jalan bulan ini">${esc(i.constraints)}</textarea>
       </div>
     </div>
-  </div>
-  <p class="hint">Tidak ada tombol “langsung ke jawaban” di ${APP_NAME} — solusinya dibangun setelah asumsi dan fakta dasarnya jelas. Itu memang intinya.</p>`;
+  </div>`;
 }
 async function answerClarification(){
   const p = cur(); if(!p) return;
@@ -1885,7 +1884,7 @@ function openMethodology(){
     <h2>Tentang Metodologi</h2>
     <p class="sub">${APP_NAME} mengoperasionalkan penalaran prinsip pertama (first principles reasoning): membongkar masalah sampai ke fakta paling dasar, lalu membangun solusi dari sana — bukan meniru cara kompetitor (reasoning by analogy).</p>
     <h3>Alur 11 tahap</h3>
-    <p>Problem → Asumsi → Requirement → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint, satu tahap satu halaman. Urutannya disengaja: tidak ada jalan pintas langsung ke jawaban, penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
+    <p>Problem → Asumsi → Requirement → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint, satu tahap satu halaman. Urutannya disengaja: penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
     <h3>Lima prinsip pegangan</h3>
     <ul>
       <li>Jangan mulai dari solusi yang sudah ada — mulai dari fungsi/tujuan dasarnya.</li>
