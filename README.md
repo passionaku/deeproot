@@ -130,3 +130,16 @@ perusahaan mana pun, dan DeepRoot tidak berafiliasi dengan mereka. Panel Lensa I
 terinspirasi metode *inversion* Charlie Munger ("invert, always invert") dan
 disebut apa adanya di dalam produk. Catatan yang sama tampil di dalam produk
 lewat menu **Tentang Metodologi**.
+
+## PWA & mobile
+
+DeepRoot adalah Progressive Web App: ada `manifest.webmanifest`, ikon
+(`icon.svg` + ikon PNG 192/512/maskable tertanam di manifest), dan service
+worker `sw.js` yang meng-cache app shell (index, manifest, ikon) supaya
+aplikasi tetap terbuka offline. Panggilan AI (`/api/chat` dan endpoint BYOK)
+selalu lewat network dan tidak pernah di-cache; analisis AI tetap butuh
+koneksi. Project tersimpan di localStorage perangkat masing-masing.
+
+Cara instal: buka https://deeproot.vercel.app di Chrome/Edge lalu pilih
+"Instal aplikasi" / "Tambahkan ke layar utama" (Android: menu ⋮ → Instal
+aplikasi; iPhone Safari: Bagikan → Tambahkan ke Layar Utama).
