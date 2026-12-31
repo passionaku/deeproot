@@ -267,8 +267,8 @@ table.mvp tr:nth-child(even){background:#f7f9ef}
 
 /* ---------- compact: skala rapat di semua halaman (permintaan Aldy) ---------- */
 body{font-size:14.5px;line-height:1.48}
-.wrap{max-width:1180px;padding:0 16px 36px}
-.top-in{max-width:1180px;padding:7px 16px;gap:10px}
+.wrap{max-width:1020px;padding:0 16px 36px}
+.top-in{max-width:1020px;padding:8px 16px;gap:8px}
 .logo{font-size:1.04rem;gap:8px}
 .logo svg{width:28px;height:28px;border-radius:9px}
 .logo small{font-size:.57rem}
@@ -279,7 +279,7 @@ body{font-size:14.5px;line-height:1.48}
 .hero p{margin-top:9px;font-size:.97rem;max-width:780px}
 .hero-cta{gap:8px;margin-top:0}
 .hero-cta .btn{padding:8px 17px;font-size:.93rem}
-.section-head{gap:10px;margin:18px 0 10px}
+.section-head{gap:10px;margin:22px 0 12px}
 .section-head h2{font-size:1.1rem}
 .seg button{padding:5px 13px;font-size:.85rem}
 .home-filter{margin-left:auto;flex:none}
@@ -292,6 +292,12 @@ body{font-size:14.5px;line-height:1.48}
 .fab[hidden]{display:none}
 .icon-btn{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .icon-btn svg{display:block}
+.top-actions{margin-left:0}
+.top .btn.small{min-height:36px;display:inline-flex;align-items:center}
+.home-filter button{min-height:30px}
+.logo{text-align:left}
+.logo span{text-align:left;line-height:1.15}
+.fab{right:max(18px,calc((100vw - 1020px)/2 + 16px))}
 .proj-grid{margin-bottom:84px}
 .empty{margin-bottom:84px}
 #exampleBtn .lbl-short{display:none}
@@ -305,15 +311,15 @@ body{font-size:14.5px;line-height:1.48}
   .home-filter button{padding:5px 11px;min-height:36px}
   .top-actions{flex-basis:100%;justify-content:flex-end;margin-left:0}
 }
-.proj-grid{grid-template-columns:repeat(3,1fr);gap:11px}
-@media(max-width:900px){.proj-grid{grid-template-columns:repeat(2,1fr)}}
+.proj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.proj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.proj-grid{grid-template-columns:1fr}}
 .proj{padding:13px 14px;gap:6px;border-radius:13px}
 .proj h3{font-size:.98rem}
 .proj .meta{font-size:.79rem}
 .proj .prob{font-size:.86rem}
 .proj .row{gap:5px;padding-top:4px}
-.proj .row .btn{padding:4px 10px;font-size:.8rem}
+.proj .row .btn{padding:4px 12px;font-size:.8rem;min-height:32px;display:inline-flex;align-items:center}
 .badge{font-size:.67rem;padding:2px 8px}
 .progress{height:6px}
 .empty{padding:24px 18px}
