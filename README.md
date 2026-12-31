@@ -44,7 +44,7 @@ dijalankan dan diekspor (Markdown/PDF).
    Quality Score (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,
-duplikat, arsip, dan hapus permanen tersedia dari halaman utama. Tidak ada login.
+duplikat dan hapus permanen tersedia dari halaman utama. Tidak ada login.
 Data project tidak meninggalkan browser kecuali isi tahap yang sedang dibuat AI,
 yang dikirim ke sumber AI pilihan pengguna (endpoint DeepRoot atau endpoint
 API key sendiri).
@@ -107,7 +107,7 @@ Truths + 5 Whys + confidence), F5 (Delete Mode + Deletion Score), F6
 (Simplification before → after), F7 (Rebuild-From-Zero), F9 (MVP Distiller),
 F10 (Validation Experiments), F11 (Final Blueprint + ekspor Markdown/PDF +
 Quality Score), F12 (accept/edit/reject di semua tahap), F13 (toggle Quick/Deep),
-dan F14 (manajemen project: autosave, duplikat, arsip, hapus permanen).
+dan F14 (manajemen project: autosave, duplikat, hapus permanen).
 
 Stage 2 (Requirement Interrogation) dan Stage 7 (Acceleration & Automation)
 tampil sebagai bagian alur Deep Mode; ekspor audit requirement terpisah adalah V2.
