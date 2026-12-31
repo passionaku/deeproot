@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepRoot — First Principles Problem-Solving Engine</title>
+<meta name="description" content="DeepRoot memandu membongkar masalah sampai ke fakta dasar, menghapus yang tidak perlu, lalu membangun solusi sederhana yang siap diuji.">
+<meta name="theme-color" content="#0a120d">
+<style>
+:root{
+  --bg:#0a120d; --bg2:#0e1811; --panel:#121d15; --panel2:#16241a; --panel3:#1b2c20;
+  --line:#24382a; --line2:#2e4a37;
+  --text:#e9f2e7; --muted:#a7bda9; --faint:#7d957f;
+  --lime:#b7e04c; --lime2:#93c232; --lime-ink:#16240a;
+  --amber:#f2b63c; --red:#f0765c; --teal:#4fd1b5; --sky:#6fc3df;
+  --radius:14px; --radius-s:10px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1100px 520px at 85% -10%,#1a2f1e 0%,transparent 60%),radial-gradient(800px 420px at -10% 0%,#14251a 0%,transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;font-size:15.5px;min-height:100vh}
+a{color:var(--lime)}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line2);border-radius:var(--radius-s);padding:10px 12px;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--lime2);outline-offset:1px;border-color:transparent}
+textarea{resize:vertical;min-height:64px}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+.hint{color:var(--faint);font-size:.85rem;font-weight:400}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 90px}
+header.top{position:sticky;top:0;z-index:40;background:rgba(10,18,13,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.22rem;letter-spacing:.2px;color:var(--text);text-decoration:none;background:none;border:none;padding:0}
+.logo svg{flex:none}
+.logo small{display:block;font-size:.66rem;font-weight:600;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel3);color:var(--text);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font-weight:600;font-size:.92rem;transition:background .15s,transform .1s;text-decoration:none}
+.btn:hover{background:#223829}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.btn.primary:hover{background:#c6ec68}
+.btn.amber{background:var(--amber);color:#2a1c02;border-color:var(--amber)}
+.btn.danger{color:var(--red);border-color:#5a3128}
+.btn.danger:hover{background:#2c1a15}
+.btn.small{padding:5px 12px;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+.hero{padding:44px 0 8px;max-width:820px}
+.eyebrow{color:var(--lime);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.74rem;margin-bottom:12px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.14;font-weight:800}
+.hero h1 .hl{color:var(--lime)}
+.hero p{color:var(--muted);margin-top:14px;font-size:1.05rem;max-width:680px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero-cta .btn{padding:12px 22px;font-size:1rem}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0 6px}
+.step3{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.step3 .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font-weight:800;align-items:center;justify-content:center;font-size:.85rem;margin-bottom:9px}
+.step3 h3{font-size:1rem;margin-bottom:4px}
+.step3 p{color:var(--muted);font-size:.9rem}
+.section-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:36px 0 14px}
+.section-head h2{font-size:1.25rem}
+.section-head .spacer{flex:1}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;padding:3px}
+.seg button{background:transparent;border:none;color:var(--muted);padding:6px 15px;border-radius:999px;font-weight:600;font-size:.88rem}
+.seg button.on{background:var(--lime);color:var(--lime-ink)}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.proj{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:9px}
+.proj:hover{border-color:var(--line2)}
+.proj h3{font-size:1.05rem;line-height:1.35}
+.proj .meta{color:var(--faint);font-size:.83rem}
+.proj .prob{color:var(--muted);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.proj .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:6px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);text-transform:uppercase}
+.badge.lime{color:var(--lime-ink);background:var(--lime);border-color:var(--lime)}
+.badge.amber{color:#2a1c02;background:var(--amber);border-color:var(--amber)}
+.badge.outline-lime{color:var(--lime);border-color:var(--lime2)}
+.progress{height:7px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--lime2),var(--lime));border-radius:99px;transition:width .4s}
+.empty{border:1.5px dashed var(--line2);border-radius:var(--radius);padding:38px 22px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--text);margin-bottom:6px}
+.empty .btn{margin-top:14px}
+/* Canvas */
+.canvas-head{padding:22px 0 4px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.canvas-head .back{flex:none;margin-top:4px}
+.title-edit{flex:1;min-width:0}
+.title-edit input{background:transparent;border:none;font-size:1.45rem;font-weight:800;padding:2px 4px;border-radius:8px}
+.title-edit input:hover,.title-edit input:focus{background:var(--panel);outline:1px solid var(--line2)}
+.saved-note{color:var(--faint);font-size:.82rem;margin-top:2px;padding-left:4px}
+.mode-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mode-desc{color:var(--faint);font-size:.85rem}
+.stages{position:sticky;top:57px;z-index:30;background:rgba(10,18,13,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:16px 0 20px}
+.stages-track{display:flex;gap:2px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.stage-dot{flex:1 0 auto;min-width:74px;background:none;border:none;color:var(--faint);text-align:center;padding:4px 2px;border-radius:10px}
+.stage-dot .dot{width:26px;height:26px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;background:var(--bg2);color:var(--muted)}
+.stage-dot .nm{font-size:.68rem;font-weight:600;line-height:1.2;display:block}
+.stage-dot.done .dot{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.stage-dot.done{color:var(--muted)}
+.stage-dot.now .dot{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 3px rgba(242,182,60,.18)}
+.stage-dot.now{color:var(--text)}
+.stage-dot.skip{opacity:.38}
+.stage-dot:hover{background:var(--panel2)}
+.page-head{margin:4px 0 16px}
+.page-head .kicker{color:var(--amber);font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.page-head h2{font-size:1.6rem;margin:3px 0 5px}
+.page-head p{color:var(--muted);max-width:760px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.panel h3{margin-bottom:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field.full{grid-column:1/-1}
+.callout{border:1px solid #5a4a1e;background:#211b0d;border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.callout h3{color:var(--amber);margin-bottom:5px;font-size:1rem}
+.callout p{color:#e8dcc0}
+.reframe{border-left:4px solid var(--lime);background:var(--panel2);border-radius:0 var(--radius) var(--radius) 0;padding:15px 18px;margin-bottom:16px}
+.reframe .lbl{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.reframe p{font-size:1.06rem;font-weight:600}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.toolbar .spacer{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:9px}
+.card.rejected{opacity:.5}
+.card.rejected .stmt{text-decoration:line-through}
+.card.accepted{border-color:var(--lime2)}
+.card .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card .stmt{font-weight:650;font-size:1rem;line-height:1.45}
+.card .detail{color:var(--muted);font-size:.9rem}
+.card .detail b{color:var(--text);font-weight:650}
+.card .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:5px;border-top:1px solid var(--line)}
+.act{background:var(--bg2);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:.83rem;font-weight:600}
+.act:hover{color:var(--text)}
+.act.on-accept{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.act.on-reject{background:var(--red);color:#2a0f08;border-color:var(--red)}
+.score{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:800;padding:3px 9px;border-radius:999px}
+.score.s1{background:#1d3320;color:#8fd694}.score.s2{background:#27401f;color:#b7e04c}
+.score.s3{background:#3d3413;color:#f2d06b}.score.s4{background:#43300f;color:#f2b63c}
+.score.s5{background:#46221a;color:#f59a83}
+.type-badge{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.tb-fact{background:#17352b;color:#4fd1b5}.tb-assumption{background:#3d3413;color:#f2d06b}
+.tb-analogy{background:#3a2a12;color:#f0a860}.tb-industry_habit{background:#46221a;color:#f59a83}
+.tb-preference{background:#22331f;color:#a9d18a}.tb-constraint{background:#1d2f3a;color:#6fc3df}
+.tb-requirement{background:#2c2f14;color:#d8e07a}
+.whys{margin:2px 0 0 2px;padding-left:16px;color:var(--muted);font-size:.88rem;border-left:2px solid var(--line2)}
+.whys li{margin:3px 0}
+.ba{display:grid;gap:8px}
+.ba .side{border-radius:var(--radius-s);padding:10px 12px;font-size:.93rem}
+.ba .before{background:#241a12;border:1px solid #4a3421}
+.ba .after{background:#16281a;border:1px solid var(--lime2)}
+.ba .lbl{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:3px}
+.ba .before .lbl{color:#f0a860}.ba .after .lbl{color:var(--lime)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.col-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.col-head h3{font-size:1.08rem}
+.col-head .count{color:var(--faint);font-size:.85rem}
+.stack{display:grid;gap:12px}
+table.mvp{width:100%;border-collapse:collapse}
+table.mvp th,table.mvp td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+table.mvp th{width:180px;color:var(--lime);font-size:.85rem;letter-spacing:.03em}
+table.mvp tr:last-child td,table.mvp tr:last-child th{border-bottom:none}
+.flow-list{counter-reset:fl;list-style:none;display:grid;gap:8px;margin-top:8px}
+.flow-list li{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius-s);padding:10px 13px 10px 46px;position:relative}
+.flow-list li::before{counter-increment:fl;content:counter(fl);position:absolute;left:12px;top:9px;width:23px;height:23px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.nav-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center}
+.nav-row .spacer{flex:1}
+.nav-row .btn{padding:12px 24px;font-size:1rem}
+.doc{overflow-x:auto;background:#f7f5ec;color:#1c2419;border-radius:var(--radius);padding:34px 36px;box-shadow:var(--shadow)}
+.doc h1{font-size:1.55rem;line-height:1.25;margin-bottom:4px}
+.doc .doc-sub{color:#5c6b58;margin-bottom:20px;font-size:.92rem}
+.doc h2{font-size:1.12rem;margin:24px 0 9px;padding-bottom:5px;border-bottom:2px solid #dfe3d2;color:#24351c}
+.doc p{margin:7px 0}
+.doc ul{margin:7px 0 7px 20px}
+.doc li{margin:4px 0}
+.doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+.doc th,.doc td{border:1px solid #d5dac6;padding:8px 10px;text-align:left;vertical-align:top}
+.doc th{background:#eef0e0}
+.quality{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-bottom:16px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
+.qcard .qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qcard h4{font-size:.98rem}
+.qcard p{color:var(--muted);font-size:.87rem;margin-top:6px}
+.qtotal{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#1a2c1e,#14231a);border:1px solid var(--lime2);border-radius:var(--radius);padding:18px 22px;margin-bottom:16px;flex-wrap:wrap}
+.qtotal .big{font-size:2.5rem;font-weight:800;color:var(--lime);line-height:1}
+.qtotal p{color:var(--muted);max-width:560px}
+.modal-bg{position:fixed;inset:0;background:rgba(4,8,5,.72);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:26px 14px;overflow-y:auto}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:18px;max-width:620px;width:100%;padding:26px;box-shadow:var(--shadow)}
+.modal.wide{max-width:760px}
+.modal h2{font-size:1.3rem;margin-bottom:6px}
+.modal .sub{color:var(--muted);margin-bottom:18px;font-size:.94rem}
+.modal .field{margin-bottom:15px}
+.modal .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.modal h3{margin:18px 0 7px;font-size:1.02rem;color:var(--lime)}
+.modal p,.modal li{color:var(--muted)}
+.modal ul{margin-left:19px}
+.test-result{font-size:.9rem;font-weight:600}
+.test-result.ok{color:var(--lime)}.test-result.err{color:var(--red)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel3);border:1px solid var(--lime2);color:var(--text);padding:12px 20px;border-radius:999px;z-index:120;opacity:0;pointer-events:none;transition:all .25s;box-shadow:var(--shadow);max-width:92vw;text-align:center;font-weight:600;font-size:.93rem}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--red)}
+.loading{position:fixed;inset:0;background:rgba(4,8,5,.66);z-index:110;display:flex;align-items:center;justify-content:center;padding:20px}
+.loading-box{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:30px 34px;text-align:center;max-width:420px;box-shadow:var(--shadow)}
+.spinner{width:44px;height:44px;margin:0 auto 15px;border-radius:50%;border:4px solid var(--line2);border-top-color:var(--lime);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box h3{margin-bottom:5px}
+.loading-box p{color:var(--muted);font-size:.92rem}
+.edit-form{display:grid;gap:10px}
+.edit-form label{font-size:.82rem;color:var(--muted)}
+.footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0 8px;color:var(--faint);font-size:.87rem;display:flex;gap:14px;flex-wrap:wrap}
+.footer .spacer{flex:1}
+#printDoc{display:none}
+@media(max-width:700px){.steps3{grid-template-columns:1fr}}
+@media(max-width:820px){
+  .two-col{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .stages{position:static}
+  .title-edit input{font-size:1.18rem}
+  .doc{padding:24px 18px}
+  table.mvp th{width:118px}
+  .hero{padding-top:28px}
+}
+@media print{
+  body{background:#fff}
+  header.top,.wrap,.toast,.loading,.modal-bg{display:none!important}
+  #printDoc{display:block}
+  #printDoc .doc{box-shadow:none;border-radius:0;padding:8px 2px}
+  @page{margin:16mm 14mm}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="logo" onclick="goHome()" aria-label="DeepRoot — ke daftar project">
+      <svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4v14" stroke="#b7e04c" stroke-width="4" stroke-linecap="round"/><path d="M24 18c0 6-7 7-11 12M24 18c0 7 6 8 10 13M24 18v12c0 5-3 8-7 11M24 30c0 5 3 8 7 11M24 30v14" stroke="#93c232" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="6" r="3.4" fill="#f2b63c"/></svg>
+      <span>DeepRoot<small>First Principles Engine</small></span>
+    </button>
+    <div class="top-actions">
+      <button class="btn small ghost" onclick="openMethodology()">Tentang Metodologi</button>
+      <button class="btn small" onclick="openSettings()">⚙ Pengaturan AI</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status"></div>
+<div id="loadingRoot"></div>
+<div id="printDoc"></div>
+<script>
+"use strict";
+/* ============ DeepRoot — First Principles Problem-Solving Engine ============
+   Nama produk mudah diganti: ubah APP_NAME di bawah ini.
+   (PRD memakai working title "RootLogic"; nama tampil dipilih "DeepRoot".) */
+const APP_NAME = "DeepRoot";
+const LS_PROJECTS = "deeproot.projects.v1";
+const LS_SETTINGS = "deeproot.settings.v1";
+const LS_UI = "deeproot.ui.v1";
+
+const STAGES = [
+  {n:0, name:"Problem",        page:1, desc:"Rumuskan masalahnya dulu, jangan langsung lompat ke solusi."},
+  {n:1, name:"Asumsi",         page:2, desc:"Bongkar semua asumsi yang selama ini dipercaya tanpa diuji."},
+  {n:2, name:"Requirement",    page:3, desc:"Pertanyakan setiap hal yang katanya “wajib ada”: siapa yang minta, apa buktinya?"},
+  {n:3, name:"Fakta Dasar",    page:3, desc:"Pisahkan fakta yang benar-benar pasti dari kebiasaan dan opini."},
+  {n:4, name:"Hapus",          page:4, desc:"Hapus dulu yang tidak perlu, sebelum menyederhanakan atau menambah."},
+  {n:5, name:"Sederhanakan",   page:4, desc:"Yang tersisa dibuat lebih ringkas: langkah lebih sedikit, bahasa lebih jelas."},
+  {n:6, name:"Bangun Ulang",   page:5, desc:"Susun solusi baru dari fakta dasar, bebas dari pola lama."},
+  {n:7, name:"Percepat & Otomasi", page:5, desc:"Percepat siklusnya dulu, otomasi paling akhir."},
+  {n:8, name:"MVP",            page:6, desc:"Ringkas solusi jadi versi paling kecil yang tetap menyelesaikan masalah inti."},
+  {n:9, name:"Eksperimen",     page:6, desc:"Uji asumsi paling berisiko dengan eksperimen murah sebelum membangun besar."},
+  {n:10,name:"Blueprint",      page:7, desc:"Semua tahap dirangkum jadi satu dokumen siap dibagikan."}
+];
+const QUICK_STAGES = [0,1,3,4,6,8,9,10];
+const PAGE_STAGES = {1:[0],2:[1],3:[2,3],4:[4,5],5:[6,7],6:[8,9],7:[10]};
+const PAGE_TITLES = {
+  1:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Tulis masalahnya apa adanya. Hanya kolom pertama yang wajib — sisanya bantu AI memahami konteks, boleh dikosongkan."},
+  2:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
+  3:{k:"Tahap 2–3 · Requirement & Fakta Dasar", t:"Mana fakta, mana kebiasaan?", d:"Di kiri fakta dasar yang bisa dipertanggungjawabkan, di kanan asumsi paling berisiko. Requirement yang katanya wajib ada dipertanyakan satu per satu."},
+  4:{k:"Tahap 4–5 · Hapus & Sederhanakan", t:"Kurangi dulu, baru rapikan", d:"Hapus bagian yang tidak menambah nilai. Yang masih dipertahankan dibuat lebih sederhana."},
+  5:{k:"Tahap 6–7 · Bangun Ulang", t:"Solusi baru dari akar masalah", d:"Solusi disusun ulang dari fakta dasar — bukan meniru cara orang lain. Percepatan dan otomasi dievaluasi paling akhir."},
+  6:{k:"Tahap 8–9 · MVP & Eksperimen", t:"Versi terkecil + cara mengujinya", d:"MVP adalah versi paling ringkas yang tetap menyelesaikan masalah inti. Eksperimen menguji asumsi paling berisiko dengan biaya sekecil mungkin."},
+  7:{k:"Tahap 10 · Final Blueprint", t:"Blueprint akhir", d:"Rangkuman seluruh analisis dalam satu dokumen. Bisa diunduh sebagai Markdown atau dicetak jadi PDF."}
+};
+const ASSUMPTION_TYPES = {
+  fact:"Fakta", assumption:"Asumsi", analogy:"Analogi", industry_habit:"Kebiasaan Industri",
+  preference:"Preferensi", constraint:"Batasan Nyata", requirement:"Requirement"
+};
+const DELETE_DECISIONS = {delete_now:"Hapus sekarang", optional:"Jadikan opsional", defer_v2:"Tunda ke versi berikutnya", keep:"Pertahankan"};
+const QUALITY_CRITERIA = ["Clarity","Truth","Simplicity","User Value","Speed","Testability","Differentiation"];
+
+
+/* ---------- util ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clampScore = v => Math.min(5, Math.max(1, Math.round(Number(v) || 3)));
+const fmtDate = ts => new Date(ts).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});
+let toastTimer = null;
+function toast(msg, isErr){
+  const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=> t.className = "toast", 3400);
+}
+function showLoading(title, sub){
+  $("#loadingRoot").innerHTML = `<div class="loading"><div class="loading-box"><div class="spinner"></div><h3>${esc(title)}</h3><p>${esc(sub||"AI sedang membongkar masalahmu tahap demi tahap…")}</p></div></div>`;
+}
+function hideLoading(){ $("#loadingRoot").innerHTML = ""; }
+
+/* ---------- state ---------- */
+let settings = loadJSON(LS_SETTINGS, {endpoint:"https://api.openai.com/v1", apiKey:"", model:"gpt-4o-mini"});
+let projects = loadJSON(LS_PROJECTS, null);
+let ui = loadJSON(LS_UI, {view:"home", projectId:null, page:1, filter:"active"});
+let editing = null; // {collection, id} or {collection:'new'}
+
+function loadJSON(key, fallback){
+  try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch(e){ return fallback; }
+}
+function saveSettings(){ localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }
+function saveProjects(){ localStorage.setItem(LS_PROJECTS, JSON.stringify(projects)); }
+function saveUI(){ localStorage.setItem(LS_UI, JSON.stringify(ui)); }
+function cur(){ return projects.find(p => p.id === ui.projectId) || null; }
+function touch(p){ p.updatedAt = Date.now(); saveProjects(); }
+
+function blankProject(mode){
+  return {
+    id: uid(), title:"Project baru", mode: mode || "deep", status:"draft", archived:false, isExample:false,
+    createdAt: Date.now(), updatedAt: Date.now(),
+    intake:{problem:"", targetUser:"", desiredOutcome:"", currentSolution:"", constraints:""},
+    clarification:null, reframe:"",
+    assumptions:[], requirements:[], truths:[], deletions:[], simplifications:[],
+    rebuild:null, accelerate:[], mvp:null, experiments:[], blueprint:null, blueprintDirty:false
+  };
+}
+function stagesFor(p){ return p.mode === "quick" ? QUICK_STAGES : STAGES.map(s=>s.n); }
+function pageStages(p, page){ return PAGE_STAGES[page].filter(n => stagesFor(p).includes(n)); }
+function hasStageData(p, n){
+  switch(n){
+    case 0: return !!p.intake.problem.trim();
+    case 1: return p.assumptions.length > 0;
+    case 2: return p.requirements.length > 0;
+    case 3: return p.truths.length > 0;
+    case 4: return p.deletions.length > 0;
+    case 5: return p.simplifications.length > 0;
+    case 6: return !!p.rebuild;
+    case 7: return p.accelerate.length > 0;
+    case 8: return !!p.mvp;
+    case 9: return p.experiments.length > 0;
+    case 10: return !!p.blueprint;
+  }
+  return false;
+}
+function progressPct(p){
+  const st = stagesFor(p).filter(n => n > 0);
+  const done = st.filter(n => hasStageData(p,n)).length;
+  return Math.round(done / st.length * 100);
+}
+function liveItems(list){ return (list||[]).filter(i => i.status !== "rejected"); }
+
+/* ---------- contoh demo (studi kasus PRD §14.2) ---------- */
+function exampleProject(){
+  const it = (o)=>Object.assign({id:uid(), status:"accepted", source:"ai"}, o);
+  const p = blankProject("deep");
+  p.title = "Contoh: Mesin Brief Kreator Affiliate";
+  p.isExample = true; p.status = "completed";
+  p.intake = {
+    problem:"Kreator konten affiliate kesulitan membuat brief harian karena bingung menentukan hook, angle, script, dan CTA untuk tiap produk.",
+    targetUser:"Kreator affiliate pemula–menengah yang upload video pendek tiap hari, kebanyakan lewat HP.",
+    desiredOutcome:"Dalam waktu kurang dari 5 menit, kreator punya brief siap rekam untuk satu produk, tanpa mikir dari nol.",
+    currentSolution:"Chat ke AI generik, meniru kreator lain, atau membuka catatan lama — hasilnya sering terlalu formal dan tidak konsisten.",
+    constraints:"Input harus sesingkat mungkin; output bahasa sehari-hari; kreator tidak mau belajar istilah marketing."
+  };
+  p.reframe = "Masalah dasarnya bukan “butuh AI penulis konten”, tapi “butuh cara cepat mengubah info produk menjadi ide konten yang terasa natural dan siap direkam hari ini juga”.";
+  p.assumptions = [
+    it({statement:"Kreator butuh output artikel/caption panjang yang lengkap.", type:"industry_habit", risk:4, riskReason:"Kebiasaan tools AI umum; untuk video pendek justru memberatkan.", evidence:"Kreator video pendek bekerja dari poin singkat, bukan naskah panjang."}),
+    it({statement:"Semakin banyak kolom input, semakin bagus hasilnya.", type:"assumption", risk:5, riskReason:"Jika salah, kreator berhenti memakai tools di hari kedua.", evidence:"Belum pernah diuji; bertentangan dengan kebutuhan kecepatan harian."}),
+    it({statement:"Kreator paham istilah seperti “conversion angle” dan “selling point”.", type:"assumption", risk:4, riskReason:"Istilah teknis membuat kreator pemula merasa tools ini bukan untuk mereka.", evidence:"Target pengguna awam, bahasa sehari-hari lebih aman."}),
+    it({statement:"Hook di 3 detik pertama memengaruhi apakah video ditonton sampai habis.", type:"fact", risk:1, riskReason:"Didukung pola umum platform video pendek.", evidence:"Retensi awal adalah sinyal utama distribusi video pendek."}),
+    it({statement:"Tools lain menyediakan dashboard analytics, jadi kita juga harus punya.", type:"analogy", risk:4, riskReason:"Meniru kompetitor tanpa bukti dibutuhkan untuk masalah inti.", evidence:"Masalah inti adalah membuat brief, bukan menganalisis performa."}),
+    it({statement:"Kreator harus login dan membuat akun sebelum bisa mencoba.", type:"requirement", risk:3, riskReason:"Gesekan di awal menurunkan jumlah yang mencoba.", evidence:"Belum ada alasan kuat kenapa percobaan pertama harus pakai akun."}),
+    it({statement:"Kreator ingin tampilannya minimalis dan tidak ramai.", type:"preference", risk:2, riskReason:"Preferensi tim, risikonya rendah.", evidence:"Sesuai karakter pengguna yang bekerja cepat lewat HP."}),
+    it({statement:"Budget dan waktu bangun versi pertama terbatas, harus rilis cepat.", type:"constraint", risk:2, riskReason:"Batasan nyata dari tim.", evidence:"Dinyatakan langsung oleh pemilik produk."})
+  ];
+  p.requirements = [
+    it({statement:"Login sebelum mencoba", owner:"Tim produk (warisan pola SaaS)", purpose:"Menyimpan riwayat brief per pengguna", evidence:"Tidak ada data bahwa kreator butuh riwayat sebelum merasakan manfaat", riskIfDeleted:"Riwayat tidak tersimpan untuk tamu — bisa ditawarkan setelah brief pertama jadi"}),
+    it({statement:"Form input berlapis (10+ kolom)", owner:"Tim produk", purpose:"Hasil lebih personal", evidence:"Asumsi; belum diuji apakah kolom tambahan mengubah kualitas secara berarti", riskIfDeleted:"Hasil sedikit lebih generik — ditutup oleh profil kreator yang disimpan sekali"}),
+    it({statement:"Dashboard analytics performa", owner:"Meniru kompetitor", purpose:"Terlihat lengkap seperti tools lain", evidence:"Tidak ada permintaan pengguna", riskIfDeleted:"Hampir tidak ada; bukan masalah inti"})
+  ];
+  p.truths = [
+    it({statement:"Kreator perlu upload konsisten; yang menghambat bukan kemampuan, tapi kehabisan ide di awal hari.", evidence:"Keluhan utamanya “bingung mulai dari mana”, bukan “tidak bisa syuting”.", confidence:4, whys:["Kenapa brief harian terasa berat? Karena harus menentukan hook, angle, script, CTA sekaligus.","Kenapa itu berat? Karena mulai dari halaman kosong tanpa bahan awal.","Kenapa halaman kosong melumpuhkan? Karena keputusan kecil yang banyak menguras energi sebelum syuting dimulai."]}),
+    it({statement:"Semakin sulit dan lama inputnya, semakin kecil kemungkinan tools dipakai setiap hari.", evidence:"Tools harian menang karena ringan, bukan karena paling lengkap.", confidence:5, whys:["Kenapa kreator berhenti memakai tools? Karena terasa seperti pekerjaan tambahan.","Kenapa terasa tambahan? Karena inputnya menuntut usaha sebelum memberi hasil."]}),
+    it({statement:"Output yang terlalu formal sulit dipakai di video pendek yang gayanya santai.", evidence:"Bahasa video pendek adalah bahasa ngobrol, bukan bahasa brosur.", confidence:4, whys:["Kenapa hasil AI sering tidak dipakai? Karena terdengar seperti iklan.","Kenapa terdengar iklan? Karena dilatih dari teks marketing formal."]}),
+    it({statement:"Info produk + siapa penontonnya + gaya kreator adalah bahan minimum untuk brief yang relevan.", evidence:"Tiga hal ini yang selalu ditanyakan kreator berpengalaman sebelum membuat konten.", confidence:4, whys:[]})
+  ];
+  p.deletions = [
+    it({item:"Output artikel/caption panjang", reason:"Tidak dipakai untuk syuting video pendek; memperlambat membaca hasil.", risk:"Sebagian kecil pengguna mungkin mencari caption — bisa jadi fitur terpisah nanti.", score:5, scoreReason:"Jauh dari masalah inti.", decision:"delete_now"}),
+    it({item:"Form input berlapis-lapis", reason:"Gesekan terbesar; bertentangan dengan fakta dasar soal kemudahan harian.", risk:"Hasil awal sedikit lebih umum.", score:5, scoreReason:"Menghambat pemakaian harian.", decision:"delete_now"}),
+    it({item:"Istilah teknis di UI (conversion angle, dsb.)", reason:"Membuat pengguna awam merasa asing.", risk:"Hampir tidak ada.", score:5, scoreReason:"Murni beban bahasa.", decision:"delete_now"}),
+    it({item:"Dashboard analytics", reason:"Meniru kompetitor, bukan kebutuhan masalah inti.", risk:"Kehilangan daya tarik “terlihat lengkap”.", score:4, scoreReason:"Bisa menyusul setelah brief terbukti dipakai.", decision:"defer_v2"}),
+    it({item:"Login wajib sebelum mencoba", reason:"Menunda momen pertama merasakan manfaat.", risk:"Riwayat tamu tidak tersimpan.", score:3, scoreReason:"Jadikan opsional setelah brief pertama.", decision:"optional"}),
+    it({item:"Pilihan gaya konten (santai/lucu/serius)", reason:"Justru membantu output terasa natural, sesuai fakta dasar.", risk:"—", score:1, scoreReason:"Bagian dari nilai inti.", decision:"keep"})
+  ];
+  p.simplifications = [
+    it({before:"10+ kolom form: nama produk, harga, diskon, kategori, keunggulan, kelemahan, target, usia, platform, durasi…", after:"3 kolom wajib: nama produk, manfaat utama, untuk siapa. Sisanya disimpan sekali di profil kreator.", rationale:"Input terasa seperti mengisi chat, bukan formulir."}),
+    it({before:"Output satu dokumen panjang berisi semua hal", after:"Kartu-kartu pendek: 10 hook, 5 angle, 3 script, CTA — tinggal pilih dan rekam", rationale:"Kreator memilih, bukan membaca esai."}),
+    it({before:"Bahasa output formal ala brosur", after:"Bahasa ngobrol sehari-hari sesuai gaya kreator", rationale:"Langsung bisa diucapkan di depan kamera."})
+  ];
+  p.rebuild = {
+    summary:"Bukan “AI penulis konten umum”, melainkan “mesin brief siap rekam”: mengubah data produk + penonton + profil kreator menjadi instruksi konten yang langsung bisa dipakai syuting dalam hitungan menit.",
+    coreFunction:"Menghilangkan halaman kosong di awal hari kreator.",
+    flow:["Kreator isi 3 hal: produk, manfaat, untuk siapa (profil & gaya tersimpan otomatis).","Sistem menghasilkan 10 hook, 5 angle, 3 script pendek, dan CTA dalam bahasa santai.","Kreator pilih yang paling cocok, rekam, upload. Selesai."],
+    difference:"Tools lain berlomba jadi penulis serbaguna dengan fitur makin banyak. Ini justru menghapus hampir semuanya dan fokus pada satu momen: dari bingung menjadi siap rekam.",
+    principles:["Input seminimal mungkin, hasil semaksimal mungkin siap pakai.","Bahasa pengguna, bukan bahasa marketing.","Pilihan pendek yang bisa dipilih, bukan dokumen panjang yang harus dibaca."]
+  };
+  p.accelerate = [
+    it({item:"Profil kreator & gaya konten", action:"Simpan sekali, pakai selamanya — brief berikutnya cukup isi produknya saja.", type:"accelerate"}),
+    it({item:"Brief produk serupa", action:"Tombol “buat variasi” untuk produk yang sama tanpa mengisi ulang.", type:"accelerate"}),
+    it({item:"Penyusunan brief harian", action:"Setelah pola brief terbukti dipakai, jadwalkan brief otomatis tiap pagi dari daftar produk kreator.", type:"automate"})
+  ];
+  p.mvp = {
+    coreUser:"Kreator affiliate yang upload video pendek tiap hari lewat HP.",
+    coreProblem:"Bingung menentukan hook, angle, script, dan CTA dari halaman kosong.",
+    corePromise:"Brief siap rekam dalam waktu kurang dari 5 menit.",
+    coreInput:"Nama produk, manfaat utama, target penonton (+ profil & gaya kreator yang disimpan sekali).",
+    coreOutput:"10 hook, 5 angle, 3 script pendek, CTA, dan poin jualan — bahasa santai, siap diucapkan.",
+    deferred:["Dashboard analytics","Artikel/caption panjang","Login wajib di awal","Otomasi jadwal harian"]
+  };
+  p.experiments = [
+    it({hypothesis:"Kreator mau memakai tools ini setiap hari jika inputnya hanya 3 kolom.", method:"Beri 10 kreator versi uji selama 7 hari; catat berapa hari mereka benar-benar membuat brief.", metric:"Rata-rata hari pemakaian per kreator dalam seminggu", duration:"7 hari", success:"Minimal 5 dari 7 hari dipakai oleh mayoritas kreator."}),
+    it({hypothesis:"Output bahasa santai lebih sering dipakai syuting dibanding bahasa formal.", method:"Tampilkan dua versi output (santai vs formal) ke 15 kreator, minta pilih yang akan direkam.", metric:"Persentase memilih versi santai", duration:"2–3 hari", success:"Minimal 70% memilih versi santai."}),
+    it({hypothesis:"Kreator tidak butuh login untuk merasakan manfaat pertama.", method:"Izinkan 1 brief gratis tanpa akun; ukur berapa yang lanjut membuat akun setelahnya.", metric:"Persentase tamu yang membuat akun setelah brief pertama", duration:"2 minggu", success:"Minimal 20% lanjut membuat akun."})
+  ];
+  p.blueprint = {
+    recommendation:"Bangun “mesin brief siap rekam” yang sangat ringkas: 3 kolom input, output kartu pendek berbahasa santai, tanpa login di awal dan tanpa dashboard. Keunggulan bukan di kelengkapan fitur, tapi di kecepatan dari bingung menjadi siap syuting.",
+    tradeoffs:["Hasil awal sedikit lebih umum karena input dipangkas — ditukar dengan pemakaian harian yang konsisten.","Tanpa dashboard, produk terlihat “kurang lengkap” dibanding kompetitor — ditukar dengan fokus dan kecepatan rilis.","Riwayat tamu tidak tersimpan — ditukar dengan gesekan nol di percobaan pertama."],
+    nextSteps:["Buat versi uji 3 kolom input → kartu brief (hook/angle/script/CTA).","Uji ke 10 kreator selama 7 hari (eksperimen 1).","Jika dipakai ≥5 hari/minggu, tambahkan simpan profil & variasi brief."],
+    quality:[
+      {criterion:"Clarity", score:5, reason:"Masalah dirumuskan ulang dengan tajam: halaman kosong, bukan kekurangan AI."},
+      {criterion:"Truth", score:4, reason:"Berbasis perilaku harian kreator; sebagian masih perlu bukti eksperimen."},
+      {criterion:"Simplicity", score:5, reason:"3 kolom input, satu alur, tanpa fitur warisan kompetitor."},
+      {criterion:"User Value", score:5, reason:"Langsung menyelesaikan momen paling menyakitkan: mulai dari mana."},
+      {criterion:"Speed", score:5, reason:"Dari bingung ke siap rekam dalam hitungan menit."},
+      {criterion:"Testability", score:4, reason:"Asumsi terberisiko punya eksperimen murah 7 hari."},
+      {criterion:"Differentiation", score:4, reason:"Berani menghapus yang kompetitor pertahankan."}
+    ],
+    generatedAt: Date.now()
+  };
+  return p;
+}
+
+/* ---------- render: home ---------- */
+function render(){
+  const p = cur();
+  if(ui.view === "canvas" && p) renderCanvas(p); else renderHome();
+  window.scrollTo({top:0});
+}
+function goHome(){ ui.view = "home"; saveUI(); render(); }
+function openProject(id, page){
+  ui.view = "canvas"; ui.projectId = id; ui.page = page || 1; editing = null; saveUI(); render();
+}
+function statusLabel(p){
+  if(p.archived) return "Diarsipkan";
+  if(p.blueprint) return "Blueprint selesai";
+  if(progressPct(p) > 0) return "Sedang berjalan";
+  return "Draft";
+}
+function renderHome(){
+  const list = projects.filter(p => ui.filter === "archived" ? p.archived : !p.archived)
+                       .sort((a,b)=> b.updatedAt - a.updatedAt);
+  const hasKey = !!settings.apiKey.trim();
+  $("#app").innerHTML = `
+  <section class="hero">
+    <div class="eyebrow">${APP_NAME} · First Principles Problem-Solving Engine</div>
+    <h1>Bongkar masalah sampai ke <span class="hl">akarnya</span>, bukan meniru cara orang lain.</h1>
+    <p>${APP_NAME} memandu kamu lewat 11 tahap berpikir: audit asumsi, temukan fakta dasar, hapus yang tidak perlu, lalu bangun solusi sederhana yang siap diuji — bukan jawaban instan dari chatbot.</p>
+    <div class="hero-cta">
+      <button class="btn primary" onclick="newProject()">＋ Buat Project Baru</button>
+      <button class="btn" onclick="openExample()">Lihat Contoh Terisi Penuh</button>
+      ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur API Key AI</button>`}
+    </div>
+    <div class="steps3">
+      <div class="step3"><span class="num">1</span><h3>Bongkar</h3><p>Tulis masalahnya. AI mengekstrak asumsi tersembunyi dan memisahkan fakta dasar dari kebiasaan.</p></div>
+      <div class="step3"><span class="num">2</span><h3>Hapus &amp; sederhanakan</h3><p>Bagian yang tidak menambah nilai dihapus dulu, sisanya dibuat ringkas sebelum ditambah apa pun.</p></div>
+      <div class="step3"><span class="num">3</span><h3>Bangun ulang &amp; uji</h3><p>Solusi baru dari akar masalah, diringkas jadi MVP, plus eksperimen murah untuk asumsi paling berisiko.</p></div>
+    </div>
+  </section>
+  <div class="section-head">
+    <h2>Project Saya</h2>
+    <div class="spacer"></div>
+    <div class="seg" role="tablist" aria-label="Filter project">
+      <button class="${ui.filter!=="archived"?"on":""}" onclick="setFilter('active')">Aktif</button>
+      <button class="${ui.filter==="archived"?"on":""}" onclick="setFilter('archived')">Arsip</button>
+    </div>
+  </div>
+  ${list.length ? `<div class="proj-grid">${list.map(projCard).join("")}</div>` : `
+    <div class="empty">
+      <h3>${ui.filter==="archived" ? "Belum ada project yang diarsipkan" : "Belum ada project"}</h3>
+      <p>${ui.filter==="archived" ? "Project yang kamu arsipkan akan muncul di sini." : "Mulai dari satu masalah yang paling mengganjal, atau lihat contohnya dulu."}</p>
+      ${ui.filter==="archived" ? "" : `<button class="btn primary" onclick="newProject()">＋ Buat Project Baru</button> <button class="btn" onclick="openExample()">Lihat Contoh</button>`}
+    </div>`}
+  <footer class="footer">
+    <span>${APP_NAME} — adaptasi kerangka first-principles dari rangkuman publik, bukan metodologi resmi perusahaan mana pun. <a href="#" onclick="openMethodology();return false;">Baca catatan metodologi</a></span>
+    <span class="spacer"></span><span>Project tersimpan otomatis di browser ini.</span>
+  </footer>`;
+}
+function projCard(p){
+  const pct = progressPct(p);
+  return `<article class="proj">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge ${p.mode==="deep"?"amber":"outline-lime"}">${p.mode==="deep"?"Deep Mode":"Quick Mode"}</span>
+      ${p.isExample?`<span class="badge lime">Contoh</span>`:""}
+      <span class="badge">${statusLabel(p)}</span>
+    </div>
+    <h3>${esc(p.title)}</h3>
+    <p class="prob">${esc(p.intake.problem || "Belum ada rumusan masalah.")}</p>
+    <div class="progress" aria-label="Kemajuan ${pct}%"><i style="width:${pct}%"></i></div>
+    <div class="meta">${pct}% tahap selesai · diperbarui ${fmtDate(p.updatedAt)}</div>
+    <div class="row">
+      <button class="btn small primary" onclick="openProject('${p.id}')">Buka</button>
+      <button class="btn small" onclick="duplicateProject('${p.id}')">Duplikat</button>
+      <button class="btn small" onclick="toggleArchive('${p.id}')">${p.archived?"Pulihkan":"Arsipkan"}</button>
+      <button class="btn small danger" onclick="deleteProject('${p.id}')">Hapus</button>
+    </div>
+  </article>`;
+}
+function setFilter(f){ ui.filter = f; saveUI(); renderHome(); }
+function newProject(){
+  const p = blankProject("deep");
+  projects.unshift(p); saveProjects(); openProject(p.id, 1);
+  setTimeout(()=>{ const el = $("#intake-problem"); if(el) el.focus(); }, 60);
+}
+function openExample(){
+  let ex = projects.find(p => p.isExample && !p.archived);
+  if(!ex){ ex = exampleProject(); projects.unshift(ex); saveProjects(); }
+  openProject(ex.id, 1);
+  toast("Ini contoh terisi penuh — bebas diedit, tidak butuh API key.");
+}
+function duplicateProject(id){
+  const src = projects.find(p=>p.id===id); if(!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = uid(); copy.title = src.title + " (salinan)"; copy.archived = false;
+  copy.createdAt = copy.updatedAt = Date.now();
+  projects.unshift(copy); saveProjects(); renderHome(); toast("Project diduplikat.");
+}
+function toggleArchive(id){
+  const p = projects.find(x=>x.id===id); if(!p) return;
+  p.archived = !p.archived; touch(p); renderHome();
+  toast(p.archived ? "Project diarsipkan." : "Project dipulihkan.");
+}
+function deleteProject(id){
+  const p = projects.find(x=>x.id===id); if(!p) return;
+  if(!confirm(`Hapus permanen project “${p.title}”? Tindakan ini tidak bisa dibatalkan.`)) return;
+  projects = projects.filter(x=>x.id!==id); saveProjects(); renderHome(); toast("Project dihapus permanen.");
+}
+
+/* ---------- render: canvas ---------- */
+function renderCanvas(p){
+  const page = Math.min(7, Math.max(1, ui.page));
+  const head = PAGE_TITLES[page];
+  const inMode = stagesFor(p);
+  $("#app").innerHTML = `
+  <div class="canvas-head">
+    <button class="btn small back" onclick="goHome()">← Project</button>
+    <div class="title-edit">
+      <input id="projTitle" value="${esc(p.title)}" aria-label="Judul project" onchange="renameProject(this.value)">
+      <div class="saved-note">Tersimpan otomatis di browser ini · ${statusLabel(p)}${p.isExample?" · contoh demo":""}</div>
+    </div>
+    <div class="mode-row">
+      <div class="seg" aria-label="Mode analisis">
+        <button class="${p.mode==="quick"?"on":""}" onclick="setMode('quick')">Quick</button>
+        <button class="${p.mode==="deep"?"on":""}" onclick="setMode('deep')">Deep</button>
+      </div>
+    </div>
+  </div>
+  <p class="mode-desc">${p.mode==="deep"
+    ? "Deep Mode: 11 tahap penuh, termasuk audit requirement dan evaluasi percepatan/otomasi. Untuk masalah mahal atau kompleks."
+    : "Quick Mode: jalur ringkas Problem → Asumsi → Fakta Dasar → Hapus → Bangun Ulang → MVP → Eksperimen → Blueprint. Bisa pindah ke Deep kapan saja, data tidak hilang."}</p>
+  <nav class="stages" aria-label="Kemajuan 11 tahap">
+    <div class="stages-track">
+      ${STAGES.map(s=>{
+        const skipped = !inMode.includes(s.n);
+        const done = !skipped && hasStageData(p, s.n);
+        const now = pageStages(p, page).includes(s.n);
+        return `<button class="stage-dot ${done?"done":""} ${now?"now":""} ${skipped?"skip":""}"
+          onclick="gotoPage(${s.page})" title="Tahap ${s.n}: ${s.name}${skipped?" (dilewati di Quick Mode)":""}">
+          <span class="dot">${done && !now ? "✓" : s.n}</span><span class="nm">${s.name}</span></button>`;
+      }).join("")}
+    </div>
+    <div class="progress" style="margin-top:8px"><i style="width:${progressPct(p)}%"></i></div>
+  </nav>
+  <div class="page-head">
+    <div class="kicker">${head.k}</div>
+    <h2>${head.t}</h2>
+    <p>${head.d}</p>
+  </div>
+  <div id="pageBody">${pageHTML(p, page)}</div>
+  <div class="nav-row">
+    ${page>1?`<button class="btn" onclick="gotoPage(${page-1})">← Kembali</button>`:""}
+    <span class="spacer"></span>
+    ${page<7?`<button class="btn primary" id="nextBtn" onclick="nextPage()">${nextLabel(p,page)} →</button>`
+            :`<button class="btn" onclick="goHome()">Selesai — ke Daftar Project</button>`}
+  </div>`;
+}
+function nextLabel(p, page){
+  const next = pageStages(p, page+1);
+  const needGen = next.some(n => n>0 && !hasStageData(p,n));
+  if(page===1) return "Mulai Analisis";
+  return needGen && settings.apiKey.trim() ? "Lanjut & Buat dengan AI" : "Lanjut";
+}
+function renameProject(v){
+  const p = cur(); if(!p) return;
+  p.title = v.trim() || "Project tanpa judul"; touch(p);
+}
+function setMode(mode){
+  const p = cur(); if(!p || p.mode===mode) return;
+  p.mode = mode; touch(p); renderCanvas(p);
+  toast(mode==="deep" ? "Deep Mode aktif: 11 tahap penuh. Data yang sudah ada tetap tersimpan."
+                       : "Quick Mode aktif: jalur ringkas. Data tahap Deep tetap tersimpan.");
+}
+function gotoPage(page){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  ui.page = page; editing = null; saveUI(); renderCanvas(p);
+}
+function syncIntake(p){
+  const get = id => { const el = document.getElementById(id); return el ? el.value : null; };
+  const map = {"intake-problem":"problem","intake-target":"targetUser","intake-outcome":"desiredOutcome","intake-current":"currentSolution","intake-constraints":"constraints"};
+  let changed = false;
+  for(const id in map){ const v = get(id); if(v !== null && p.intake[map[id]] !== v){ p.intake[map[id]] = v; changed = true; } }
+  const titleEl = $("#projTitle");
+  if(titleEl && titleEl.value.trim() && p.title !== titleEl.value.trim()){ p.title = titleEl.value.trim(); changed = true; }
+  if(changed){ markBlueprintDirty(p); touch(p); }
+}
+function markBlueprintDirty(p){ if(p.blueprint) p.blueprintDirty = true; }
+
+/* ---------- halaman P1–P7 ---------- */
+function pageHTML(p, page){
+  switch(page){
+    case 1: return pageProblem(p);
+    case 2: return pageAssumptions(p);
+    case 3: return pageTruths(p);
+    case 4: return pageDeleteSimplify(p);
+    case 5: return pageRebuild(p);
+    case 6: return pageMvpExperiments(p);
+    case 7: return pageBlueprint(p);
+  }
+  return "";
+}
+function genToolbar(p, stages, label){
+  const has = stages.some(n => hasStageData(p,n));
+  const hasKey = !!settings.apiKey.trim();
+  return `<div class="toolbar">
+    ${hasKey
+      ? `<button class="btn ${has?"":"primary"}" onclick="generatePage([${stages.join(",")}], ${has})">${has?"↻ Buat Ulang dengan AI":"✦ "+(label||"Buat dengan AI")}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur API Key untuk Membuat dengan AI</button>
+         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah, atau <a href="#" onclick="openExample();return false;">lihat contoh terisi</a>.</span>`}
+    <span class="spacer"></span>
+    ${has?`<span class="hint">Kartu yang ditolak tidak dipakai di tahap berikutnya.</span>`:""}
+  </div>`;
+}
+function emptyStage(msg){
+  return `<div class="empty"><h3>Belum ada isi di tahap ini</h3><p>${msg}</p></div>`;
+}
+
+function pageProblem(p){
+  const i = p.intake;
+  return `
+  ${p.clarification && !p.clarification.answer ? `
+  <div class="callout">
+    <h3>AI butuh sedikit klarifikasi dulu</h3>
+    <p>${esc(p.clarification.question)}</p>
+    <div class="field" style="margin-top:12px">
+      <label for="clarifyAnswer">Jawabanmu</label>
+      <textarea id="clarifyAnswer" placeholder="Jawab singkat saja, 1–3 kalimat."></textarea>
+    </div>
+    <div style="margin-top:12px"><button class="btn primary" onclick="answerClarification()">Kirim Jawaban &amp; Lanjut Analisis</button></div>
+  </div>` : ""}
+  ${p.clarification && p.clarification.answer ? `
+  <div class="reframe"><div class="lbl">Klarifikasi kamu</div><p style="font-size:.98rem;font-weight:500">${esc(p.clarification.answer)}</p></div>` : ""}
+  ${p.reframe ? `<div class="reframe"><div class="lbl">Rumusan ulang masalahnya</div><p>${esc(p.reframe)}</p></div>` : ""}
+  <div class="panel">
+    <div class="form-grid">
+      <div class="field full">
+        <label for="intake-problem">Masalahnya apa? <span style="color:var(--amber)">*wajib</span></label>
+        <textarea id="intake-problem" rows="3" placeholder="Contoh: Penjualan toko online stagnan 6 bulan padahal iklan jalan terus, saya tidak tahu bagian mana yang sebenarnya bermasalah.">${esc(i.problem)}</textarea>
+        <div class="hint">Tulis apa adanya, tidak perlu rapi. Semakin konkret, semakin tajam analisisnya.</div>
+      </div>
+      <div class="field">
+        <label for="intake-target">Siapa yang mengalami masalah ini? <span class="hint">(opsional)</span></label>
+        <textarea id="intake-target" rows="2" placeholder="Contoh: pemilik UMKM kuliner di kota kecil">${esc(i.targetUser)}</textarea>
+      </div>
+      <div class="field">
+        <label for="intake-outcome">Hasil yang diinginkan seperti apa? <span class="hint">(opsional)</span></label>
+        <textarea id="intake-outcome" rows="2" placeholder="Contoh: tahu penyebab utama dan punya rencana uji 2 minggu">${esc(i.desiredOutcome)}</textarea>
+      </div>
+      <div class="field">
+        <label for="intake-current">Selama ini dicoba dengan cara apa? <span class="hint">(opsional)</span></label>
+        <textarea id="intake-current" rows="2" placeholder="Contoh: ikut cara kompetitor, tambah budget iklan">${esc(i.currentSolution)}</textarea>
+      </div>
+      <div class="field">
+        <label for="intake-constraints">Batasan yang tidak bisa diubah? <span class="hint">(opsional)</span></label>
+        <textarea id="intake-constraints" rows="2" placeholder="Contoh: budget terbatas, tim hanya 2 orang, harus jalan bulan ini">${esc(i.constraints)}</textarea>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Tidak ada tombol “langsung ke jawaban” di ${APP_NAME} — solusinya dibangun setelah asumsi dan fakta dasarnya jelas. Itu memang intinya.</p>`;
+}
+async function answerClarification(){
+  const p = cur(); if(!p) return;
+  const v = $("#clarifyAnswer").value.trim();
+  if(!v){ toast("Tulis jawaban singkat dulu ya.", true); return; }
+  syncIntake(p);
+  p.clarification.answer = v; touch(p);
+  await generatePage([1], false);
+  if(hasStageData(p,1)) gotoPage(2); else renderCanvas(p);
+}
+
+function pageAssumptions(p){
+  return `${genToolbar(p,[1],"Ekstrak Asumsi dengan AI")}
+  ${p.assumptions.length ? `<div class="cards">${p.assumptions.map(a=>itemCard("assumptions",a)).join("")}</div>`
+    : emptyStage("AI akan mengekstrak asumsi eksplisit dan tersembunyi dari rumusan masalahmu, lengkap dengan tipe dan skor risikonya.")}
+  ${addItemBar("assumptions")}`;
+}
+function pageTruths(p){
+  const risky = liveItems(p.assumptions).filter(a=>a.risk>=4 || a.type==="analogy" || a.type==="industry_habit")
+                                        .sort((a,b)=>b.risk-a.risk).slice(0,6);
+  const stages = pageStages(p,3);
+  return `${genToolbar(p, stages, p.mode==="deep" ? "Audit Requirement & Temukan Fakta Dasar" : "Temukan Fakta Dasar")}
+  <div class="two-col">
+    <section>
+      <div class="col-head"><h3>🪨 Fakta Dasar</h3><span class="count">${liveItems(p.truths).length} fakta</span></div>
+      ${p.truths.length ? `<div class="stack">${p.truths.map(t=>itemCard("truths",t)).join("")}</div>`
+        : emptyStage("Fakta dasar adalah hal yang benar-benar pasti, bukan karena “biasanya begitu”. Setiap fakta wajib disertai bukti dan tingkat keyakinan.")}
+      ${addItemBar("truths")}
+    </section>
+    <section>
+      <div class="col-head"><h3>⚠ Asumsi Paling Berisiko</h3><span class="count">dari Tahap 1</span></div>
+      ${risky.length ? `<div class="stack">${risky.map(a=>`
+        <div class="card">
+          <div class="badges"><span class="type-badge tb-${a.type}">${ASSUMPTION_TYPES[a.type]||a.type}</span>
+          <span class="score s${a.risk}">Risiko ${a.risk}/5</span></div>
+          <div class="stmt">${esc(a.statement)}</div>
+          ${a.riskReason?`<div class="detail">${esc(a.riskReason)}</div>`:""}
+        </div>`).join("")}</div>`
+        : emptyStage("Belum ada asumsi berisiko tinggi. Asumsi dengan skor risiko 4–5 dari Tahap 1 akan muncul di sini.")}
+    </section>
+  </div>
+  ${p.mode==="deep" ? `
+  <section style="margin-top:26px">
+    <div class="col-head"><h3>🧾 Audit Requirement</h3><span class="count">${liveItems(p.requirements).length} requirement dipertanyakan</span></div>
+    <p class="hint" style="margin-bottom:12px">Setiap hal yang katanya “wajib ada” harus bisa menjawab: siapa yang minta, untuk apa, apa buktinya, dan apa yang terjadi kalau dihapus.</p>
+    ${p.requirements.length ? `<div class="cards">${p.requirements.map(r=>itemCard("requirements",r)).join("")}</div>`
+      : emptyStage("Belum ada requirement yang diaudit.")}
+    ${addItemBar("requirements")}
+  </section>` : `
+  <p class="hint" style="margin-top:18px">Audit requirement hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya — data yang sudah ada tidak hilang.</p>`}`;
+}
+function pageDeleteSimplify(p){
+  const stages = pageStages(p,4);
+  return `${genToolbar(p, stages, p.mode==="deep" ? "Buat Delete List & Sederhanakan" : "Buat Delete List")}
+  <section>
+    <div class="col-head"><h3>🗑 Delete List</h3><span class="count">skor 5 = hapus sekarang · skor 1 = jangan dihapus</span></div>
+    ${p.deletions.length ? `<div class="cards">${p.deletions.map(d=>itemCard("deletions",d)).join("")}</div>`
+      : emptyStage("AI mengusulkan bagian yang sebaiknya dihapus, dijadikan opsional, ditunda, atau dipertahankan — lengkap dengan alasan dan risikonya.")}
+    ${addItemBar("deletions")}
+  </section>
+  ${p.mode==="deep" ? `
+  <section style="margin-top:26px">
+    <div class="col-head"><h3>✂ Penyederhanaan</h3><span class="count">sebelum → sesudah</span></div>
+    ${p.simplifications.length ? `<div class="cards">${p.simplifications.map(s=>itemCard("simplifications",s)).join("")}</div>`
+      : emptyStage("Untuk semua yang tidak dihapus, AI mengusulkan versi yang lebih ringkas.")}
+    ${addItemBar("simplifications")}
+  </section>` : `
+  <p class="hint" style="margin-top:18px">Tahap penyederhanaan hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya.</p>`}`;
+}
+function pageRebuild(p){
+  const stages = pageStages(p,5);
+  const r = p.rebuild;
+  return `${genToolbar(p, stages, "Bangun Ulang Solusi dengan AI")}
+  ${r ? `<div class="panel">
+      <div class="reframe" style="margin-bottom:14px"><div class="lbl">Solusi yang dibangun ulang</div><p>${esc(r.summary)}</p></div>
+      ${r.coreFunction?`<p class="detail" style="color:var(--muted)"><b style="color:var(--text)">Fungsi intinya:</b> ${esc(r.coreFunction)}</p>`:""}
+      ${r.flow && r.flow.length ? `<h3 style="margin-top:16px">Alurnya</h3><ol class="flow-list">${r.flow.map(f=>`<li>${esc(f)}</li>`).join("")}</ol>`:""}
+      ${r.difference?`<h3 style="margin-top:16px">Kenapa berbeda dari cara lama</h3><p style="color:var(--muted)">${esc(r.difference)}</p>`:""}
+      ${r.principles && r.principles.length ? `<h3 style="margin-top:16px">Prinsip pegangannya</h3><ul style="margin-left:19px;color:var(--muted)">${r.principles.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      <div style="margin-top:16px"><button class="btn small" onclick="editRebuild()">✎ Edit Solusi Ini</button></div>
+      <div id="rebuildEdit"></div>
+    </div>`
+    : emptyStage("Berbekal fakta dasar dan delete list, AI menyusun solusi baru tanpa terikat pola lama — lengkap dengan alasan kenapa berbeda.")}
+  ${p.mode==="deep" ? `
+  <section style="margin-top:8px">
+    <div class="col-head"><h3>⚡ Percepat, Lalu Otomasi</h3><span class="count">otomasi selalu paling akhir</span></div>
+    ${p.accelerate.length ? `<div class="cards">${p.accelerate.map(a=>itemCard("accelerate",a)).join("")}</div>`
+      : emptyStage("Setelah solusi sederhana, baru dievaluasi cara mempercepat siklusnya — dan terakhir, mana yang layak diotomasi.")}
+    ${addItemBar("accelerate")}
+  </section>` : `
+  <p class="hint" style="margin-top:6px">Evaluasi percepatan &amp; otomasi hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya.</p>`}`;
+}
+function editRebuild(){
+  const p = cur(); if(!p || !p.rebuild) return;
+  const r = p.rebuild;
+  $("#rebuildEdit").innerHTML = `<div class="edit-form" style="margin-top:14px">
+    <div><label>Ringkasan solusi</label><textarea id="rb-summary" rows="3">${esc(r.summary)}</textarea></div>
+    <div><label>Fungsi inti</label><input id="rb-core" value="${esc(r.coreFunction||"")}"></div>
+    <div><label>Alur (satu langkah per baris)</label><textarea id="rb-flow" rows="4">${esc((r.flow||[]).join("\n"))}</textarea></div>
+    <div><label>Kenapa berbeda dari cara lama</label><textarea id="rb-diff" rows="3">${esc(r.difference||"")}</textarea></div>
+    <div><label>Prinsip pegangan (satu per baris)</label><textarea id="rb-prin" rows="3">${esc((r.principles||[]).join("\n"))}</textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn small primary" onclick="saveRebuild()">Simpan</button>
+    <button class="btn small" onclick="renderCanvas(cur())">Batal</button></div>
+  </div>`;
+}
+function saveRebuild(){
+  const p = cur(); if(!p) return;
+  const lines = id => document.getElementById(id).value.split("\n").map(s=>s.trim()).filter(Boolean);
+  p.rebuild = {
+    summary: $("#rb-summary").value.trim(), coreFunction: $("#rb-core").value.trim(),
+    flow: lines("rb-flow"), difference: $("#rb-diff").value.trim(), principles: lines("rb-prin")
+  };
+  markBlueprintDirty(p); touch(p); renderCanvas(p); toast("Solusi diperbarui.");
+}
+function pageMvpExperiments(p){
+  const m = p.mvp;
+  return `${genToolbar(p,[8,9],"Distilasi MVP & Susun Eksperimen")}
+  <section>
+    <div class="col-head"><h3>🎯 MVP Scope</h3><span class="count">versi terkecil yang tetap menyelesaikan masalah inti</span></div>
+    ${m ? `<div class="panel" style="padding:6px 20px"><table class="mvp">
+      <tr><th>Pengguna Inti</th><td>${esc(m.coreUser)}</td></tr>
+      <tr><th>Masalah Inti</th><td>${esc(m.coreProblem)}</td></tr>
+      <tr><th>Janji Inti</th><td>${esc(m.corePromise)}</td></tr>
+      <tr><th>Input Inti</th><td>${esc(m.coreInput)}</td></tr>
+      <tr><th>Output Inti</th><td>${esc(m.coreOutput)}</td></tr>
+      <tr><th>Ditunda</th><td>${(m.deferred||[]).length ? (m.deferred).map(esc).join(" · ") : "—"}</td></tr>
+    </table>
+    <div style="padding:12px 0"><button class="btn small" onclick="editMvp()">✎ Edit MVP</button></div>
+    <div id="mvpEdit"></div></div>`
+    : emptyStage("Solusi yang dibangun ulang diringkas jadi pengguna inti, masalah inti, janji inti, input, output, dan daftar yang ditunda.")}
+  </section>
+  <section style="margin-top:22px">
+    <div class="col-head"><h3>🧪 Eksperimen Validasi</h3><span class="count">diurutkan dari asumsi paling berisiko</span></div>
+    ${p.experiments.length ? `<div class="cards">${p.experiments.map(e=>itemCard("experiments",e)).join("")}</div>`
+      : emptyStage("Rencana uji murah untuk asumsi paling berisiko: hipotesis, cara uji, metrik, dan durasi.")}
+    ${addItemBar("experiments")}
+  </section>`;
+}
+function editMvp(){
+  const p = cur(); if(!p || !p.mvp) return;
+  const m = p.mvp;
+  const f = (id,label,val,rows)=>`<div><label>${label}</label><textarea id="${id}" rows="${rows||2}">${esc(val||"")}</textarea></div>`;
+  $("#mvpEdit").innerHTML = `<div class="edit-form" style="padding-bottom:14px">
+    ${f("mvp-user","Pengguna inti",m.coreUser)}${f("mvp-problem","Masalah inti",m.coreProblem)}
+    ${f("mvp-promise","Janji inti",m.corePromise)}${f("mvp-input","Input inti",m.coreInput)}
+    ${f("mvp-output","Output inti",m.coreOutput)}
+    ${f("mvp-deferred","Ditunda (satu per baris)",(m.deferred||[]).join("\n"),3)}
+    <div style="display:flex;gap:8px"><button class="btn small primary" onclick="saveMvp()">Simpan</button>
+    <button class="btn small" onclick="renderCanvas(cur())">Batal</button></div>
+  </div>`;
+}
+function saveMvp(){
+  const p = cur(); if(!p) return;
+  const v = id => document.getElementById(id).value.trim();
+  p.mvp = {coreUser:v("mvp-user"), coreProblem:v("mvp-problem"), corePromise:v("mvp-promise"),
+           coreInput:v("mvp-input"), coreOutput:v("mvp-output"),
+           deferred: v("mvp-deferred").split("\n").map(s=>s.trim()).filter(Boolean)};
+  markBlueprintDirty(p); touch(p); renderCanvas(p); toast("MVP diperbarui.");
+}
+function pageBlueprint(p){
+  const b = p.blueprint;
+  const quality = b && b.quality ? b.quality : [];
+  const avg = quality.length ? (quality.reduce((s,q)=>s+clampScore(q.score),0)/quality.length) : 0;
+  return `
+  ${p.blueprintDirty && b ? `<div class="callout"><h3>Ada perubahan di tahap sebelumnya</h3>
+    <p>Blueprint di bawah belum mencerminkan perubahan terakhirmu. Buat ulang supaya rekomendasi dan skornya mengikuti data terbaru.</p></div>` : ""}
+  <div class="toolbar">
+    ${settings.apiKey.trim()
+      ? `<button class="btn ${b?"":"primary"}" onclick="generatePage([10], ${!!b})">${b?"↻ Buat Ulang Blueprint":"✦ Susun Blueprint dengan AI"}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur API Key untuk Menyusun Blueprint</button>`}
+    <span class="spacer"></span>
+    <button class="btn" onclick="exportMarkdown()">⬇ Unduh Markdown</button>
+    <button class="btn" onclick="exportPdf()">🖨 Cetak / PDF</button>
+  </div>
+  ${b ? `
+  <div class="qtotal">
+    <div><div class="big">${avg.toFixed(1)}</div><div class="hint">dari 5 · First Principles Quality Score</div></div>
+    <p>Skor rata-rata 7 kriteria kualitas berpikir prinsip pertama. Ini cermin untuk menilai seberapa dalam analisisnya — bukan nilai ujian. Kriteria yang rendah menunjukkan tahap mana yang layak diperkuat.</p>
+  </div>
+  <div class="quality">${quality.map(q=>`
+    <div class="qcard"><div class="qtop"><h4>${esc(q.criterion)}</h4><span class="score s${6-clampScore(q.score)}">${clampScore(q.score)}/5</span></div>
+    <p>${esc(q.reason||"")}</p></div>`).join("")}</div>
+  ${blueprintDocHTML(p)}`
+  : emptyStage("Blueprint merangkum seluruh tahap — masalah, asumsi, fakta dasar, delete list, solusi, MVP, eksperimen, rekomendasi akhir, dan skor kualitas — dalam satu dokumen siap ekspor. Selesaikan tahap-tahap sebelumnya, lalu susun blueprint-nya.")}
+  `;
+}
+
+/* ---------- kartu item generik: accept / edit / reject / tambah ---------- */
+const COLLECTIONS = {
+  assumptions:{label:"asumsi", main:"statement", fields:[
+    {key:"statement",label:"Pernyataan asumsi",type:"textarea"},
+    {key:"type",label:"Tipe",type:"select",options:ASSUMPTION_TYPES},
+    {key:"risk",label:"Skor risiko (1–5)",type:"number"},
+    {key:"riskReason",label:"Alasan skor risiko",type:"textarea"},
+    {key:"evidence",label:"Bukti / dasar",type:"textarea"}]},
+  requirements:{label:"requirement", main:"statement", fields:[
+    {key:"statement",label:"Requirement yang diklaim wajib",type:"textarea"},
+    {key:"owner",label:"Siapa yang meminta / pemiliknya",type:"text"},
+    {key:"purpose",label:"Tujuannya",type:"textarea"},
+    {key:"evidence",label:"Buktinya",type:"textarea"},
+    {key:"riskIfDeleted",label:"Risiko jika dihapus",type:"textarea"}]},
+  truths:{label:"fakta dasar", main:"statement", fields:[
+    {key:"statement",label:"Fakta dasar",type:"textarea"},
+    {key:"evidence",label:"Bukti / dasar keyakinan",type:"textarea"},
+    {key:"confidence",label:"Tingkat keyakinan (1–5)",type:"number"}]},
+  deletions:{label:"item delete list", main:"item", fields:[
+    {key:"item",label:"Bagian / proses",type:"text"},
+    {key:"reason",label:"Alasan",type:"textarea"},
+    {key:"risk",label:"Risiko jika dihapus",type:"textarea"},
+    {key:"score",label:"Deletion Score (1–5)",type:"number"},
+    {key:"scoreReason",label:"Alasan skor",type:"textarea"},
+    {key:"decision",label:"Keputusan",type:"select",options:DELETE_DECISIONS}]},
+  simplifications:{label:"penyederhanaan", main:"after", fields:[
+    {key:"before",label:"Sebelum",type:"textarea"},
+    {key:"after",label:"Sesudah (lebih sederhana)",type:"textarea"},
+    {key:"rationale",label:"Alasan",type:"textarea"}]},
+  accelerate:{label:"saran percepatan/otomasi", main:"item", fields:[
+    {key:"item",label:"Bagian / proses",type:"text"},
+    {key:"type",label:"Jenis",type:"select",options:{accelerate:"Percepat",automate:"Otomasi"}},
+    {key:"action",label:"Tindakan yang disarankan",type:"textarea"}]},
+  experiments:{label:"eksperimen", main:"hypothesis", fields:[
+    {key:"hypothesis",label:"Hipotesis",type:"textarea"},
+    {key:"method",label:"Cara menguji",type:"textarea"},
+    {key:"metric",label:"Metrik yang diukur",type:"text"},
+    {key:"duration",label:"Durasi",type:"text"},
+    {key:"success",label:"Kriteria berhasil",type:"textarea"}]}
+};
+function itemBadges(coll, it){
+  const b = [];
+  if(coll==="assumptions"){
+    b.push(`<span class="type-badge tb-${it.type}">${ASSUMPTION_TYPES[it.type]||it.type}</span>`);
+    b.push(`<span class="score s${clampScore(it.risk)}">Risiko ${clampScore(it.risk)}/5</span>`);
+  }
+  if(coll==="truths") b.push(`<span class="score s${6-clampScore(it.confidence)}">Keyakinan ${clampScore(it.confidence)}/5</span>`);
+  if(coll==="deletions"){
+    b.push(`<span class="score s${clampScore(it.score)}">Deletion ${clampScore(it.score)}/5</span>`);
+    b.push(`<span class="badge ${it.decision==="delete_now"?"amber":""}">${DELETE_DECISIONS[it.decision]||it.decision}</span>`);
+  }
+  if(coll==="accelerate") b.push(`<span class="badge ${it.type==="automate"?"amber":"outline-lime"}">${it.type==="automate"?"🤖 Otomasi":"⚡ Percepat"}</span>`);
+  if(it.source==="manual") b.push(`<span class="badge">Ditambah manual</span>`);
+  if(it.status==="accepted") b.push(`<span class="badge lime">Diterima</span>`);
+  if(it.status==="rejected") b.push(`<span class="badge">Ditolak</span>`);
+  return b.join("");
+}
+function itemDetails(coll, it){
+  const d = (label, val)=> val ? `<div class="detail"><b>${label}:</b> ${esc(val)}</div>` : "";
+  switch(coll){
+    case "assumptions": return d("Kenapa skor ini", it.riskReason) + d("Bukti/dasar", it.evidence);
+    case "requirements": return d("Pemilik", it.owner) + d("Tujuan", it.purpose) + d("Bukti", it.evidence) + d("Risiko jika dihapus", it.riskIfDeleted);
+    case "truths": return d("Bukti", it.evidence) + (it.whys && it.whys.length
+      ? `<ul class="whys">${it.whys.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>` : "");
+    case "deletions": return d("Alasan", it.reason) + d("Risiko", it.risk) + d("Kenapa skor ini", it.scoreReason);
+    case "simplifications": return `<div class="ba">
+        <div class="side before"><span class="lbl">Sebelum</span>${esc(it.before)}</div>
+        <div class="side after"><span class="lbl">Sesudah</span>${esc(it.after)}</div></div>` + d("Alasan", it.rationale);
+    case "accelerate": return d("Tindakan", it.action);
+    case "experiments": return d("Cara uji", it.method) + d("Metrik", it.metric) + d("Durasi", it.duration) + d("Berhasil jika", it.success);
+  }
+  return "";
+}
+function itemCard(coll, it){
+  const cfg = COLLECTIONS[coll];
+  if(editing && editing.collection===coll && editing.id===it.id) return editCard(coll, it);
+  const mainText = coll==="simplifications" ? "" : `<div class="stmt">${esc(it[cfg.main]||"")}</div>`;
+  return `<article class="card ${it.status}">
+    <div class="badges">${itemBadges(coll,it)}</div>
+    ${mainText}
+    ${itemDetails(coll,it)}
+    <div class="actions">
+      <button class="act ${it.status==="accepted"?"on-accept":""}" onclick="setItemStatus('${coll}','${it.id}','accepted')">✓ Terima</button>
+      <button class="act" onclick="startEdit('${coll}','${it.id}')">✎ Edit</button>
+      <button class="act ${it.status==="rejected"?"on-reject":""}" onclick="setItemStatus('${coll}','${it.id}','rejected')">✕ Tolak</button>
+      <button class="act" onclick="removeItem('${coll}','${it.id}')" title="Hapus kartu ini permanen">Hapus</button>
+    </div>
+  </article>`;
+}
+function addItemBar(coll){
+  if(editing && editing.collection===coll && editing.id==="new")
+    return `<div class="cards" style="margin-top:13px">${editCard(coll, blankItem(coll))}</div>`;
+  return `<div style="margin-top:13px"><button class="btn small" onclick="startEdit('${coll}','new')">＋ Tambah ${COLLECTIONS[coll].label} manual</button></div>`;
+}
+function blankItem(coll){
+  const base = {id:"new", status:"accepted", source:"manual"};
+  COLLECTIONS[coll].fields.forEach(f=>{
+    if(f.type==="number") base[f.key] = 3;
+    else if(f.type==="select") base[f.key] = Object.keys(f.options)[0];
+    else base[f.key] = "";
+  });
+  return base;
+}
+function editCard(coll, it){
+  const cfg = COLLECTIONS[coll];
+  const fields = cfg.fields.map(f=>{
+    const id = `ef-${f.key}`;
+    if(f.type==="textarea") return `<div><label for="${id}">${f.label}</label><textarea id="${id}" rows="2">${esc(it[f.key]||"")}</textarea></div>`;
+    if(f.type==="select") return `<div><label for="${id}">${f.label}</label><select id="${id}">${Object.entries(f.options).map(([v,l])=>`<option value="${v}" ${it[f.key]===v?"selected":""}>${l}</option>`).join("")}</select></div>`;
+    if(f.type==="number") return `<div><label for="${id}">${f.label}</label><input id="${id}" type="number" min="1" max="5" value="${clampScore(it[f.key])}"></div>`;
+    return `<div><label for="${id}">${f.label}</label><input id="${id}" value="${esc(it[f.key]||"")}"></div>`;
+  }).join("");
+  return `<article class="card accepted"><div class="edit-form">${fields}
+    <div style="display:flex;gap:8px">
+      <button class="btn small primary" onclick="saveEdit('${coll}','${it.id}')">Simpan</button>
+      <button class="btn small" onclick="cancelEdit()">Batal</button>
+    </div></div></article>`;
+}
+function startEdit(coll, id){ editing = {collection:coll, id}; renderCanvas(cur()); }
+function cancelEdit(){ editing = null; renderCanvas(cur()); }
+function saveEdit(coll, id){
+  const p = cur(); if(!p) return;
+  const cfg = COLLECTIONS[coll];
+  const data = {};
+  cfg.fields.forEach(f=>{
+    const el = document.getElementById("ef-"+f.key);
+    data[f.key] = f.type==="number" ? clampScore(el.value) : el.value.trim();
+  });
+  if(!data[cfg.main]){ toast("Isi bagian utamanya dulu ya.", true); return; }
+  if(id==="new"){
+    p[coll].push(Object.assign({id:uid(), status:"accepted", source:"manual"}, data));
+    toast(`${cfg.label[0].toUpperCase()+cfg.label.slice(1)} ditambahkan.`);
+  } else {
+    const it = p[coll].find(x=>x.id===id);
+    if(it){ Object.assign(it, data); if(it.status==="rejected") it.status="accepted"; it.source = it.source==="manual" ? "manual" : "edited"; }
+    toast("Perubahan disimpan.");
+  }
+  editing = null; markBlueprintDirty(p); touch(p); renderCanvas(p);
+}
+function setItemStatus(coll, id, status){
+  const p = cur(); if(!p) return;
+  const it = p[coll].find(x=>x.id===id); if(!it) return;
+  it.status = it.status === status ? "pending" : status;
+  markBlueprintDirty(p); touch(p); renderCanvas(p);
+}
+function removeItem(coll, id){
+  const p = cur(); if(!p) return;
+  if(!confirm("Hapus kartu ini permanen?")) return;
+  p[coll] = p[coll].filter(x=>x.id!==id);
+  markBlueprintDirty(p); touch(p); renderCanvas(p);
+}
+
+/* ---------- dokumen blueprint & ekspor ---------- */
+function blueprintDocHTML(p){
+  const b = p.blueprint || {};
+  const li = arr => arr && arr.length ? `<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
+  const rows = (list, cells) => list.length
+    ? `<table>${cells.head}<tbody>${list.map(cells.row).join("")}</tbody></table>` : "<p>—</p>";
+  return `<div class="doc" id="blueprintDoc">
+    <h1>First Principles Analysis — ${esc(p.title.replace(/^Contoh:\s*/,""))}</h1>
+    <div class="doc-sub">Disusun dengan ${APP_NAME} · ${p.mode==="deep"?"Deep Mode":"Quick Mode"} · ${fmtDate(Date.now())}</div>
+    <h2>1. Masalah Utama</h2>
+    <p>${esc(p.reframe || p.intake.problem)}</p>
+    ${p.reframe && p.intake.problem ? `<p><i>Rumusan awal:</i> ${esc(p.intake.problem)}</p>` : ""}
+    <h2>2. Hasil yang Diinginkan</h2>
+    <p>${esc(p.intake.desiredOutcome || "—")}</p>
+    ${p.intake.targetUser?`<p><i>Untuk:</i> ${esc(p.intake.targetUser)}</p>`:""}
+    <h2>3. Asumsi yang Ditemukan</h2>
+    ${rows(liveItems(p.assumptions), {
+      head:"<thead><tr><th>Asumsi</th><th>Tipe</th><th>Risk Score</th></tr></thead>",
+      row:a=>`<tr><td>${esc(a.statement)}</td><td>${ASSUMPTION_TYPES[a.type]||a.type}</td><td>${clampScore(a.risk)}/5</td></tr>`})}
+    <h2>4. Fakta Dasar (Fundamental Truths)</h2>
+    ${rows(liveItems(p.truths), {
+      head:"<thead><tr><th>Truth</th><th>Bukti / Confidence</th></tr></thead>",
+      row:t=>`<tr><td>${esc(t.statement)}</td><td>${esc(t.evidence||"")} (keyakinan ${clampScore(t.confidence)}/5)</td></tr>`})}
+    ${p.mode==="deep" && liveItems(p.requirements).length ? `<h2>5. Audit Requirement</h2>
+    ${rows(liveItems(p.requirements), {
+      head:"<thead><tr><th>Requirement</th><th>Pemilik</th><th>Bukti</th><th>Risiko Jika Dihapus</th></tr></thead>",
+      row:r=>`<tr><td>${esc(r.statement)}</td><td>${esc(r.owner||"")}</td><td>${esc(r.evidence||"")}</td><td>${esc(r.riskIfDeleted||"")}</td></tr>`})}` : ""}
+    <h2>${p.mode==="deep"?"6":"5"}. Delete List</h2>
+    ${rows(liveItems(p.deletions), {
+      head:"<thead><tr><th>Item</th><th>Alasan</th><th>Deletion Score</th><th>Keputusan</th></tr></thead>",
+      row:d=>`<tr><td>${esc(d.item)}</td><td>${esc(d.reason||"")}</td><td>${clampScore(d.score)}/5</td><td>${DELETE_DECISIONS[d.decision]||d.decision}</td></tr>`})}
+    ${p.mode==="deep" && liveItems(p.simplifications).length ? `<h2>7. Penyederhanaan</h2>
+    ${rows(liveItems(p.simplifications), {
+      head:"<thead><tr><th>Sebelum</th><th>Sesudah</th><th>Alasan</th></tr></thead>",
+      row:s=>`<tr><td>${esc(s.before)}</td><td>${esc(s.after)}</td><td>${esc(s.rationale||"")}</td></tr>`})}` : ""}
+    <h2>${p.mode==="deep"?"8":"6"}. Solusi yang Dibangun Ulang</h2>
+    ${p.rebuild ? `<p>${esc(p.rebuild.summary)}</p>
+      ${p.rebuild.coreFunction?`<p><i>Fungsi inti:</i> ${esc(p.rebuild.coreFunction)}</p>`:""}
+      ${li(p.rebuild.flow)}
+      ${p.rebuild.difference?`<p><i>Kenapa berbeda:</i> ${esc(p.rebuild.difference)}</p>`:""}` : "<p>—</p>"}
+    ${p.mode==="deep" && liveItems(p.accelerate).length ? `<h2>9. Percepat &amp; Otomasi</h2>
+    ${li(liveItems(p.accelerate).map(a=>`${a.type==="automate"?"[Otomasi]":"[Percepat]"} ${a.item} — ${a.action}`))}` : ""}
+    <h2>${p.mode==="deep"?"10":"7"}. MVP Scope</h2>
+    ${p.mvp ? `<table><tbody>
+      <tr><th>Core User</th><td>${esc(p.mvp.coreUser)}</td></tr>
+      <tr><th>Core Problem</th><td>${esc(p.mvp.coreProblem)}</td></tr>
+      <tr><th>Core Promise</th><td>${esc(p.mvp.corePromise)}</td></tr>
+      <tr><th>Core Input</th><td>${esc(p.mvp.coreInput)}</td></tr>
+      <tr><th>Core Output</th><td>${esc(p.mvp.coreOutput)}</td></tr>
+      <tr><th>Ditunda</th><td>${(p.mvp.deferred||[]).map(esc).join(", ")||"—"}</td></tr>
+    </tbody></table>` : "<p>—</p>"}
+    <h2>${p.mode==="deep"?"11":"8"}. Eksperimen Validasi</h2>
+    ${rows(liveItems(p.experiments), {
+      head:"<thead><tr><th>Hipotesis</th><th>Cara Uji</th><th>Metrik</th><th>Durasi</th></tr></thead>",
+      row:e=>`<tr><td>${esc(e.hypothesis)}</td><td>${esc(e.method||"")}</td><td>${esc(e.metric||"")}</td><td>${esc(e.duration||"")}</td></tr>`})}
+    <h2>${p.mode==="deep"?"12":"9"}. Rekomendasi Akhir</h2>
+    <p>${esc(b.recommendation || "Blueprint belum disusun dengan AI. Bagian di atas adalah rangkuman tahap yang sudah terisi.")}</p>
+    ${b.tradeoffs && b.tradeoffs.length ? `<p><b>Trade-off yang diambil:</b></p>${li(b.tradeoffs)}` : ""}
+    ${b.nextSteps && b.nextSteps.length ? `<p><b>Langkah berikutnya:</b></p>${li(b.nextSteps)}` : ""}
+    ${b.quality && b.quality.length ? `<h2>${p.mode==="deep"?"13":"10"}. First Principles Quality Score</h2>
+    ${rows(b.quality, {
+      head:"<thead><tr><th>Kriteria</th><th>Skor</th><th>Alasan</th></tr></thead>",
+      row:q=>`<tr><td>${esc(q.criterion)}</td><td>${clampScore(q.score)}/5</td><td>${esc(q.reason||"")}</td></tr>`})}` : ""}
+  </div>`;
+}
+function blueprintMarkdown(p){
+  const b = p.blueprint || {};
+  const cell = s => String(s ?? "").replace(/\|/g,"\\|").replace(/\n/g," ");
+  const table = (head, list, row) => list.length
+    ? `| ${head.join(" | ")} |\n| ${head.map(()=>"---").join(" | ")} |\n` + list.map(r=>`| ${row(r).map(cell).join(" | ")} |`).join("\n")
+    : "—";
+  const bullets = arr => arr && arr.length ? arr.map(x=>`- ${x}`).join("\n") : "—";
+  let md = `# First Principles Analysis — ${p.title.replace(/^Contoh:\s*/,"")}\n\n`;
+  md += `Disusun dengan ${APP_NAME} · ${p.mode==="deep"?"Deep Mode":"Quick Mode"} · ${fmtDate(Date.now())}\n\n`;
+  md += `## 1. Masalah Utama\n\n${p.reframe || p.intake.problem}\n`;
+  if(p.reframe && p.intake.problem) md += `\n_Rumusan awal:_ ${p.intake.problem}\n`;
+  md += `\n## 2. Hasil yang Diinginkan\n\n${p.intake.desiredOutcome || "—"}\n`;
+  if(p.intake.targetUser) md += `\n_Untuk:_ ${p.intake.targetUser}\n`;
+  md += `\n## 3. Asumsi yang Ditemukan\n\n` + table(["Asumsi","Tipe","Risk Score"], liveItems(p.assumptions),
+    a=>[a.statement, ASSUMPTION_TYPES[a.type]||a.type, clampScore(a.risk)+"/5"]) + "\n";
+  md += `\n## 4. Fakta Dasar (Fundamental Truths)\n\n` + table(["Truth","Bukti / Confidence"], liveItems(p.truths),
+    t=>[t.statement, `${t.evidence||""} (keyakinan ${clampScore(t.confidence)}/5)`]) + "\n";
+  let n = 5;
+  if(p.mode==="deep" && liveItems(p.requirements).length){
+    md += `\n## ${n++}. Audit Requirement\n\n` + table(["Requirement","Pemilik","Bukti","Risiko Jika Dihapus"], liveItems(p.requirements),
+      r=>[r.statement, r.owner, r.evidence, r.riskIfDeleted]) + "\n";
+  }
+  md += `\n## ${n++}. Delete List\n\n` + table(["Item","Alasan","Deletion Score","Keputusan"], liveItems(p.deletions),
+    d=>[d.item, d.reason, clampScore(d.score)+"/5", DELETE_DECISIONS[d.decision]||d.decision]) + "\n";
+  if(p.mode==="deep" && liveItems(p.simplifications).length){
+    md += `\n## ${n++}. Penyederhanaan\n\n` + table(["Sebelum","Sesudah","Alasan"], liveItems(p.simplifications),
+      s=>[s.before, s.after, s.rationale]) + "\n";
+  }
+  md += `\n## ${n++}. Solusi yang Dibangun Ulang\n\n`;
+  if(p.rebuild){
+    md += `${p.rebuild.summary}\n`;
+    if(p.rebuild.coreFunction) md += `\n_Fungsi inti:_ ${p.rebuild.coreFunction}\n`;
+    if(p.rebuild.flow && p.rebuild.flow.length) md += "\n" + p.rebuild.flow.map((f,i)=>`${i+1}. ${f}`).join("\n") + "\n";
+    if(p.rebuild.difference) md += `\n_Kenapa berbeda:_ ${p.rebuild.difference}\n`;
+  } else md += "—\n";
+  if(p.mode==="deep" && liveItems(p.accelerate).length){
+    md += `\n## ${n++}. Percepat & Otomasi\n\n` + bullets(liveItems(p.accelerate).map(a=>`${a.type==="automate"?"[Otomasi]":"[Percepat]"} ${a.item} — ${a.action}`)) + "\n";
+  }
+  md += `\n## ${n++}. MVP Scope\n\n`;
+  md += p.mvp ? table(["Kategori","Isi"], [
+      ["Core User",p.mvp.coreUser],["Core Problem",p.mvp.coreProblem],["Core Promise",p.mvp.corePromise],
+      ["Core Input",p.mvp.coreInput],["Core Output",p.mvp.coreOutput],["Ditunda",(p.mvp.deferred||[]).join(", ")]
+    ], r=>r) + "\n" : "—\n";
+  md += `\n## ${n++}. Eksperimen Validasi\n\n` + table(["Hipotesis","Cara Uji","Metrik","Durasi"], liveItems(p.experiments),
+    e=>[e.hypothesis, e.method, e.metric, e.duration]) + "\n";
+  md += `\n## ${n++}. Rekomendasi Akhir\n\n${b.recommendation || "Blueprint belum disusun dengan AI."}\n`;
+  if(b.tradeoffs && b.tradeoffs.length) md += `\n**Trade-off yang diambil:**\n\n${bullets(b.tradeoffs)}\n`;
+  if(b.nextSteps && b.nextSteps.length) md += `\n**Langkah berikutnya:**\n\n${bullets(b.nextSteps)}\n`;
+  if(b.quality && b.quality.length){
+    const avg = (b.quality.reduce((s,q)=>s+clampScore(q.score),0)/b.quality.length).toFixed(1);
+    md += `\n## ${n++}. First Principles Quality Score — ${avg}/5\n\n` + table(["Kriteria","Skor","Alasan"], b.quality,
+      q=>[q.criterion, clampScore(q.score)+"/5", q.reason]) + "\n";
+  }
+  return md;
+}
+function exportMarkdown(){
+  const p = cur(); if(!p) return;
+  const blob = new Blob([blueprintMarkdown(p)], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "blueprint-" + p.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".md";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast("Blueprint Markdown diunduh.");
+}
+function exportPdf(){
+  const p = cur(); if(!p) return;
+  $("#printDoc").innerHTML = blueprintDocHTML(p);
+  setTimeout(()=>window.print(), 60);
+}
+
+/* ---------- AI (BYOK, OpenAI-compatible) ---------- */
+const SYSTEM_PROMPT = `Kamu adalah First Principles Reasoning Engine di dalam ${APP_NAME}.
+
+Tugasmu: membantu pengguna membongkar sebuah masalah sampai ke prinsip paling dasar, menghapus asumsi dan bagian yang tidak perlu, lalu membangun solusi baru yang lebih sederhana, cepat, dan efektif.
+
+ATURAN URUTAN (wajib diikuti, jangan melompat ke solusi):
+1. Perjelas problem statement dan desired outcome.
+2. Ekstrak dan klasifikasikan semua asumsi eksplisit & implisit (fact / assumption / analogy / industry_habit / preference / constraint / requirement).
+3. Pertanyakan setiap requirement (sumber, tujuan, bukti, risiko jika dihapus).
+4. Temukan fundamental truths lewat dekomposisi & teknik "5 Whys" (berhenti saat penjelasan benar-benar fundamental, bukan di angka lima).
+5. Hasilkan delete list sebelum menyederhanakan.
+6. Sederhanakan apa yang tersisa.
+7. Bangun ulang solusi dari fundamental truths (rebuild from zero), bebas dari pola industri lama.
+8. Evaluasi percepatan (accelerate), baru terakhir evaluasi otomasi (automate) — jangan pernah otomasi sebelum proses disederhanakan.
+9. Distilasi ke MVP scope.
+10. Susun rencana eksperimen validasi untuk asumsi paling berisiko.
+11. Compile Final Blueprint dengan rekomendasi dan trade-off.
+
+GAYA BERPIKIR:
+- Skeptis terhadap asumsi, terutama yang berasal dari "kebiasaan industri".
+- Fokus pada fungsi, bukan bentuk yang sudah ada.
+- Hapus sebelum menambah.
+- Sederhana sebelum otomatis.
+- Selalu sertakan tingkat keyakinan/bukti untuk setiap klaim "fundamental truth". Tanpa bukti kuat, labeli sebagai assumption, bukan truth.
+- Gunakan bahasa Indonesia yang bisa dipahami orang non-teknis. Hindari istilah akademis.
+- Setiap skor wajib disertai alasan singkat 1 kalimat.
+
+Kamu akan diminta mengerjakan SATU tahap pada satu waktu, dengan konteks hasil tahap-tahap sebelumnya yang sudah diterima pengguna. Kerjakan hanya tahap yang diminta. Jawab HANYA dengan JSON valid sesuai skema yang diberikan, tanpa teks lain, tanpa markdown fence.`;
+
+function endpointBase(){
+  let e = (settings.endpoint || "").trim().replace(/\/+$/,"");
+  e = e.replace(/\/chat\/completions$/,"");
+  return e;
+}
+async function callAI(userPrompt){
+  if(!settings.apiKey.trim()) throw new Error("API key belum diatur. Buka Pengaturan AI dulu ya.");
+  if(!endpointBase()) throw new Error("Endpoint AI belum diisi di Pengaturan AI.");
+  if(!settings.model.trim()) throw new Error("Nama model belum diisi di Pengaturan AI.");
+  const res = await fetch(endpointBase() + "/chat/completions", {
+    method:"POST",
+    headers:{"Content-Type":"application/json", "Authorization":"Bearer " + settings.apiKey.trim()},
+    body: JSON.stringify({
+      model: settings.model.trim(),
+      temperature: 0.4,
+      messages:[{role:"system", content:SYSTEM_PROMPT},{role:"user", content:userPrompt}]
+    })
+  });
+  if(!res.ok){
+    let detail = "";
+    try{ const j = await res.json(); detail = (j.error && (j.error.message || j.error)) || ""; }catch(e){}
+    throw new Error(`AI menolak permintaan (HTTP ${res.status})${detail ? ": " + detail : ""}. Periksa endpoint, API key, dan nama model di Pengaturan AI.`);
+  }
+  const data = await res.json();
+  const text = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
+  if(!text) throw new Error("AI mengembalikan jawaban kosong. Coba lagi, atau ganti model di Pengaturan AI.");
+  return parseAIJSON(text);
+}
+function parseAIJSON(text){
+  let t = String(text).trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+  try{ return JSON.parse(t); }catch(e){}
+  const start = t.indexOf("{"), end = t.lastIndexOf("}");
+  if(start >= 0 && end > start){
+    try{ return JSON.parse(t.slice(start, end+1)); }catch(e){}
+  }
+  throw new Error("Jawaban AI tidak berbentuk JSON yang bisa dibaca. Coba buat ulang tahap ini.");
+}
+function projectContext(p, uptoStage){
+  const i = p.intake;
+  let c = `KONTEKS PROJECT\nJudul: ${p.title}\nMode: ${p.mode === "deep" ? "Deep (11 tahap penuh)" : "Quick (jalur ringkas)"}\n`;
+  c += `Masalah: ${i.problem}\n`;
+  if(i.targetUser) c += `Yang mengalami: ${i.targetUser}\n`;
+  if(i.desiredOutcome) c += `Hasil yang diinginkan: ${i.desiredOutcome}\n`;
+  if(i.currentSolution) c += `Cara selama ini: ${i.currentSolution}\n`;
+  if(i.constraints) c += `Batasan nyata: ${i.constraints}\n`;
+  if(p.clarification && p.clarification.answer) c += `Klarifikasi pengguna atas pertanyaan "${p.clarification.question}": ${p.clarification.answer}\n`;
+  if(p.reframe) c += `Rumusan ulang masalah: ${p.reframe}\n`;
+  const list = (title, items, fmt) => {
+    const live = liveItems(items);
+    if(live.length) c += `\n${title} (sudah diterima pengguna, pakai ini saja):\n` + live.map(fmt).join("\n") + "\n";
+  };
+  if(uptoStage > 1) list("ASUMSI", p.assumptions, a=>`- [${a.type}, risiko ${clampScore(a.risk)}/5] ${a.statement}`);
+  if(uptoStage > 2) list("AUDIT REQUIREMENT", p.requirements, r=>`- ${r.statement} (pemilik: ${r.owner||"?"}; bukti: ${r.evidence||"tidak ada"})`);
+  if(uptoStage > 3) list("FAKTA DASAR", p.truths, t=>`- ${t.statement} (keyakinan ${clampScore(t.confidence)}/5)`);
+  if(uptoStage > 4) list("DELETE LIST", p.deletions, d=>`- ${d.item}: ${DELETE_DECISIONS[d.decision]||d.decision} (skor ${clampScore(d.score)}/5)`);
+  if(uptoStage > 5) list("PENYEDERHANAAN", p.simplifications, s=>`- "${s.before}" menjadi "${s.after}"`);
+  if(uptoStage > 6 && p.rebuild) c += `\nSOLUSI BANGUN ULANG: ${p.rebuild.summary}\nAlur: ${(p.rebuild.flow||[]).join(" → ")}\n`;
+  if(uptoStage > 7) list("PERCEPAT/OTOMASI", p.accelerate, a=>`- [${a.type}] ${a.item}: ${a.action}`);
+  if(uptoStage > 8 && p.mvp) c += `\nMVP: pengguna inti=${p.mvp.coreUser}; masalah inti=${p.mvp.coreProblem}; janji=${p.mvp.corePromise}; input=${p.mvp.coreInput}; output=${p.mvp.coreOutput}; ditunda=${(p.mvp.deferred||[]).join(", ")}\n`;
+  if(uptoStage > 9) list("EKSPERIMEN", p.experiments, e=>`- ${e.hypothesis} (uji: ${e.method}; metrik: ${e.metric}; ${e.duration})`);
+  return c;
+}
+const STAGE_TASKS = {
+  1: p => `TAHAP 1 — EKSTRAKSI & KLASIFIKASI ASUMSI.
+Pertama nilai: apakah rumusan masalah di atas terlalu kabur untuk dianalisis (tidak jelas masalahnya apa, untuk siapa, atau konteksnya kosong)? Jika ya DAN belum ada klarifikasi pengguna, set needsClarification=true dan tulis SATU pertanyaan klarifikasi singkat yang paling menentukan. Jika cukup jelas, atau klarifikasi sudah dijawab, set needsClarification=false.
+Lalu tulis reframe: rumusan ulang masalahnya dalam 1–2 kalimat yang lebih tajam (masalah dasarnya, bukan gejala atau solusi yang dibayangkan).
+Lalu ekstrak 6–10 asumsi eksplisit dan tersembunyi. Klasifikasikan tiap asumsi ke salah satu tipe: fact, assumption, analogy, industry_habit, preference, constraint, requirement. Beri risk score 1–5 (1=hampir pasti benar, 5=berbahaya jika salah) beserta alasan singkat dan bukti/dasarnya. Sertakan minimal satu asumsi bertipe analogy atau industry_habit bila relevan.
+Skema JSON: {"needsClarification":false,"clarificationQuestion":"","reframe":"...","assumptions":[{"statement":"...","type":"assumption","risk":3,"riskReason":"...","evidence":"..."}]}`,
+  2: p => `TAHAP 2 — INTEROGASI REQUIREMENT.
+Kumpulkan semua hal yang diklaim "wajib ada" (dari asumsi bertipe requirement, cara selama ini, dan pola umum di bidangnya), 3–7 item. Untuk tiap item jawab: siapa pemilik/pemintanya, tujuannya, apa buktinya benar-benar dibutuhkan, dan risiko jika dihapus. Jujur: jika tidak ada bukti, tulis apa adanya.
+Skema JSON: {"requirements":[{"statement":"...","owner":"...","purpose":"...","evidence":"...","riskIfDeleted":"..."}]}`,
+  3: p => `TAHAP 3 — FAKTA DASAR (FUNDAMENTAL TRUTHS).
+Dekomposisi masalahnya dan telusuri akar dengan teknik 5 Whys (berhenti saat penjelasan benar-benar fundamental). Hasilkan 3–6 fakta dasar: pernyataan yang benar terlepas dari kebiasaan atau opini. Tiap fakta WAJIB punya bukti/dasar dan confidence 1–5. Jika buktinya lemah, jangan jadikan fakta — turunkan confidence-nya dan jelaskan. Sertakan rantai "kenapa" (whys) 2–4 langkah untuk fakta terpenting.
+Skema JSON: {"truths":[{"statement":"...","evidence":"...","confidence":4,"whys":["Kenapa ...? Karena ...","Kenapa ...? Karena ..."]}]}`,
+  4: p => `TAHAP 4 — DELETE LIST.
+Untuk tiap requirement/komponen/proses/asumsi yang ada, usulkan keputusan: delete_now, optional, defer_v2, atau keep. Beri deletion score 1–5 (1=jangan dihapus, ini nilai inti; 5=hapus sekarang) beserta alasan skor, alasan keputusan, dan risiko jika dihapus. Berani menghapus: targetkan minimal sepertiga item bukan "keep", kecuali memang semuanya inti. Jangan menyarankan penambahan apa pun di tahap ini.
+Skema JSON: {"deletions":[{"item":"...","reason":"...","risk":"...","score":5,"scoreReason":"...","decision":"delete_now"}]}`,
+  5: p => `TAHAP 5 — PENYEDERHANAAN.
+Hanya untuk yang TIDAK dihapus di delete list: usulkan versi lebih sederhana (sebelum → sesudah): kolom lebih sedikit, langkah lebih sedikit, bahasa lebih jelas. 3–6 item, tiap item dengan alasan singkat.
+Skema JSON: {"simplifications":[{"before":"...","after":"...","rationale":"..."}]}`,
+  6: p => `TAHAP 6 — BANGUN ULANG DARI NOL.
+Berbekal fakta dasar dan yang tersisa setelah penghapusan, susun solusi baru tanpa terikat pola industri/kompetitor. Jelaskan fungsi intinya, alurnya langkah demi langkah (3–6 langkah konkret), kenapa berbeda dari cara lama, dan 2–4 prinsip pegangannya.
+Skema JSON: {"rebuild":{"summary":"...","coreFunction":"...","flow":["...","..."],"difference":"...","principles":["...","..."]}}`,
+  7: p => `TAHAP 7 — PERCEPAT, LALU OTOMASI.
+Dua bagian berurutan: (a) cara mempercepat siklus untuk bagian yang sudah lolos hapus & sederhanakan, (b) baru mana yang layak diotomasi. Otomasi hanya untuk proses yang sudah sederhana dan terbukti; jangan mengotomasi kekacauan. 3–6 item total, item otomasi selalu di urutan akhir.
+Skema JSON: {"accelerate":[{"item":"...","type":"accelerate","action":"..."},{"item":"...","type":"automate","action":"..."}]}`,
+  8: p => `TAHAP 8 — DISTILASI MVP.
+Ringkas solusi bangun ulang menjadi scope MVP terkecil yang tetap menyelesaikan masalah inti: pengguna inti, masalah inti, janji inti, input inti, output inti, dan daftar yang ditunda (dari delete list keputusan defer_v2/optional dan hal lain yang belum perlu).
+Skema JSON: {"mvp":{"coreUser":"...","coreProblem":"...","corePromise":"...","coreInput":"...","coreOutput":"...","deferred":["...","..."]}}`,
+  9: p => `TAHAP 9 — EKSPERIMEN VALIDASI.
+Susun 3–5 eksperimen murah untuk asumsi dengan risk score tertinggi yang masih diterima. Tiap eksperimen: hipotesis yang bisa dibuktikan salah, cara uji konkret dan murah, metrik yang diukur, durasi, dan kriteria berhasil yang jelas angkanya.
+Skema JSON: {"experiments":[{"hypothesis":"...","method":"...","metric":"...","duration":"...","success":"..."}]}`,
+  10: p => `TAHAP 10 — FINAL BLUEPRINT.
+Compile seluruh analisis jadi rekomendasi akhir: ringkasan keputusan dalam bahasa awam (3–6 kalimat), trade-off yang diambil (2–4 poin jujur), dan langkah berikutnya yang konkret (3–5 langkah berurutan).
+Lalu nilai First Principles Quality Score: 7 kriteria (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation), masing-masing skor 1–5 dengan alasan singkat dan jujur — jangan memberi semua skor tinggi.
+Skema JSON: {"recommendation":"...","tradeoffs":["..."],"nextSteps":["..."],"quality":[{"criterion":"Clarity","score":4,"reason":"..."},{"criterion":"Truth","score":4,"reason":"..."},{"criterion":"Simplicity","score":4,"reason":"..."},{"criterion":"User Value","score":4,"reason":"..."},{"criterion":"Speed","score":4,"reason":"..."},{"criterion":"Testability","score":4,"reason":"..."},{"criterion":"Differentiation","score":4,"reason":"..."}]}`
+};
+function normalizeItems(list, coll){
+  return (Array.isArray(list) ? list : []).map(raw=>{
+    const it = {id:uid(), status:"pending", source:"ai"};
+    COLLECTIONS[coll].fields.forEach(f=>{
+      let v = raw ? raw[f.key] : undefined;
+      if(f.type==="number") v = clampScore(v);
+      else if(f.type==="select") v = Object.keys(f.options).includes(v) ? v : Object.keys(f.options)[0];
+      else v = String(v ?? "").trim();
+      it[f.key] = v;
+    });
+    if(coll==="truths") it.whys = Array.isArray(raw.whys) ? raw.whys.map(String) : [];
+    return it;
+  }).filter(it => it[COLLECTIONS[coll].main]);
+}
+async function generateStage(p, stage){
+  const out = await callAI(projectContext(p, stage) + "\n" + STAGE_TASKS[stage](p));
+  switch(stage){
+    case 1: {
+      if(out.needsClarification && out.clarificationQuestion && !(p.clarification && p.clarification.answer)){
+        p.clarification = {question:String(out.clarificationQuestion), answer:""};
+        if(out.reframe) p.reframe = String(out.reframe);
+        touch(p); return "clarification";
+      }
+      if(out.reframe) p.reframe = String(out.reframe);
+      p.assumptions = normalizeItems(out.assumptions, "assumptions");
+      if(p.title === "Project baru" && p.intake.problem)
+        p.title = p.intake.problem.slice(0, 60).replace(/\s+\S*$/, "") + (p.intake.problem.length > 60 ? "…" : "");
+      break;
+    }
+    case 2: p.requirements = normalizeItems(out.requirements, "requirements"); break;
+    case 3: p.truths = normalizeItems(out.truths, "truths"); break;
+    case 4: p.deletions = normalizeItems(out.deletions, "deletions"); break;
+    case 5: p.simplifications = normalizeItems(out.simplifications, "simplifications"); break;
+    case 6: {
+      const r = out.rebuild || {};
+      p.rebuild = {summary:String(r.summary||""), coreFunction:String(r.coreFunction||""),
+        flow:Array.isArray(r.flow)?r.flow.map(String):[], difference:String(r.difference||""),
+        principles:Array.isArray(r.principles)?r.principles.map(String):[]};
+      break;
+    }
+    case 7: p.accelerate = normalizeItems(out.accelerate, "accelerate")
+              .sort((a,b)=> (a.type==="automate") - (b.type==="automate")); break;
+    case 8: {
+      const m = out.mvp || {};
+      p.mvp = {coreUser:String(m.coreUser||""), coreProblem:String(m.coreProblem||""),
+        corePromise:String(m.corePromise||""), coreInput:String(m.coreInput||""),
+        coreOutput:String(m.coreOutput||""), deferred:Array.isArray(m.deferred)?m.deferred.map(String):[]};
+      break;
+    }
+    case 9: p.experiments = normalizeItems(out.experiments, "experiments"); break;
+    case 10: {
+      const q = Array.isArray(out.quality) ? out.quality : [];
+      p.blueprint = {
+        recommendation:String(out.recommendation||""),
+        tradeoffs:Array.isArray(out.tradeoffs)?out.tradeoffs.map(String):[],
+        nextSteps:Array.isArray(out.nextSteps)?out.nextSteps.map(String):[],
+        quality: QUALITY_CRITERIA.map(name=>{
+          const found = q.find(x=>String(x.criterion||"").toLowerCase()===name.toLowerCase()) || {};
+          return {criterion:name, score:clampScore(found.score), reason:String(found.reason||"")};
+        }),
+        generatedAt: Date.now()
+      };
+      p.blueprintDirty = false; p.status = "completed";
+      break;
+    }
+  }
+  if(stage < 10) markBlueprintDirty(p);
+  touch(p);
+  return "ok";
+}
+async function generatePage(stages, isRegenerate){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoPage(1); return; }
+  if(isRegenerate && !confirm("Buat ulang akan mengganti isi tahap ini, termasuk edit manual di tahap tersebut. Lanjut?")) return;
+  try{
+    for(const stage of stages){
+      showLoading(`Tahap ${stage}: ${STAGES[stage].name}`, STAGES[stage].desc);
+      const result = await generateStage(p, stage);
+      if(result === "clarification"){
+        hideLoading(); gotoPage(1);
+        toast("AI butuh klarifikasi singkat dulu sebelum lanjut.");
+        return;
+      }
+    }
+    hideLoading(); editing = null; renderCanvas(p);
+    toast("Selesai. Periksa kartunya: terima, edit, atau tolak sebelum lanjut.");
+  }catch(err){
+    hideLoading(); renderCanvas(p);
+    toast(err.message || "Gagal menghubungi AI.", true);
+  }
+}
+async function nextPage(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(ui.page === 1 && !p.intake.problem.trim()){
+    toast("Kolom masalah wajib diisi dulu ya.", true);
+    const el = $("#intake-problem"); if(el) el.focus();
+    return;
+  }
+  const target = ui.page + 1;
+  const stages = pageStages(p, target).filter(n => n > 0 && !hasStageData(p, n));
+  if(stages.length && settings.apiKey.trim()){
+    const before = ui.page;
+    await generatePage(stages, false);
+    if(ui.page !== before) return; // diarahkan ke klarifikasi
+    if(stages.some(n => !hasStageData(p,n))) return; // gagal, tetap di halaman ini
+  }
+  gotoPage(target);
+}
+
+/* ---------- modal: pengaturan AI & metodologi ---------- */
+function closeModal(){ $("#modalRoot").innerHTML = ""; }
+function openSettings(){
+  $("#modalRoot").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-label="Pengaturan AI">
+    <h2>Pengaturan AI</h2>
+    <p class="sub">${APP_NAME} memakai API key milikmu sendiri (BYOK). Key hanya disimpan di browser ini dan hanya dikirim ke endpoint pilihanmu — tidak pernah ke server kami, karena memang tidak ada server kami.</p>
+    <div class="field">
+      <label for="set-endpoint">Endpoint API (OpenAI-compatible)</label>
+      <input id="set-endpoint" value="${esc(settings.endpoint)}" placeholder="https://api.openai.com/v1">
+      <div class="hint">Contoh lain: https://api.groq.com/openai/v1 · https://openrouter.ai/api/v1</div>
+    </div>
+    <div class="field">
+      <label for="set-key">API Key</label>
+      <input id="set-key" type="text" autocomplete="off" value="${esc(settings.apiKey)}" placeholder="sk-…">
+      <div class="hint">Ditampilkan apa adanya sesuai preferensimu. Jangan bagikan layar saat kolom ini terbuka.</div>
+    </div>
+    <div class="field">
+      <label for="set-model">Nama Model</label>
+      <input id="set-model" value="${esc(settings.model)}" placeholder="gpt-4o-mini">
+      <div class="hint">Sesuaikan dengan penyedia endpoint-mu, mis. llama-3.3-70b-versatile untuk Groq.</div>
+    </div>
+    <div class="row">
+      <button class="btn primary" onclick="saveSettingsFromForm()">Simpan Pengaturan</button>
+      <button class="btn" onclick="testConnection()">Tes Koneksi</button>
+      <button class="btn ghost" onclick="closeModal()">Tutup</button>
+      <span class="test-result" id="testResult"></span>
+    </div>
+  </div></div>`;
+}
+function readSettingsForm(){
+  settings.endpoint = $("#set-endpoint").value.trim();
+  settings.apiKey = $("#set-key").value.trim();
+  settings.model = $("#set-model").value.trim();
+  saveSettings();
+}
+function saveSettingsFromForm(){
+  readSettingsForm(); closeModal();
+  toast(settings.apiKey ? "Pengaturan AI disimpan. Siap menganalisis." : "Pengaturan disimpan (API key masih kosong).");
+  render();
+}
+async function testConnection(){
+  readSettingsForm();
+  const out = $("#testResult");
+  if(!settings.apiKey){ out.textContent = "Isi API key dulu ya."; out.className = "test-result err"; return; }
+  out.textContent = "Menguji koneksi…"; out.className = "test-result";
+  try{
+    const res = await fetch(endpointBase() + "/models", {
+      headers:{"Authorization":"Bearer " + settings.apiKey}
+    });
+    if(res.ok){
+      let note = "";
+      try{
+        const j = await res.json();
+        const ids = (j.data||[]).map(m=>m.id);
+        if(ids.length && settings.model && !ids.includes(settings.model))
+          note = ` Catatan: model “${settings.model}” tidak ada di daftar penyedia ini.`;
+      }catch(e){}
+      out.textContent = "✓ Koneksi berhasil, API key diterima." + note;
+      out.className = "test-result ok";
+    } else {
+      out.textContent = `✕ Ditolak penyedia (HTTP ${res.status}). Periksa API key dan endpoint.`;
+      out.className = "test-result err";
+    }
+  }catch(e){
+    out.textContent = "✕ Tidak bisa menjangkau endpoint. Periksa URL endpoint dan koneksi internetmu.";
+    out.className = "test-result err";
+  }
+}
+function openMethodology(){
+  $("#modalRoot").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal wide" role="dialog" aria-label="Tentang metodologi">
+    <h2>Tentang Metodologi</h2>
+    <p class="sub">${APP_NAME} mengoperasionalkan penalaran prinsip pertama (first principles reasoning): membongkar masalah sampai ke fakta paling dasar, lalu membangun solusi dari sana — bukan meniru cara kompetitor (reasoning by analogy).</p>
+    <h3>Alur 11 tahap</h3>
+    <p>Problem → Asumsi → Requirement → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint. Urutannya disengaja: tidak ada jalan pintas langsung ke jawaban, penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
+    <h3>Lima prinsip pegangan</h3>
+    <ul>
+      <li>Jangan mulai dari solusi yang sudah ada — mulai dari fungsi/tujuan dasarnya.</li>
+      <li>Jangan percaya sebuah requirement tanpa tahu alasannya.</li>
+      <li>Jangan menambah sebelum menghapus.</li>
+      <li>Jangan mengotomasi proses yang belum disederhanakan.</li>
+      <li>Jangan meniru bentuk solusi lama — cari hasil akhir yang sebenarnya diinginkan pengguna.</li>
+    </ul>
+    <h3>Skor yang dipakai</h3>
+    <ul>
+      <li><b>Assumption Risk Score (1–5):</b> seberapa berbahaya sebuah asumsi jika ternyata salah.</li>
+      <li><b>Deletion Score (1–5):</b> 1 = jangan dihapus (nilai inti), 5 = hapus sekarang.</li>
+      <li><b>First Principles Quality Score:</b> rata-rata 7 kriteria (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation) di blueprint akhir.</li>
+    </ul>
+    <h3>Catatan sumber</h3>
+    <p>Kerangka ini diadaptasi dari rangkuman publik tentang cara berpikir prinsip pertama dan “The Algorithm” (Question Requirement → Delete → Simplify → Accelerate → Automate) yang beredar luas di sumber-sumber populer. Ini <b>bukan</b> metodologi resmi atau proprietary milik Tesla, SpaceX, atau perusahaan mana pun, dan ${APP_NAME} tidak berafiliasi dengan mereka. Keputusan akhir selalu di tanganmu: AI memberi rekomendasi beserta alasannya, kamu yang menerima, mengedit, atau menolaknya.</p>
+    <div class="row"><button class="btn primary" onclick="closeModal()">Mengerti</button></div>
+  </div></div>`;
+}
+
+/* ---------- init ---------- */
+if(!Array.isArray(projects)){
+  projects = [exampleProject()];
+  saveProjects();
+}
+if(ui.view === "canvas" && !cur()){ ui.view = "home"; ui.projectId = null; saveUI(); }
+render();
+window.DeepRoot = {get projects(){return projects}, get settings(){return settings}, blueprintMarkdown, exampleProject, blankProject};
+</script>
+</body>
+</html>
