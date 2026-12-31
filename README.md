@@ -36,28 +36,58 @@ dijalankan dan diekspor (Markdown/PDF).
    Quality Score (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,
-duplikat, arsip, dan hapus permanen tersedia dari halaman utama. Tidak ada login
-dan tidak ada server — data tidak meninggalkan browser kecuali dikirim ke endpoint
-AI pilihan pengguna.
+duplikat, arsip, dan hapus permanen tersedia dari halaman utama. Tidak ada login.
+Data project tidak meninggalkan browser kecuali isi tahap yang sedang dibuat AI,
+yang dikirim ke sumber AI pilihan pengguna (endpoint DeepRoot atau endpoint
+API key sendiri).
 
-## Pengaturan API key (BYOK)
+## Sumber AI: Endpoint DeepRoot atau API key sendiri
 
-DeepRoot memakai API key milik pengguna sendiri. Klik **⚙ Pengaturan AI**, isi:
+Klik **⚙ Pengaturan AI**, pilih salah satu:
 
-| Field | Contoh |
+1. **Endpoint DeepRoot (tanpa key)** — pilihan bawaan. Aplikasi memanggil
+   `POST /api/chat` di server DeepRoot; pengguna tidak perlu API key sendiri.
+2. **API key sendiri (BYOK)** — memakai endpoint, API key, dan model milik
+   pengguna. Key ditampilkan apa adanya dan hanya disimpan di browser ini.
+
+Tombol **Tes Koneksi** memeriksa pilihan yang aktif: untuk endpoint DeepRoot ia
+melaporkan apakah endpoint sudah aktif di server; untuk BYOK ia memastikan key
+diterima penyedia. Tanpa sumber AI yang aktif, aplikasi tetap bisa dipakai
+manual dan contoh demo tetap bisa dibuka penuh.
+
+| Field BYOK | Contoh |
 |---|---|
 | Endpoint (OpenAI-compatible) | `https://api.openai.com/v1` · `https://api.groq.com/openai/v1` · `https://openrouter.ai/api/v1` |
-| API Key | key dari penyedia endpoint tersebut (ditampilkan apa adanya, tersimpan hanya di browser ini) |
+| API Key | key dari penyedia endpoint tersebut (tersimpan hanya di browser ini) |
 | Nama Model | `gpt-4o-mini` · `llama-3.3-70b-versatile` (Groq) · sesuaikan penyedia |
 
-Lalu klik **Tes Koneksi** untuk memastikan key diterima penyedia, dan **Simpan
-Pengaturan**. Tanpa API key, aplikasi tetap bisa dipakai manual dan contoh demo
-tetap bisa dibuka penuh.
+## Endpoint server `/api/chat` (untuk pemilik)
+
+`api/chat.js` adalah Vercel serverless function yang meneruskan permintaan
+chat-completions ke provider AI memakai API key server-side. Key tidak pernah
+dikirim ke browser dan tidak boleh ditulis di kode/repo.
+
+Atur environment variable berikut di **Vercel → project `deeproot` → Settings →
+Environment Variables** (lalu redeploy):
+
+| Env var | Wajib | Keterangan |
+|---|---|---|
+| `AI_API_KEY` | Ya | API key provider, mis. key Groq. Tanpa ini endpoint menjawab "Endpoint belum aktif: pemilik perlu mengatur AI_API_KEY di Vercel". |
+| `AI_BASE_URL` | Tidak | Base URL OpenAI-compatible. Default `https://api.groq.com/openai/v1`. |
+| `AI_MODEL` | Tidak | Model yang dipakai server. Default `llama-3.3-70b-versatile`. Model dari client diabaikan. |
+
+Catatan keamanan & kuota: endpoint hanya menerima POST dari origin
+`deeproot.vercel.app` / `deciq.vercel.app` (plus localhost untuk dev), ukuran
+body dan `max_tokens` dibatasi, dan ada rate limit sederhana per IP. Meski
+begitu, siapa pun yang membuka situs bisa memakai kuota key pemilik — pantau
+pemakaian di dashboard provider, pakai key khusus untuk DeepRoot, dan cabut/
+ganti key itu bila kuota terasa disalahgunakan.
 
 ## Arsitektur
 
 Single-file `index.html` (HTML + CSS + JS inline, tanpa build step, tanpa
-dependensi eksternal). Push ke branch `main` otomatis ter-deploy ke Vercel
+dependensi eksternal) plus satu serverless function `api/chat.js` untuk
+endpoint AI. Push ke branch `main` otomatis ter-deploy ke Vercel
 (project `deeproot`, domain `deeproot.vercel.app`; `deciq.vercel.app` masih
 terpasang sebagai alias).
 

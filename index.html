@@ -378,6 +378,8 @@ table.mvp th{width:152px;font-size:.82rem}
 .modal h2{font-size:1.15rem;margin-bottom:4px}
 .modal .sub{margin-bottom:13px;font-size:.9rem}
 .modal .field{margin-bottom:11px}
+.modal .seg{display:flex;flex-wrap:wrap;width:100%;border-radius:18px}
+.modal .seg button{flex:1 1 180px;padding:7px 10px}
 .modal .row{gap:7px;margin-top:13px}
 .modal h3{margin:13px 0 5px;font-size:.97rem}
 .toast{bottom:16px;padding:9px 16px;font-size:.88rem}
@@ -479,7 +481,9 @@ function showLoading(title, sub){
 function hideLoading(){ $("#loadingRoot").innerHTML = ""; }
 
 /* ---------- state ---------- */
-let settings = loadJSON(LS_SETTINGS, {endpoint:"https://api.openai.com/v1", apiKey:"", model:"gpt-4o-mini"});
+let settings = loadJSON(LS_SETTINGS, {source:"endpoint", endpoint:"https://api.openai.com/v1", apiKey:"", model:"gpt-4o-mini"});
+if(!settings.source) settings.source = settings.apiKey && settings.apiKey.trim() ? "byok" : "endpoint";
+function aiReady(){ return settings.source === "endpoint" || !!(settings.apiKey && settings.apiKey.trim()); }
 let projects = loadJSON(LS_PROJECTS, null);
 let ui = loadJSON(LS_UI, {view:"home", projectId:null, page:1, filter:"active"});
 let editing = null; // {collection, id} or {collection:'new'}
@@ -639,7 +643,7 @@ function statusLabel(p){
 function renderHome(){
   const list = projects.filter(p => ui.filter === "archived" ? p.archived : !p.archived)
                        .sort((a,b)=> b.updatedAt - a.updatedAt);
-  const hasKey = !!settings.apiKey.trim();
+  const hasKey = aiReady();
   $("#app").innerHTML = `
   <section class="hero">
     <div class="eyebrow">${APP_NAME} · First Principles Problem-Solving Engine</div>
@@ -648,7 +652,7 @@ function renderHome(){
     <div class="hero-cta">
       <button class="btn primary" onclick="newProject()">＋ Buat Project Baru</button>
       <button class="btn" onclick="openExample()">Lihat Contoh Terisi Penuh</button>
-      ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur API Key AI</button>`}
+      ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI</button>`}
     </div>
     <div class="steps3">
       <div class="step3"><span class="num">1</span><h3>Bongkar</h3><p>Tulis masalahnya. AI mengekstrak asumsi tersembunyi dan memisahkan fakta dasar dari kebiasaan.</p></div>
@@ -777,7 +781,7 @@ function nextLabel(p, page){
   const next = pageStages(p, page+1);
   const needGen = next.some(n => n>0 && !hasStageData(p,n));
   if(page===1) return "Mulai Analisis";
-  return needGen && settings.apiKey.trim() ? "Lanjut & Buat dengan AI" : "Lanjut";
+  return needGen && aiReady() ? "Lanjut & Buat dengan AI" : "Lanjut";
 }
 function renameProject(v){
   const p = cur(); if(!p) return;
@@ -820,11 +824,11 @@ function pageHTML(p, page){
 }
 function genToolbar(p, stages, label){
   const has = stages.some(n => hasStageData(p,n));
-  const hasKey = !!settings.apiKey.trim();
+  const hasKey = aiReady();
   return `<div class="toolbar">
     ${hasKey
       ? `<button class="btn ${has?"":"primary"}" onclick="generatePage([${stages.join(",")}], ${has})">${has?"↻ Buat Ulang dengan AI":"✦ "+(label||"Buat dengan AI")}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur API Key untuk Membuat dengan AI</button>
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
          <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah, atau <a href="#" onclick="openExample();return false;">lihat contoh terisi</a>.</span>`}
     <span class="spacer"></span>
     ${has?`<span class="hint">Kartu yang ditolak tidak dipakai di tahap berikutnya.</span>`:""}
@@ -1043,9 +1047,9 @@ function pageBlueprint(p){
   ${p.blueprintDirty && b ? `<div class="callout"><h3>Ada perubahan di tahap sebelumnya</h3>
     <p>Blueprint di bawah belum mencerminkan perubahan terakhirmu. Buat ulang supaya rekomendasi dan skornya mengikuti data terbaru.</p></div>` : ""}
   <div class="toolbar">
-    ${settings.apiKey.trim()
+    ${aiReady()
       ? `<button class="btn ${b?"":"primary"}" onclick="generatePage([10], ${!!b})">${b?"↻ Buat Ulang Blueprint":"✦ Susun Blueprint dengan AI"}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur API Key untuk Menyusun Blueprint</button>`}
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Blueprint</button>`}
     <span class="spacer"></span>
     <button class="btn" onclick="exportMarkdown()">⬇ Unduh Markdown</button>
     <button class="btn" onclick="exportPdf()">🖨 Cetak / PDF</button>
@@ -1385,22 +1389,37 @@ function endpointBase(){
   return e;
 }
 async function callAI(userPrompt){
-  if(!settings.apiKey.trim()) throw new Error("API key belum diatur. Buka Pengaturan AI dulu ya.");
-  if(!endpointBase()) throw new Error("Endpoint AI belum diisi di Pengaturan AI.");
-  if(!settings.model.trim()) throw new Error("Nama model belum diisi di Pengaturan AI.");
-  const res = await fetch(endpointBase() + "/chat/completions", {
-    method:"POST",
-    headers:{"Content-Type":"application/json", "Authorization":"Bearer " + settings.apiKey.trim()},
-    body: JSON.stringify({
-      model: settings.model.trim(),
-      temperature: 0.4,
-      messages:[{role:"system", content:SYSTEM_PROMPT},{role:"user", content:userPrompt}]
-    })
-  });
-  if(!res.ok){
-    let detail = "";
-    try{ const j = await res.json(); detail = (j.error && (j.error.message || j.error)) || ""; }catch(e){}
-    throw new Error(`AI menolak permintaan (HTTP ${res.status})${detail ? ": " + detail : ""}. Periksa endpoint, API key, dan nama model di Pengaturan AI.`);
+  const messages = [{role:"system", content:SYSTEM_PROMPT},{role:"user", content:userPrompt}];
+  let res;
+  if(settings.source === "endpoint"){
+    try{
+      res = await fetch("/api/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({temperature:0.4, messages})
+      });
+    }catch(e){
+      throw new Error("Endpoint DeepRoot tidak bisa dijangkau. Periksa koneksi internetmu, atau ganti sumber AI di Pengaturan AI.");
+    }
+    if(!res.ok){
+      let detail = "";
+      try{ const j = await res.json(); detail = (j.error && (j.error.message || j.error)) || ""; }catch(e){}
+      throw new Error(detail || `Endpoint DeepRoot menolak permintaan (HTTP ${res.status}). Coba lagi, atau ganti sumber AI di Pengaturan AI.`);
+    }
+  } else {
+    if(!settings.apiKey.trim()) throw new Error("API key belum diatur. Buka Pengaturan AI dulu ya.");
+    if(!endpointBase()) throw new Error("Endpoint AI belum diisi di Pengaturan AI.");
+    if(!settings.model.trim()) throw new Error("Nama model belum diisi di Pengaturan AI.");
+    res = await fetch(endpointBase() + "/chat/completions", {
+      method:"POST",
+      headers:{"Content-Type":"application/json", "Authorization":"Bearer " + settings.apiKey.trim()},
+      body: JSON.stringify({model: settings.model.trim(), temperature: 0.4, messages})
+    });
+    if(!res.ok){
+      let detail = "";
+      try{ const j = await res.json(); detail = (j.error && (j.error.message || j.error)) || ""; }catch(e){}
+      throw new Error(`AI menolak permintaan (HTTP ${res.status})${detail ? ": " + detail : ""}. Periksa endpoint, API key, dan nama model di Pengaturan AI.`);
+    }
   }
   const data = await res.json();
   const text = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
@@ -1578,7 +1597,7 @@ async function nextPage(){
   }
   const target = ui.page + 1;
   const stages = pageStages(p, target).filter(n => n > 0 && !hasStageData(p, n));
-  if(stages.length && settings.apiKey.trim()){
+  if(stages.length && aiReady()){
     const before = ui.page;
     await generatePage(stages, false);
     if(ui.page !== before) return; // diarahkan ke klarifikasi
@@ -1590,24 +1609,37 @@ async function nextPage(){
 /* ---------- modal: pengaturan AI & metodologi ---------- */
 function closeModal(){ $("#modalRoot").innerHTML = ""; }
 function openSettings(){
+  const src = settings.source === "byok" ? "byok" : "endpoint";
   $("#modalRoot").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
   <div class="modal" role="dialog" aria-label="Pengaturan AI">
     <h2>Pengaturan AI</h2>
-    <p class="sub">${APP_NAME} memakai API key milikmu sendiri (BYOK). Key hanya disimpan di browser ini dan hanya dikirim ke endpoint pilihanmu — tidak pernah ke server kami, karena memang tidak ada server kami.</p>
+    <p class="sub">Pilih sumber AI-nya. <b>Endpoint DeepRoot</b> memakai server ${APP_NAME} — kamu tidak perlu API key sendiri. <b>API key sendiri</b> memakai key milikmu yang hanya disimpan di browser ini.</p>
     <div class="field">
-      <label for="set-endpoint">Endpoint API (OpenAI-compatible)</label>
-      <input id="set-endpoint" value="${esc(settings.endpoint)}" placeholder="https://api.openai.com/v1">
-      <div class="hint">Contoh lain: https://api.groq.com/openai/v1 · https://openrouter.ai/api/v1</div>
+      <label>Sumber AI</label>
+      <div class="seg" role="radiogroup" aria-label="Sumber AI">
+        <button type="button" id="src-endpoint" class="${src==="endpoint"?"on":""}" onclick="setAiSource('endpoint')">Endpoint DeepRoot (tanpa key)</button>
+        <button type="button" id="src-byok" class="${src==="byok"?"on":""}" onclick="setAiSource('byok')">API key sendiri</button>
+      </div>
+      <div class="hint" id="src-hint">${src==="endpoint"
+        ? "Permintaan dikirim ke /api/chat di server DeepRoot; API key pemilik tersimpan aman di server dan tidak pernah sampai ke browsermu."
+        : "Key hanya disimpan di browser ini dan hanya dikirim ke endpoint pilihanmu."}</div>
     </div>
-    <div class="field">
-      <label for="set-key">API Key</label>
-      <input id="set-key" type="text" autocomplete="off" value="${esc(settings.apiKey)}" placeholder="sk-…">
-      <div class="hint">Ditampilkan apa adanya sesuai preferensimu. Jangan bagikan layar saat kolom ini terbuka.</div>
-    </div>
-    <div class="field">
-      <label for="set-model">Nama Model</label>
-      <input id="set-model" value="${esc(settings.model)}" placeholder="gpt-4o-mini">
-      <div class="hint">Sesuaikan dengan penyedia endpoint-mu, mis. llama-3.3-70b-versatile untuk Groq.</div>
+    <div id="byokFields" style="display:${src==="byok"?"block":"none"}">
+      <div class="field">
+        <label for="set-endpoint">Endpoint API (OpenAI-compatible)</label>
+        <input id="set-endpoint" value="${esc(settings.endpoint)}" placeholder="https://api.openai.com/v1">
+        <div class="hint">Contoh lain: https://api.groq.com/openai/v1 · https://openrouter.ai/api/v1</div>
+      </div>
+      <div class="field">
+        <label for="set-key">API Key</label>
+        <input id="set-key" type="text" autocomplete="off" value="${esc(settings.apiKey)}" placeholder="sk-…">
+        <div class="hint">Ditampilkan apa adanya sesuai preferensimu. Jangan bagikan layar saat kolom ini terbuka.</div>
+      </div>
+      <div class="field">
+        <label for="set-model">Nama Model</label>
+        <input id="set-model" value="${esc(settings.model)}" placeholder="gpt-4o-mini">
+        <div class="hint">Sesuaikan dengan penyedia endpoint-mu, mis. llama-3.3-70b-versatile untuk Groq.</div>
+      </div>
     </div>
     <div class="row">
       <button class="btn primary" onclick="saveSettingsFromForm()">Simpan Pengaturan</button>
@@ -1617,22 +1649,55 @@ function openSettings(){
     </div>
   </div></div>`;
 }
+function setAiSource(src){
+  settings.source = src === "byok" ? "byok" : "endpoint";
+  const a = $("#src-endpoint"), b = $("#src-byok"), f = $("#byokFields"), h = $("#src-hint");
+  if(a) a.classList.toggle("on", settings.source === "endpoint");
+  if(b) b.classList.toggle("on", settings.source === "byok");
+  if(f) f.style.display = settings.source === "byok" ? "block" : "none";
+  if(h) h.textContent = settings.source === "endpoint"
+    ? "Permintaan dikirim ke /api/chat di server DeepRoot; API key pemilik tersimpan aman di server dan tidak pernah sampai ke browsermu."
+    : "Key hanya disimpan di browser ini dan hanya dikirim ke endpoint pilihanmu.";
+  const out = $("#testResult"); if(out){ out.textContent = ""; out.className = "test-result"; }
+}
 function readSettingsForm(){
-  settings.endpoint = $("#set-endpoint").value.trim();
-  settings.apiKey = $("#set-key").value.trim();
-  settings.model = $("#set-model").value.trim();
+  if($("#set-endpoint")) settings.endpoint = $("#set-endpoint").value.trim();
+  if($("#set-key")) settings.apiKey = $("#set-key").value.trim();
+  if($("#set-model")) settings.model = $("#set-model").value.trim();
   saveSettings();
 }
 function saveSettingsFromForm(){
   readSettingsForm(); closeModal();
-  toast(settings.apiKey ? "Pengaturan AI disimpan. Siap menganalisis." : "Pengaturan disimpan (API key masih kosong).");
+  toast(settings.source === "endpoint"
+    ? "Pengaturan disimpan. AI memakai Endpoint DeepRoot (tanpa key)."
+    : (settings.apiKey ? "Pengaturan AI disimpan. Siap menganalisis." : "Pengaturan disimpan (API key masih kosong)."));
   render();
 }
 async function testConnection(){
   readSettingsForm();
   const out = $("#testResult");
-  if(!settings.apiKey){ out.textContent = "Isi API key dulu ya."; out.className = "test-result err"; return; }
   out.textContent = "Menguji koneksi…"; out.className = "test-result";
+  if(settings.source === "endpoint"){
+    try{
+      const res = await fetch("/api/chat", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ping:true})
+      });
+      const j = await res.json().catch(()=>({}));
+      if(res.ok && j.ok){
+        out.textContent = `✓ Endpoint DeepRoot aktif${j.model ? ` (model server: ${j.model})` : ""}. Siap menganalisis tanpa API key.`;
+        out.className = "test-result ok";
+      } else {
+        out.textContent = "✕ " + ((j.error && j.error.message) || `Endpoint belum aktif (HTTP ${res.status}).`);
+        out.className = "test-result err";
+      }
+    }catch(e){
+      out.textContent = "✕ Endpoint DeepRoot tidak bisa dijangkau. Periksa koneksi internetmu.";
+      out.className = "test-result err";
+    }
+    return;
+  }
+  if(!settings.apiKey){ out.textContent = "Isi API key dulu ya."; out.className = "test-result err"; return; }
   try{
     const res = await fetch(endpointBase() + "/models", {
       headers:{"Authorization":"Bearer " + settings.apiKey}
