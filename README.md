@@ -26,12 +26,8 @@ dijalankan dan diekspor (Markdown/PDF).
    (studi kasus kreator konten affiliate) yang bisa langsung dibuka, diedit,
    dan diekspor tanpa API key.
 2. Klik **Buat Project Baru**, tulis masalahnya (hanya kolom masalah yang wajib).
-3. Pilih mode:
-   - **Deep Mode** — 11 tahap penuh, termasuk audit requirement dan evaluasi
-     percepatan/otomasi. Untuk masalah mahal atau kompleks.
-   - **Quick Mode** — jalur ringkas Problem → Asumsi → Fakta Dasar → Hapus →
-     Bangun Ulang → MVP → Eksperimen → Blueprint. Mode bisa diganti di tengah
-     jalan tanpa kehilangan data.
+3. Ikuti 11 tahap penuh, satu tahap satu halaman, termasuk audit requirement
+   dan evaluasi percepatan/otomasi.
 4. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
    ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk blueprint dan
    tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat ulang (regenerate).
@@ -39,12 +35,12 @@ dijalankan dan diekspor (Markdown/PDF).
    (terinspirasi metode *inversion* Charlie Munger): balik pertanyaannya menjadi
    "bagaimana cara proyek ini pasti gagal?", lalu tiap mode kegagalan yang
    diterima menjadi **pagar pengaman** di blueprint dan konteks tahap berikutnya.
-   Panel ini lensa tambahan di luar 11 tahap, tampil di Quick maupun Deep Mode.
+   Panel ini lensa tambahan di luar 11 tahap.
 5. Tahap terakhir adalah **Final Blueprint** lengkap dengan First Principles
    Quality Score (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,
-duplikat dan hapus permanen tersedia dari halaman utama. Tidak ada login.
+hapus permanen tersedia dari halaman utama. Tidak ada login.
 Data project tidak meninggalkan browser kecuali isi tahap yang sedang dibuat AI,
 yang dikirim ke sumber AI pilihan pengguna (endpoint DeepRoot atau endpoint
 API key sendiri).
@@ -106,11 +102,11 @@ Extractor & Classifier, taksonomi 7 tipe + Assumption Risk Score), F4 (Fundament
 Truths + 5 Whys + confidence), F5 (Delete Mode + Deletion Score), F6
 (Simplification before → after), F7 (Rebuild-From-Zero), F9 (MVP Distiller),
 F10 (Validation Experiments), F11 (Final Blueprint + ekspor Markdown/PDF +
-Quality Score), F12 (accept/edit/reject di semua tahap), F13 (toggle Quick/Deep),
-dan F14 (manajemen project: autosave, duplikat, hapus permanen).
+Quality Score), F12 (accept/edit/reject di semua tahap),
+dan F14 (manajemen project: autosave, hapus permanen).
 
 Stage 2 (Requirement Interrogation) dan Stage 7 (Acceleration & Automation)
-tampil sebagai bagian alur Deep Mode; ekspor audit requirement terpisah adalah V2.
+termasuk dalam 11 tahap penuh; ekspor audit requirement terpisah adalah V2.
 
 ### Roadmap (belum dikerjakan)
 

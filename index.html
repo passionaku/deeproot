@@ -87,8 +87,6 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(246,248,240,.92);bac
 .title-edit input{background:transparent;border:none;font-size:1.45rem;font-weight:800;padding:2px 4px;border-radius:8px}
 .title-edit input:hover,.title-edit input:focus{background:var(--panel);outline:1px solid var(--line2)}
 .saved-note{color:var(--faint);font-size:.82rem;margin-top:2px;padding-left:4px}
-.mode-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mode-desc{color:var(--faint);font-size:.85rem}
 .stages{position:sticky;top:57px;z-index:30;background:rgba(246,248,240,.95);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:16px 0 20px}
 .stages-track{display:flex;gap:2px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .stage-dot{flex:1 0 auto;min-width:74px;background:none;border:none;color:var(--faint);text-align:center;padding:4px 2px;border-radius:10px}
@@ -252,7 +250,6 @@ table.mvp tr:nth-child(even){background:#f7f9ef}
   .stages{position:static}
   .title-edit input{font-size:1.18rem}
   .title-edit{flex:1 1 180px}
-  .mode-row{flex-basis:100%}
   .doc{padding:24px 18px}
   table.mvp th{width:118px}
   .hero{padding-top:28px}
@@ -320,7 +317,6 @@ body{font-size:14.5px;line-height:1.48}
 .canvas-head .back{margin-top:2px}
 .title-edit input{font-size:1.22rem;padding:1px 4px}
 .saved-note{font-size:.78rem;margin-top:1px}
-.mode-desc{font-size:.81rem}
 .stages{top:49px;border-radius:14px;padding:8px 10px;margin:11px 0 14px}
 .stages-track{padding-bottom:2px}
 .stages-track::before{left:32px;right:32px;top:15px}
@@ -464,7 +460,6 @@ const STAGES = [
   {n:9, name:"Eksperimen",     desc:"Uji asumsi paling berisiko dengan eksperimen murah sebelum membangun besar."},
   {n:10,name:"Blueprint",      desc:"Semua tahap dirangkum jadi satu dokumen siap dibagikan."}
 ];
-const QUICK_STAGES = [0,1,3,4,6,8,9,10];
 const STAGE_TITLES = {
   0:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Tulis masalahnya apa adanya. Hanya kolom pertama yang wajib — sisanya bantu AI memahami konteks, boleh dikosongkan."},
   1:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
@@ -525,9 +520,9 @@ function saveUI(){ localStorage.setItem(LS_UI, JSON.stringify(ui)); }
 function cur(){ return projects.find(p => p.id === ui.projectId) || null; }
 function touch(p){ p.updatedAt = Date.now(); saveProjects(); }
 
-function blankProject(mode){
+function blankProject(){
   return {
-    id: uid(), title:"Project baru", mode: mode || "deep", status:"draft", isExample:false,
+    id: uid(), title:"Project baru", status:"draft", isExample:false,
     createdAt: Date.now(), updatedAt: Date.now(),
     intake:{problem:"", targetUser:"", desiredOutcome:"", currentSolution:"", constraints:""},
     clarification:null, reframe:"",
@@ -538,7 +533,8 @@ function blankProject(mode){
 function ensureProject(p){
   if(!p || typeof p !== "object") return p;
   delete p.archived; // fitur arsip dihapus: project lama yang terarsip tampil lagi di daftar
-  const blank = blankProject(p.mode === "quick" ? "quick" : "deep");
+  delete p.mode; // satu mode saja: 11 tahap penuh; data project lama dipertahankan
+  const blank = blankProject();
   p.intake = Object.assign({}, blank.intake, p.intake || {});
   ["assumptions","requirements","truths","deletions","simplifications","accelerate","experiments","failureModes"]
     .forEach(k=>{ if(!Array.isArray(p[k])) p[k] = []; });
@@ -549,7 +545,7 @@ function ensureProject(p){
   return p;
 }
 function acceptedFailureModes(p){ return (p.failureModes||[]).filter(i => i.status === "accepted"); }
-function stagesFor(p){ return p.mode === "quick" ? QUICK_STAGES : STAGES.map(s=>s.n); }
+function stagesFor(){ return STAGES.map(s=>s.n); }
 function snapStage(p, stage){
   const list = stagesFor(p);
   stage = Math.min(10, Math.max(0, Number(stage)||0));
@@ -583,7 +579,7 @@ function liveItems(list){ return (list||[]).filter(i => i.status !== "rejected")
 /* ---------- contoh demo (studi kasus PRD §14.2) ---------- */
 function exampleProject(){
   const it = (o)=>Object.assign({id:uid(), status:"accepted", source:"ai"}, o);
-  const p = blankProject("deep");
+  const p = blankProject();
   p.title = "Contoh: Mesin Brief Kreator Affiliate";
   p.isExample = true; p.status = "completed";
   p.intake = {
@@ -722,7 +718,6 @@ function projCard(p){
   const pct = progressPct(p);
   return `<article class="proj">
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <span class="badge ${p.mode==="deep"?"amber":"outline-lime"}">${p.mode==="deep"?"Deep Mode":"Quick Mode"}</span>
       ${p.isExample?`<span class="badge lime">Contoh</span>`:""}
       <span class="badge">${statusLabel(p)}</span>
     </div>
@@ -732,13 +727,12 @@ function projCard(p){
     <div class="meta">${pct}% tahap selesai · diperbarui ${fmtDate(p.updatedAt)}</div>
     <div class="row">
       <button class="btn small primary" onclick="openProject('${p.id}')">Buka</button>
-      <button class="btn small" onclick="duplicateProject('${p.id}')">Duplikat</button>
       <button class="btn small danger" onclick="deleteProject('${p.id}')">Hapus</button>
     </div>
   </article>`;
 }
 function newProject(){
-  const p = blankProject("deep");
+  const p = blankProject();
   projects.unshift(p); saveProjects(); openProject(p.id, 0);
   setTimeout(()=>{ const el = $("#intake-problem"); if(el) el.focus(); }, 60);
 }
@@ -747,13 +741,6 @@ function openExample(){
   if(!ex){ ex = exampleProject(); projects.unshift(ex); saveProjects(); }
   openProject(ex.id, 0);
   toast("Ini contoh terisi penuh — bebas diedit, tidak butuh API key.");
-}
-function duplicateProject(id){
-  const src = projects.find(p=>p.id===id); if(!src) return;
-  const copy = JSON.parse(JSON.stringify(src));
-  copy.id = uid(); copy.title = src.title + " (salinan)"; delete copy.archived;
-  copy.createdAt = copy.updatedAt = Date.now();
-  projects.unshift(copy); saveProjects(); renderHome(); toast("Project diduplikat.");
 }
 function deleteProject(id){
   const p = projects.find(x=>x.id===id); if(!p) return;
@@ -778,16 +765,8 @@ function renderCanvas(p){
       <input id="projTitle" value="${esc(p.title)}" aria-label="Judul project" onchange="renameProject(this.value)">
       <div class="saved-note">Tersimpan otomatis di browser ini · ${statusLabel(p)}${p.isExample?" · contoh demo":""}</div>
     </div>
-    <div class="mode-row">
-      <div class="seg" aria-label="Mode analisis">
-        <button class="${p.mode==="quick"?"on":""}" onclick="setMode('quick')">Quick</button>
-        <button class="${p.mode==="deep"?"on":""}" onclick="setMode('deep')">Deep</button>
-      </div>
-    </div>
   </div>
-  <p class="mode-desc">${p.mode==="deep"
-    ? "Deep Mode: 11 tahap penuh, satu tahap satu halaman. Untuk masalah mahal atau kompleks."
-    : "Quick Mode: jalur ringkas Problem → Asumsi → Fakta Dasar → Hapus → Bangun Ulang → MVP → Eksperimen → Blueprint. Bisa pindah ke Deep kapan saja, data tidak hilang."}</p>
+  <p class="saved-note" style="margin:2px 0 0">11 tahap penuh, satu tahap satu halaman.</p>
   <nav class="stages" aria-label="Kemajuan tahap">
     <div class="stages-track">
       ${inMode.map(n=>{
@@ -822,12 +801,6 @@ function nextLabel(p, stage, next){
 function renameProject(v){
   const p = cur(); if(!p) return;
   p.title = v.trim() || "Project tanpa judul"; touch(p);
-}
-function setMode(mode){
-  const p = cur(); if(!p || p.mode===mode) return;
-  p.mode = mode; ui.stage = snapStage(p, ui.stage); saveUI(); touch(p); renderCanvas(p);
-  toast(mode==="deep" ? "Deep Mode aktif: 11 tahap penuh. Data yang sudah ada tetap tersimpan."
-                       : "Quick Mode aktif: jalur ringkas. Data tahap Deep tetap tersimpan.");
 }
 function gotoStage(stage){
   const p = cur(); if(!p) return;
@@ -1287,7 +1260,7 @@ function blueprintDocHTML(p){
     ? `<table>${cells.head}<tbody>${list.map(cells.row).join("")}</tbody></table>` : "<p>—</p>";
   return `<div class="doc" id="blueprintDoc">
     <h1>First Principles Analysis — ${esc(p.title.replace(/^Contoh:\s*/,""))}</h1>
-    <div class="doc-sub">Disusun dengan ${APP_NAME} · ${p.mode==="deep"?"Deep Mode":"Quick Mode"} · ${fmtDate(Date.now())}</div>
+    <div class="doc-sub">Disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}</div>
     <h2>1. Masalah Utama</h2>
     <p>${esc(p.reframe || p.intake.problem)}</p>
     ${p.reframe && p.intake.problem ? `<p><i>Rumusan awal:</i> ${esc(p.intake.problem)}</p>` : ""}
@@ -1302,7 +1275,7 @@ function blueprintDocHTML(p){
     ${rows(liveItems(p.truths), {
       head:"<thead><tr><th>Truth</th><th>Bukti / Confidence</th></tr></thead>",
       row:t=>`<tr><td>${esc(t.statement)}</td><td>${esc(t.evidence||"")} (keyakinan ${clampScore(t.confidence)}/5)</td></tr>`})}
-    ${p.mode==="deep" && liveItems(p.requirements).length ? `<h2>${n++}. Audit Requirement</h2>
+    ${liveItems(p.requirements).length ? `<h2>${n++}. Audit Requirement</h2>
     ${rows(liveItems(p.requirements), {
       head:"<thead><tr><th>Requirement</th><th>Pemilik</th><th>Bukti</th><th>Risiko Jika Dihapus</th></tr></thead>",
       row:r=>`<tr><td>${esc(r.statement)}</td><td>${esc(r.owner||"")}</td><td>${esc(r.evidence||"")}</td><td>${esc(r.riskIfDeleted||"")}</td></tr>`})}` : ""}
@@ -1310,7 +1283,7 @@ function blueprintDocHTML(p){
     ${rows(liveItems(p.deletions), {
       head:"<thead><tr><th>Item</th><th>Alasan</th><th>Deletion Score</th><th>Keputusan</th></tr></thead>",
       row:d=>`<tr><td>${esc(d.item)}</td><td>${esc(d.reason||"")}</td><td>${clampScore(d.score)}/5</td><td>${DELETE_DECISIONS[d.decision]||d.decision}</td></tr>`})}
-    ${p.mode==="deep" && liveItems(p.simplifications).length ? `<h2>${n++}. Penyederhanaan</h2>
+    ${liveItems(p.simplifications).length ? `<h2>${n++}. Penyederhanaan</h2>
     ${rows(liveItems(p.simplifications), {
       head:"<thead><tr><th>Sebelum</th><th>Sesudah</th><th>Alasan</th></tr></thead>",
       row:s=>`<tr><td>${esc(s.before)}</td><td>${esc(s.after)}</td><td>${esc(s.rationale||"")}</td></tr>`})}` : ""}
@@ -1319,7 +1292,7 @@ function blueprintDocHTML(p){
       ${p.rebuild.coreFunction?`<p><i>Fungsi inti:</i> ${esc(p.rebuild.coreFunction)}</p>`:""}
       ${li(p.rebuild.flow)}
       ${p.rebuild.difference?`<p><i>Kenapa berbeda:</i> ${esc(p.rebuild.difference)}</p>`:""}` : "<p>—</p>"}
-    ${p.mode==="deep" && liveItems(p.accelerate).length ? `<h2>${n++}. Percepat &amp; Otomasi</h2>
+    ${liveItems(p.accelerate).length ? `<h2>${n++}. Percepat &amp; Otomasi</h2>
     ${li(liveItems(p.accelerate).map(a=>`${a.type==="automate"?"[Otomasi]":"[Percepat]"} ${a.item} — ${a.action}`))}` : ""}
     <h2>${n++}. MVP Scope</h2>
     ${p.mvp ? `<table><tbody>
@@ -1357,7 +1330,7 @@ function blueprintMarkdown(p){
     : "—";
   const bullets = arr => arr && arr.length ? arr.map(x=>`- ${x}`).join("\n") : "—";
   let md = `# First Principles Analysis — ${p.title.replace(/^Contoh:\s*/,"")}\n\n`;
-  md += `Disusun dengan ${APP_NAME} · ${p.mode==="deep"?"Deep Mode":"Quick Mode"} · ${fmtDate(Date.now())}\n\n`;
+  md += `Disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}\n\n`;
   md += `## 1. Masalah Utama\n\n${p.reframe || p.intake.problem}\n`;
   if(p.reframe && p.intake.problem) md += `\n_Rumusan awal:_ ${p.intake.problem}\n`;
   md += `\n## 2. Hasil yang Diinginkan\n\n${p.intake.desiredOutcome || "—"}\n`;
@@ -1367,13 +1340,13 @@ function blueprintMarkdown(p){
   md += `\n## 4. Fakta Dasar (Fundamental Truths)\n\n` + table(["Truth","Bukti / Confidence"], liveItems(p.truths),
     t=>[t.statement, `${t.evidence||""} (keyakinan ${clampScore(t.confidence)}/5)`]) + "\n";
   let n = 5;
-  if(p.mode==="deep" && liveItems(p.requirements).length){
+  if(liveItems(p.requirements).length){
     md += `\n## ${n++}. Audit Requirement\n\n` + table(["Requirement","Pemilik","Bukti","Risiko Jika Dihapus"], liveItems(p.requirements),
       r=>[r.statement, r.owner, r.evidence, r.riskIfDeleted]) + "\n";
   }
   md += `\n## ${n++}. Delete List\n\n` + table(["Item","Alasan","Deletion Score","Keputusan"], liveItems(p.deletions),
     d=>[d.item, d.reason, clampScore(d.score)+"/5", DELETE_DECISIONS[d.decision]||d.decision]) + "\n";
-  if(p.mode==="deep" && liveItems(p.simplifications).length){
+  if(liveItems(p.simplifications).length){
     md += `\n## ${n++}. Penyederhanaan\n\n` + table(["Sebelum","Sesudah","Alasan"], liveItems(p.simplifications),
       s=>[s.before, s.after, s.rationale]) + "\n";
   }
@@ -1384,7 +1357,7 @@ function blueprintMarkdown(p){
     if(p.rebuild.flow && p.rebuild.flow.length) md += "\n" + p.rebuild.flow.map((f,i)=>`${i+1}. ${f}`).join("\n") + "\n";
     if(p.rebuild.difference) md += `\n_Kenapa berbeda:_ ${p.rebuild.difference}\n`;
   } else md += "—\n";
-  if(p.mode==="deep" && liveItems(p.accelerate).length){
+  if(liveItems(p.accelerate).length){
     md += `\n## ${n++}. Percepat & Otomasi\n\n` + bullets(liveItems(p.accelerate).map(a=>`${a.type==="automate"?"[Otomasi]":"[Percepat]"} ${a.item} — ${a.action}`)) + "\n";
   }
   md += `\n## ${n++}. MVP Scope\n\n`;
@@ -1508,7 +1481,7 @@ function parseAIJSON(text){
 }
 function projectContext(p, uptoStage){
   const i = p.intake;
-  let c = `KONTEKS PROJECT\nJudul: ${p.title}\nMode: ${p.mode === "deep" ? "Deep (11 tahap penuh)" : "Quick (jalur ringkas)"}\n`;
+  let c = `KONTEKS PROJECT\nJudul: ${p.title}\nAlur: 11 tahap penuh\n`;
   c += `Masalah: ${i.problem}\n`;
   if(i.targetUser) c += `Yang mengalami: ${i.targetUser}\n`;
   if(i.desiredOutcome) c += `Hasil yang diinginkan: ${i.desiredOutcome}\n`;
