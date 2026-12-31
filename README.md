@@ -32,6 +32,11 @@ dijalankan dan diekspor (Markdown/PDF).
 4. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
    ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk blueprint dan
    tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat ulang (regenerate).
+   Di halaman Fakta Dasar ada panel **Lensa Invert — Cara Pasti Gagal**
+   (terinspirasi metode *inversion* Charlie Munger): balik pertanyaannya menjadi
+   "bagaimana cara proyek ini pasti gagal?", lalu tiap mode kegagalan yang
+   diterima menjadi **pagar pengaman** di blueprint dan konteks tahap berikutnya.
+   Panel ini lensa tambahan di luar 11 tahap, tampil di Quick maupun Deep Mode.
 5. Tahap terakhir adalah **Final Blueprint** lengkap dengan First Principles
    Quality Score (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
 
@@ -118,5 +123,7 @@ tampil sebagai bagian alur Deep Mode; ekspor audit requirement terpisah adalah V
 Kerangka first-principles dan “The Algorithm” (Question Requirement → Delete →
 Simplify → Accelerate → Automate) diadaptasi dari rangkuman publik yang beredar
 luas. Ini **bukan** metodologi resmi atau proprietary milik Tesla, SpaceX, atau
-perusahaan mana pun, dan DeepRoot tidak berafiliasi dengan mereka. Catatan yang
-sama tampil di dalam produk lewat menu **Tentang Metodologi**.
+perusahaan mana pun, dan DeepRoot tidak berafiliasi dengan mereka. Panel Lensa Invert
+terinspirasi metode *inversion* Charlie Munger ("invert, always invert") dan
+disebut apa adanya di dalam produk. Catatan yang sama tampil di dalam produk
+lewat menu **Tentang Metodologi**.

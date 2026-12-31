@@ -396,6 +396,12 @@ table.mvp th{width:152px;font-size:.82rem}
   .stages{margin:9px 0 12px}
   .panel{padding:12px}
 }
+.invert-panel{margin-top:20px;border:1px solid #e8cf8a;background:linear-gradient(160deg,#fffdf4,#fdf6e0);border-radius:14px;padding:13px 14px}
+.invert-panel .col-head{margin-bottom:5px;flex-wrap:wrap}
+.invert-panel .col-head .spacer{flex:1}
+.invert-intro{color:var(--muted);font-size:.9rem;max-width:820px;margin-bottom:10px}
+.invert-intro b{color:var(--text)}
+.invert-panel .toolbar{margin-bottom:10px}
 @media(max-width:600px){
   .act{min-height:38px;padding:8px 13px}
   .btn.small{min-height:36px}
@@ -461,6 +467,7 @@ const ASSUMPTION_TYPES = {
   preference:"Preferensi", constraint:"Batasan Nyata", requirement:"Requirement"
 };
 const DELETE_DECISIONS = {delete_now:"Hapus sekarang", optional:"Jadikan opsional", defer_v2:"Tunda ke versi berikutnya", keep:"Pertahankan"};
+const DANGER_LEVELS = {low:"Rendah", medium:"Sedang", high:"Tinggi"};
 const QUALITY_CRITERIA = ["Clarity","Truth","Simplicity","User Value","Speed","Testability","Differentiation"];
 
 
@@ -505,9 +512,22 @@ function blankProject(mode){
     intake:{problem:"", targetUser:"", desiredOutcome:"", currentSolution:"", constraints:""},
     clarification:null, reframe:"",
     assumptions:[], requirements:[], truths:[], deletions:[], simplifications:[],
-    rebuild:null, accelerate:[], mvp:null, experiments:[], blueprint:null, blueprintDirty:false
+    rebuild:null, accelerate:[], mvp:null, experiments:[], failureModes:[], blueprint:null, blueprintDirty:false
   };
 }
+function ensureProject(p){
+  if(!p || typeof p !== "object") return p;
+  const blank = blankProject(p.mode === "quick" ? "quick" : "deep");
+  p.intake = Object.assign({}, blank.intake, p.intake || {});
+  ["assumptions","requirements","truths","deletions","simplifications","accelerate","experiments","failureModes"]
+    .forEach(k=>{ if(!Array.isArray(p[k])) p[k] = []; });
+  if(p.isExample && !p.invertSeeded){
+    p.failureModes = exampleProject().failureModes;
+    p.invertSeeded = true;
+  }
+  return p;
+}
+function acceptedFailureModes(p){ return (p.failureModes||[]).filter(i => i.status === "accepted"); }
 function stagesFor(p){ return p.mode === "quick" ? QUICK_STAGES : STAGES.map(s=>s.n); }
 function pageStages(p, page){ return PAGE_STAGES[page].filter(n => stagesFor(p).includes(n)); }
 function hasStageData(p, n){
@@ -605,6 +625,14 @@ function exampleProject(){
     it({hypothesis:"Kreator mau memakai tools ini setiap hari jika inputnya hanya 3 kolom.", method:"Beri 10 kreator versi uji selama 7 hari; catat berapa hari mereka benar-benar membuat brief.", metric:"Rata-rata hari pemakaian per kreator dalam seminggu", duration:"7 hari", success:"Minimal 5 dari 7 hari dipakai oleh mayoritas kreator."}),
     it({hypothesis:"Output bahasa santai lebih sering dipakai syuting dibanding bahasa formal.", method:"Tampilkan dua versi output (santai vs formal) ke 15 kreator, minta pilih yang akan direkam.", metric:"Persentase memilih versi santai", duration:"2–3 hari", success:"Minimal 70% memilih versi santai."}),
     it({hypothesis:"Kreator tidak butuh login untuk merasakan manfaat pertama.", method:"Izinkan 1 brief gratis tanpa akun; ukur berapa yang lanjut membuat akun setelahnya.", metric:"Persentase tamu yang membuat akun setelah brief pertama", duration:"2 minggu", success:"Minimal 20% lanjut membuat akun."})
+  ];
+  p.invertSeeded = true;
+  p.failureModes = [
+    it({failure:"Kreator membuka tools, melihat form panjang, lalu menutupnya dan tidak pernah kembali.", cause:"Input terasa seperti pekerjaan tambahan sebelum merasakan manfaat apa pun.", guard:"Maksimal 3 kolom wajib di layar pertama; profil dan gaya kreator disimpan sekali, bukan ditanya ulang.", danger:"high"}),
+    it({failure:"Brief yang dihasilkan terdengar seperti brosur, kreator malu mengucapkannya di depan kamera.", cause:"Model AI meniru bahasa marketing formal, bukan bahasa ngobrol kreator.", guard:"Output wajib bahasa sehari-hari sesuai gaya kreator, dan uji 15 kreator memilih versi santai vs formal sebelum rilis.", danger:"high"}),
+    it({failure:"Kreator mencoba sekali, lalu besoknya kembali bingung dari halaman kosong.", cause:"Tools hanya membantu satu brief, tidak mengurangi beban keputusan harian berikutnya.", guard:"Profil tersimpan + tombol variasi untuk produk serupa, supaya brief berikutnya mulai dari bahan yang sudah ada.", danger:"medium"}),
+    it({failure:"Fitur ditambah terus meniru kompetitor sampai masalah intinya tenggelam.", cause:"Dashboard, analytics, dan artikel panjang terlihat “lengkap” tapi tidak menyelesaikan momen bingung di awal hari.", guard:"Setiap fitur baru harus lolos pertanyaan: apakah ini mempercepat dari bingung menjadi siap rekam? Jika tidak, tunda.", danger:"medium"}),
+    it({failure:"Kreator dipaksa login sebelum melihat hasil, lalu pergi ke AI generik yang langsung bisa dipakai.", cause:"Gesekan di awal menunda momen pertama merasakan manfaat.", guard:"Satu brief pertama tanpa akun; tawarkan simpan riwayat hanya setelah brief pertama jadi.", danger:"medium"})
   ];
   p.blueprint = {
     recommendation:"Bangun “mesin brief siap rekam” yang sangat ringkas: 3 kolom input, output kartu pendek berbahasa santai, tanpa login di awal dan tanpa dashboard. Keunggulan bukan di kelengkapan fitur, tapi di kecepatan dari bingung menjadi siap syuting.",
@@ -929,7 +957,25 @@ function pageTruths(p){
       : emptyStage("Belum ada requirement yang diaudit.")}
     ${addItemBar("requirements")}
   </section>` : `
-  <p class="hint" style="margin-top:18px">Audit requirement hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya — data yang sudah ada tidak hilang.</p>`}`;
+  <p class="hint" style="margin-top:18px">Audit requirement hanya ada di Deep Mode. <a href="#" onclick="setMode('deep');return false;">Pindah ke Deep</a> untuk melihatnya — data yang sudah ada tidak hilang.</p>`}
+  ${invertPanel(p)}`;
+}
+function invertPanel(p){
+  const modes = p.failureModes || [];
+  const accepted = acceptedFailureModes(p).length;
+  return `<section class="invert-panel" id="invertPanel" aria-label="Lensa Invert — Cara Pasti Gagal">
+    <div class="col-head"><h3>🔄 Lensa Invert — Cara Pasti Gagal</h3>
+      <span class="count">${accepted} pagar pengaman diterima${modes.length ? ` dari ${modes.length} mode kegagalan` : ""}</span>
+      <span class="spacer"></span>
+      ${aiReady()
+        ? `<button class="btn small ${modes.length?"":"primary"}" onclick="generateInvert()">${modes.length?"↻ Buat Ulang Cara Pasti Gagal":"✦ Hasilkan Cara Pasti Gagal"}</button>`
+        : `<button class="btn small amber" onclick="openSettings()">Atur Sumber AI</button>`}
+    </div>
+    <p class="invert-intro"><b>Balik pertanyaannya: bagaimana cara proyek ini pasti gagal?</b> Tulis semua caranya, lalu hindari satu per satu — pagar pengamannya masuk ke blueprint. Terinspirasi metode <i>inversion</i> Charlie Munger: menghindari kebodohan sering lebih menentukan daripada mengejar kejeniusan.</p>
+    ${modes.length ? `<div class="cards">${modes.map(m=>itemCard("failureModes",m)).join("")}</div>`
+      : emptyStage("Belum ada mode kegagalan. Hasilkan dengan AI dari asumsi berisiko dan fakta dasarmu, atau tambah manual — bayangkan proyek ini gagal total, lalu tulis penyebabnya.")}
+    ${addItemBar("failureModes")}
+  </section>`;
 }
 function pageDeleteSimplify(p){
   const stages = pageStages(p,4);
@@ -1100,6 +1146,11 @@ const COLLECTIONS = {
     {key:"item",label:"Bagian / proses",type:"text"},
     {key:"type",label:"Jenis",type:"select",options:{accelerate:"Percepat",automate:"Otomasi"}},
     {key:"action",label:"Tindakan yang disarankan",type:"textarea"}]},
+  failureModes:{label:"mode kegagalan", main:"failure", fields:[
+    {key:"failure",label:"Cara pasti gagal",type:"textarea"},
+    {key:"cause",label:"Penyebab / akarnya",type:"textarea"},
+    {key:"guard",label:"Pagar pengaman (yang dilakukan untuk menghindarinya)",type:"textarea"},
+    {key:"danger",label:"Tingkat bahaya",type:"select",options:DANGER_LEVELS}]},
   experiments:{label:"eksperimen", main:"hypothesis", fields:[
     {key:"hypothesis",label:"Hipotesis",type:"textarea"},
     {key:"method",label:"Cara menguji",type:"textarea"},
@@ -1118,6 +1169,10 @@ function itemBadges(coll, it){
     b.push(`<span class="score s${clampScore(it.score)}">Deletion ${clampScore(it.score)}/5</span>`);
     b.push(`<span class="badge ${it.decision==="delete_now"?"amber":""}">${DELETE_DECISIONS[it.decision]||it.decision}</span>`);
   }
+  if(coll==="failureModes"){
+    const d = DANGER_LEVELS[it.danger] ? it.danger : "medium";
+    b.push(`<span class="score ${d==="high"?"s5":d==="medium"?"s3":"s1"}">Bahaya ${DANGER_LEVELS[d]}</span>`);
+  }
   if(coll==="accelerate") b.push(`<span class="badge ${it.type==="automate"?"amber":"outline-lime"}">${it.type==="automate"?"🤖 Otomasi":"⚡ Percepat"}</span>`);
   if(it.source==="manual") b.push(`<span class="badge">Ditambah manual</span>`);
   if(it.status==="accepted") b.push(`<span class="badge lime">Diterima</span>`);
@@ -1135,6 +1190,7 @@ function itemDetails(coll, it){
     case "simplifications": return `<div class="ba">
         <div class="side before"><span class="lbl">Sebelum</span>${esc(it.before)}</div>
         <div class="side after"><span class="lbl">Sesudah</span>${esc(it.after)}</div></div>` + d("Alasan", it.rationale);
+    case "failureModes": return d("Penyebab/akar", it.cause) + d("🛡 Pagar pengaman", it.guard);
     case "accelerate": return d("Tindakan", it.action);
     case "experiments": return d("Cara uji", it.method) + d("Metrik", it.metric) + d("Durasi", it.duration) + d("Berhasil jika", it.success);
   }
@@ -1222,6 +1278,7 @@ function removeItem(coll, id){
 /* ---------- dokumen blueprint & ekspor ---------- */
 function blueprintDocHTML(p){
   const b = p.blueprint || {};
+  let n = 5;
   const li = arr => arr && arr.length ? `<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
   const rows = (list, cells) => list.length
     ? `<table>${cells.head}<tbody>${list.map(cells.row).join("")}</tbody></table>` : "<p>—</p>";
@@ -1242,26 +1299,26 @@ function blueprintDocHTML(p){
     ${rows(liveItems(p.truths), {
       head:"<thead><tr><th>Truth</th><th>Bukti / Confidence</th></tr></thead>",
       row:t=>`<tr><td>${esc(t.statement)}</td><td>${esc(t.evidence||"")} (keyakinan ${clampScore(t.confidence)}/5)</td></tr>`})}
-    ${p.mode==="deep" && liveItems(p.requirements).length ? `<h2>5. Audit Requirement</h2>
+    ${p.mode==="deep" && liveItems(p.requirements).length ? `<h2>${n++}. Audit Requirement</h2>
     ${rows(liveItems(p.requirements), {
       head:"<thead><tr><th>Requirement</th><th>Pemilik</th><th>Bukti</th><th>Risiko Jika Dihapus</th></tr></thead>",
       row:r=>`<tr><td>${esc(r.statement)}</td><td>${esc(r.owner||"")}</td><td>${esc(r.evidence||"")}</td><td>${esc(r.riskIfDeleted||"")}</td></tr>`})}` : ""}
-    <h2>${p.mode==="deep"?"6":"5"}. Delete List</h2>
+    <h2>${n++}. Delete List</h2>
     ${rows(liveItems(p.deletions), {
       head:"<thead><tr><th>Item</th><th>Alasan</th><th>Deletion Score</th><th>Keputusan</th></tr></thead>",
       row:d=>`<tr><td>${esc(d.item)}</td><td>${esc(d.reason||"")}</td><td>${clampScore(d.score)}/5</td><td>${DELETE_DECISIONS[d.decision]||d.decision}</td></tr>`})}
-    ${p.mode==="deep" && liveItems(p.simplifications).length ? `<h2>7. Penyederhanaan</h2>
+    ${p.mode==="deep" && liveItems(p.simplifications).length ? `<h2>${n++}. Penyederhanaan</h2>
     ${rows(liveItems(p.simplifications), {
       head:"<thead><tr><th>Sebelum</th><th>Sesudah</th><th>Alasan</th></tr></thead>",
       row:s=>`<tr><td>${esc(s.before)}</td><td>${esc(s.after)}</td><td>${esc(s.rationale||"")}</td></tr>`})}` : ""}
-    <h2>${p.mode==="deep"?"8":"6"}. Solusi yang Dibangun Ulang</h2>
+    <h2>${n++}. Solusi yang Dibangun Ulang</h2>
     ${p.rebuild ? `<p>${esc(p.rebuild.summary)}</p>
       ${p.rebuild.coreFunction?`<p><i>Fungsi inti:</i> ${esc(p.rebuild.coreFunction)}</p>`:""}
       ${li(p.rebuild.flow)}
       ${p.rebuild.difference?`<p><i>Kenapa berbeda:</i> ${esc(p.rebuild.difference)}</p>`:""}` : "<p>—</p>"}
-    ${p.mode==="deep" && liveItems(p.accelerate).length ? `<h2>9. Percepat &amp; Otomasi</h2>
+    ${p.mode==="deep" && liveItems(p.accelerate).length ? `<h2>${n++}. Percepat &amp; Otomasi</h2>
     ${li(liveItems(p.accelerate).map(a=>`${a.type==="automate"?"[Otomasi]":"[Percepat]"} ${a.item} — ${a.action}`))}` : ""}
-    <h2>${p.mode==="deep"?"10":"7"}. MVP Scope</h2>
+    <h2>${n++}. MVP Scope</h2>
     ${p.mvp ? `<table><tbody>
       <tr><th>Core User</th><td>${esc(p.mvp.coreUser)}</td></tr>
       <tr><th>Core Problem</th><td>${esc(p.mvp.coreProblem)}</td></tr>
@@ -1270,15 +1327,20 @@ function blueprintDocHTML(p){
       <tr><th>Core Output</th><td>${esc(p.mvp.coreOutput)}</td></tr>
       <tr><th>Ditunda</th><td>${(p.mvp.deferred||[]).map(esc).join(", ")||"—"}</td></tr>
     </tbody></table>` : "<p>—</p>"}
-    <h2>${p.mode==="deep"?"11":"8"}. Eksperimen Validasi</h2>
+    <h2>${n++}. Eksperimen Validasi</h2>
     ${rows(liveItems(p.experiments), {
       head:"<thead><tr><th>Hipotesis</th><th>Cara Uji</th><th>Metrik</th><th>Durasi</th></tr></thead>",
       row:e=>`<tr><td>${esc(e.hypothesis)}</td><td>${esc(e.method||"")}</td><td>${esc(e.metric||"")}</td><td>${esc(e.duration||"")}</td></tr>`})}
-    <h2>${p.mode==="deep"?"12":"9"}. Rekomendasi Akhir</h2>
+    ${acceptedFailureModes(p).length ? `<h2>${n++}. Pagar Pengaman (Lensa Invert)</h2>
+    <p><i>Dibalik dari pertanyaan “bagaimana cara proyek ini pasti gagal?” — terinspirasi inversion Charlie Munger. Ini yang harus dihindari.</i></p>
+    ${rows(acceptedFailureModes(p), {
+      head:"<thead><tr><th>Cara Pasti Gagal</th><th>Penyebab / Akar</th><th>Pagar Pengaman</th><th>Bahaya</th></tr></thead>",
+      row:m=>`<tr><td>${esc(m.failure)}</td><td>${esc(m.cause||"")}</td><td>${esc(m.guard||"")}</td><td>${DANGER_LEVELS[m.danger]||"Sedang"}</td></tr>`})}` : ""}
+    <h2>${n++}. Rekomendasi Akhir</h2>
     <p>${esc(b.recommendation || "Blueprint belum disusun dengan AI. Bagian di atas adalah rangkuman tahap yang sudah terisi.")}</p>
     ${b.tradeoffs && b.tradeoffs.length ? `<p><b>Trade-off yang diambil:</b></p>${li(b.tradeoffs)}` : ""}
     ${b.nextSteps && b.nextSteps.length ? `<p><b>Langkah berikutnya:</b></p>${li(b.nextSteps)}` : ""}
-    ${b.quality && b.quality.length ? `<h2>${p.mode==="deep"?"13":"10"}. First Principles Quality Score</h2>
+    ${b.quality && b.quality.length ? `<h2>${n++}. First Principles Quality Score</h2>
     ${rows(b.quality, {
       head:"<thead><tr><th>Kriteria</th><th>Skor</th><th>Alasan</th></tr></thead>",
       row:q=>`<tr><td>${esc(q.criterion)}</td><td>${clampScore(q.score)}/5</td><td>${esc(q.reason||"")}</td></tr>`})}` : ""}
@@ -1329,6 +1391,12 @@ function blueprintMarkdown(p){
     ], r=>r) + "\n" : "—\n";
   md += `\n## ${n++}. Eksperimen Validasi\n\n` + table(["Hipotesis","Cara Uji","Metrik","Durasi"], liveItems(p.experiments),
     e=>[e.hypothesis, e.method, e.metric, e.duration]) + "\n";
+  if(acceptedFailureModes(p).length){
+    md += `\n## ${n++}. Pagar Pengaman (Lensa Invert)\n\n`;
+    md += `_Dibalik dari pertanyaan “bagaimana cara proyek ini pasti gagal?” — terinspirasi inversion Charlie Munger. Ini yang harus dihindari._\n\n`;
+    md += table(["Cara Pasti Gagal","Penyebab / Akar","Pagar Pengaman","Bahaya"], acceptedFailureModes(p),
+      m=>[m.failure, m.cause, m.guard, DANGER_LEVELS[m.danger]||"Sedang"]) + "\n";
+  }
   md += `\n## ${n++}. Rekomendasi Akhir\n\n${b.recommendation || "Blueprint belum disusun dengan AI."}\n`;
   if(b.tradeoffs && b.tradeoffs.length) md += `\n**Trade-off yang diambil:**\n\n${bullets(b.tradeoffs)}\n`;
   if(b.nextSteps && b.nextSteps.length) md += `\n**Langkah berikutnya:**\n\n${bullets(b.nextSteps)}\n`;
@@ -1452,6 +1520,9 @@ function projectContext(p, uptoStage){
   if(uptoStage > 1) list("ASUMSI", p.assumptions, a=>`- [${a.type}, risiko ${clampScore(a.risk)}/5] ${a.statement}`);
   if(uptoStage > 2) list("AUDIT REQUIREMENT", p.requirements, r=>`- ${r.statement} (pemilik: ${r.owner||"?"}; bukti: ${r.evidence||"tidak ada"})`);
   if(uptoStage > 3) list("FAKTA DASAR", p.truths, t=>`- ${t.statement} (keyakinan ${clampScore(t.confidence)}/5)`);
+  if(uptoStage > 3 && acceptedFailureModes(p).length)
+    c += `\nPAGAR PENGAMAN (Lensa Invert, sudah diterima pengguna — solusi tidak boleh melanggar ini):\n`
+       + acceptedFailureModes(p).map(m=>`- Gagal jika: ${m.failure} → Hindari dengan: ${m.guard}`).join("\n") + "\n";
   if(uptoStage > 4) list("DELETE LIST", p.deletions, d=>`- ${d.item}: ${DELETE_DECISIONS[d.decision]||d.decision} (skor ${clampScore(d.score)}/5)`);
   if(uptoStage > 5) list("PENYEDERHANAAN", p.simplifications, s=>`- "${s.before}" menjadi "${s.after}"`);
   if(uptoStage > 6 && p.rebuild) c += `\nSOLUSI BANGUN ULANG: ${p.rebuild.summary}\nAlur: ${(p.rebuild.flow||[]).join(" → ")}\n`;
@@ -1564,6 +1635,31 @@ async function generateStage(p, stage){
   if(stage < 10) markBlueprintDirty(p);
   touch(p);
   return "ok";
+}
+async function generateInvert(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoPage(1); return; }
+  if((p.failureModes||[]).length && !confirm("Buat ulang akan mengganti daftar mode kegagalan saat ini, termasuk edit manual di panel Lensa Invert. Lanjut?")) return;
+  try{
+    showLoading("Lensa Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
+    const prompt = projectContext(p, 4) + `
+LENSA INVERT (INVERSION) — CARA PASTI GAGAL.
+Balik pertanyaannya: jangan cari cara berhasil, cari cara proyek/solusi ini PASTI GAGAL. Hasilkan 4–6 mode kegagalan yang spesifik untuk konteks project ini — turunkan dari asumsi paling berisiko dan fakta dasar di atas, bukan kegagalan generik seperti "kurang promosi" atau "kehabisan dana" tanpa kaitan konteks.
+Untuk tiap mode kegagalan tulis: failure (skenario gagalnya, konkret dan bisa dibayangkan terjadi), cause (penyebab/akarnya, kenapa itu bisa terjadi), guard (pagar pengaman: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati/diperiksa), danger (low/medium/high — seberapa fatal dan seberapa mungkin).
+Urutkan dari bahaya tertinggi. Bahasa Indonesia awam, singkat, tanpa istilah akademis.
+Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`;
+    const out = await callAI(prompt);
+    const items = normalizeItems(out.failureModes, "failureModes");
+    if(!items.length) throw new Error("AI tidak menghasilkan mode kegagalan yang bisa dibaca. Coba lagi ya.");
+    p.failureModes = items;
+    markBlueprintDirty(p); touch(p);
+    hideLoading(); editing = null; renderCanvas(p);
+    toast("Cara pasti gagal tersusun. Terima yang relevan sebagai pagar pengaman, tolak yang tidak.");
+  }catch(err){
+    hideLoading(); renderCanvas(p);
+    toast(err.message || "Gagal menghubungi AI.", true);
+  }
 }
 async function generatePage(stages, isRegenerate){
   const p = cur(); if(!p) return;
@@ -1736,6 +1832,8 @@ function openMethodology(){
       <li>Jangan mengotomasi proses yang belum disederhanakan.</li>
       <li>Jangan meniru bentuk solusi lama — cari hasil akhir yang sebenarnya diinginkan pengguna.</li>
     </ul>
+    <h3>Lensa Invert — Cara Pasti Gagal</h3>
+    <p>Di halaman Fakta Dasar ada panel tambahan di luar 11 tahap: balik pertanyaannya menjadi “bagaimana cara proyek ini pasti gagal?”, tulis mode kegagalannya, lalu ubah jadi pagar pengaman di blueprint. Terinspirasi metode <i>inversion</i> Charlie Munger (“invert, always invert”). Mode kegagalan yang kamu terima ikut menjadi konteks tahap berikutnya, supaya solusi yang dibangun tidak melanggar pagar pengamannya sendiri.</p>
     <h3>Skor yang dipakai</h3>
     <ul>
       <li><b>Assumption Risk Score (1–5):</b> seberapa berbahaya sebuah asumsi jika ternyata salah.</li>
@@ -1752,10 +1850,13 @@ function openMethodology(){
 if(!Array.isArray(projects)){
   projects = [exampleProject()];
   saveProjects();
+} else {
+  projects.forEach(ensureProject);
+  saveProjects();
 }
 if(ui.view === "canvas" && !cur()){ ui.view = "home"; ui.projectId = null; saveUI(); }
 render();
-window.DeepRoot = {get projects(){return projects}, get settings(){return settings}, blueprintMarkdown, exampleProject, blankProject};
+window.DeepRoot = {get projects(){return projects}, get settings(){return settings}, blueprintMarkdown, blueprintDocHTML, exampleProject, blankProject, ensureProject, acceptedFailureModes};
 </script>
 </body>
 </html>
