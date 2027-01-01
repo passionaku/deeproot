@@ -118,6 +118,13 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(246,248,240,.92);bac
 .problem-text-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .problem-text-head .lbl{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
 .problem-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.02rem;line-height:1.55;font-weight:550}
+.problem-reframe-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-bottom:16px}
+.problem-reframe-row>.panel,.problem-reframe-row>.reframe-card{margin-bottom:0;height:100%}
+.problem-reframe-row>.reframe-card{display:flex;flex-direction:column}
+.problem-reframe-row>.reframe-card .row{margin-top:auto;padding-top:12px}
+.problem-reframe-row .problem-legacy{grid-template-columns:1fr}
+.problem-reframe-row .form-grid{grid-template-columns:1fr}
+@media (max-width:900px){.problem-reframe-row{grid-template-columns:1fr}}
 .problem-legacy{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
 .problem-legacy .k{font-size:.78rem;font-weight:750;color:var(--muted)}
 .problem-legacy .v{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem;margin-top:1px}
@@ -1494,7 +1501,6 @@ function reframeCardHTML(p){
       ${err ? `<p class="reframe-error" role="alert">Analisis sebelumnya belum berhasil: ${esc(err)}</p>` : ""}
       <div class="row">
         <button class="btn primary" onclick="generateReframe()">✦ Hasilkan Rumusan Ulang</button>
-        <button class="btn" onclick="openSettings()">Atur Sumber AI</button>
       </div>`;
   }
   return `<section class="reframe-card" aria-label="Rumusan ulang masalahnya">
@@ -1699,8 +1705,10 @@ function saveProblemEdit(){
 }
 function pageProblem(p){
   return `
+  <div class="problem-reframe-row">
   ${problemPanelHTML(p)}
   ${reframeCardHTML(p)}
+  </div>
   ${p.clarification && !p.clarification.answer ? `
   <div class="callout">
     <h3>AI butuh sedikit klarifikasi dulu</h3>
