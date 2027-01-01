@@ -2,7 +2,7 @@
 
 **Live:** https://deeproot.vercel.app · **Repo:** https://github.com/passionaku/deeproot
 
-DeepRoot punya **dua mode berpikir** per project, dipilih saat membuat project
+DeepRoot punya **tiga mode berpikir** per project, dipilih saat membuat project
 dan bisa diganti kapan pun di dalam project tanpa kehilangan data (posisi tahap
 tiap mode diingat terpisah, rumusan masalah dipakai bersama):
 
@@ -30,7 +30,7 @@ dijalankan dan diekspor (Markdown/PDF).
 1. Buka https://deeproot.vercel.app — ada satu **project contoh terisi penuh**
    (studi kasus kreator konten affiliate) yang bisa langsung dibuka, diedit,
    dan diekspor tanpa API key.
-2. Klik tombol **+**, pilih mode (**First Principles** atau **Invert**), lalu
+2. Klik tombol **+**, pilih mode (**First Principles**, **Invert**, atau **Sun Tzu**), lalu
    tulis masalahnya — popup hanya berisi **satu kolom** itu. Klik **Jalankan**,
    AI mengajukan **10 pertanyaan pilihan ganda** yang spesifik untuk masalahmu
    (boleh dilewati, ada kolom jawaban lain bila jawabanmu tidak ada di opsi)
@@ -49,7 +49,14 @@ dijalankan dan diekspor (Markdown/PDF).
    satu tahap satu halaman — Tujuan & Masalah → Cara Pasti Gagal → Akar
    Penyebab → Pagar Pengaman → **Rencana Anti-Gagal** yang juga bisa diunduh
    sebagai Markdown atau dicetak jadi PDF.
-5. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
+5. Mode **Sun Tzu** (terinspirasi *The Art of War*): 8 tahap satu tahap satu
+   halaman — Tujuan & Masalah → Perhitungan Awal (lima faktor: tujuan, waktu,
+   medan, pemimpin, metode) → Kenali Lawan & Medan → Posisi Tak Terkalahkan →
+   Titik Lemah Lawan → Menang Tanpa Bertarung → Manuver & Momentum →
+   **Rencana Kemenangan** lengkap dengan biaya dan batas berhenti, bisa
+   diunduh sebagai Markdown atau dicetak jadi PDF. “Lawan” bisa kompetitor,
+   kebiasaan pasar, aturan platform, atau hambatan lain.
+6. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
    ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk dokumen
    akhir dan tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat
    ulang (regenerate). Pengalih mode ada di header saat membuka project; kartu
@@ -140,7 +147,10 @@ Simplify → Accelerate → Automate) diadaptasi dari rangkuman publik yang bere
 luas. Ini **bukan** metodologi resmi atau proprietary milik Tesla, SpaceX, atau
 perusahaan mana pun, dan DeepRoot tidak berafiliasi dengan mereka. Mode Invert
 terinspirasi metode *inversion* Charlie Munger ("invert, always invert") dan
-disebut apa adanya di dalam produk. Catatan yang sama tampil di dalam produk
+disebut apa adanya di dalam produk. Mode Sun Tzu terinspirasi *The Art of War*
+karya Sun Tzu — adaptasi kerangka strategi (hitung lima faktor, kenali lawan
+dan medan, amankan posisi, serang titik lemah, menang tanpa bertarung), bukan
+terjemahan resmi, dan bukan ajakan menjatuhkan pihak lain. Catatan yang sama tampil di dalam produk
 lewat menu **Tentang Metodologi**.
 
 ## PWA & mobile

@@ -538,7 +538,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .intake-foot .btn{flex:1 1 0;justify-content:center;text-align:center;padding:11px 10px}
 }
 
-/* ---------- dua mode: First Principles & Invert ---------- */
+/* ---------- tiga mode: First Principles, Invert & Sun Tzu ---------- */
 #app[data-group="invert"]{--acc:#a86a08;--acc2:#e09a1f;--acc-soft:#fdf3d7;--acc-line:#ecd28f}
 #app[data-group="invert"] .stage-dot.done .dot{background:linear-gradient(145deg,#e09a1f,#a86a08)}
 .top-mode{display:flex;align-items:center;gap:9px;flex:none}
@@ -564,6 +564,33 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .mode-card.invert:has(input:checked) .mc-dot{border-color:#a86a08}
 .mode-card.invert:has(input:checked) .mc-dot::after{background:#a86a08}
 .badge.mode-invert{background:#fdf3d7;border:1px solid #ecd28f;color:#8a5a06}
+#app[data-group="suntzu"]{--acc:#a8432a;--acc2:#c96f4a;--acc-soft:#fbeee8;--acc-line:#ecc9b8}
+#app[data-group="suntzu"] .stage-dot.done .dot{background:linear-gradient(145deg,#c96f4a,#a8432a)}
+#app[data-group="suntzu"] .btn.primary{background:linear-gradient(135deg,#c96f4a,#a8432a);border-color:#a8432a;box-shadow:0 6px 16px rgba(168,67,42,.28)}
+.mode-seg button.on.suntzu{background:linear-gradient(135deg,#c96f4a,#a8432a);box-shadow:0 4px 12px rgba(201,111,74,.35)}
+.mode-cards{grid-template-columns:repeat(3,1fr)}
+.mode-card.suntzu:hover{border-color:#e0b49c}
+.mode-card.suntzu .mc-icon{background:linear-gradient(145deg,#fbeee8,#f6ddcd);border-color:#ecc9b8;color:#a8432a}
+.mode-card.suntzu .mc-check{background:linear-gradient(145deg,#c96f4a,#a8432a);box-shadow:0 4px 10px rgba(168,67,42,.3)}
+.mode-card.suntzu:has(input:checked){border-color:#c96f4a;background:radial-gradient(320px 150px at 100% 0%,rgba(233,170,140,.30),transparent 65%),linear-gradient(150deg,#fbeee8,#ffffff 78%);box-shadow:0 12px 28px rgba(201,111,74,.20),inset 0 0 0 1px rgba(201,111,74,.28)}
+.mode-card.suntzu:has(input:checked) .mc-icon{background:linear-gradient(145deg,#c96f4a,#a8432a);border-color:#a8432a;color:#fff;box-shadow:0 6px 14px rgba(168,67,42,.28)}
+.mode-card.suntzu:has(input:checked) .mc-dot{border-color:#a8432a}
+.mode-card.suntzu:has(input:checked) .mc-dot::after{background:#a8432a}
+.badge.mode-suntzu{background:#fbeee8;border:1px solid #ecc9b8;color:#8f3a22}
+.ctx-progress.suntzu i{background:linear-gradient(90deg,#c96f4a,#a8432a);box-shadow:0 2px 7px rgba(168,67,42,.35)}
+.ctx-opt.suntzu:hover{border-color:#e0b49c}
+.ctx-opt.suntzu input{accent-color:#a8432a}
+.ctx-opt.suntzu::after{background:linear-gradient(145deg,#c96f4a,#a8432a);box-shadow:0 4px 10px rgba(168,67,42,.3)}
+.ctx-opt.suntzu:has(input:checked){border-color:#c96f4a;background:radial-gradient(340px 140px at 100% 0%,rgba(233,170,140,.28),transparent 65%),linear-gradient(150deg,#fbeee8,#ffffff 80%);box-shadow:0 10px 24px rgba(201,111,74,.18),inset 0 0 0 1px rgba(201,111,74,.25)}
+.popup-medal.brick{background:linear-gradient(145deg,#c96f4a,#a8432a);box-shadow:0 8px 18px rgba(168,67,42,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.factor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px}
+.factor-card{border-top:3px solid #c96f4a}
+.factor-card .f-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.factor-card .f-name{font-weight:800;font-size:1rem}
+.factor-card .f-sub{color:var(--faint);font-size:.8rem;font-weight:700}
+.st-status{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.st-status.kuat{background:#e2f0dc;color:#2f6b2f}.st-status.cukup{background:#faf0c8;color:#7a5c00}.st-status.lemah{background:#f9dcd2;color:#9c3a22}
+@media(max-width:900px){.mode-cards{grid-template-columns:1fr}}
 /* ---------- wizard 10 pertanyaan konteks ---------- */
 .ctx-progress{height:8px;background:#e7efdb;border-radius:99px;overflow:hidden;margin:4px 0 16px}
 .ctx-progress i{display:block;height:100%;background:linear-gradient(90deg,#7cb84e,#4c8430);border-radius:99px;transition:width .25s}
@@ -606,7 +633,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .top-mode{gap:0}
   .top-mode .mode-label{display:none}
   .mode-seg{height:34px;padding:2px}
-  .mode-seg button{padding:0 7px;font-size:.72rem}
+  .mode-seg button{padding:0 6px;font-size:.68rem}
   .top:has(#modeSwitch:not([hidden])) .logo span{display:none}
   .top:has(#modeSwitch:not([hidden])) .icon-btn{width:32px;height:32px;min-height:32px}
   .stage-hero{margin-top:11px}
@@ -730,6 +757,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
         <div class="mode-seg" role="tablist" aria-label="Pilih mode berpikir">
           <button type="button" role="tab" id="modeFpBtn" aria-selected="true" class="on" onclick="switchMode('fp')">First Principles</button>
           <button type="button" role="tab" id="modeInvertBtn" aria-selected="false" class="invert" onclick="switchMode('invert')">Invert</button>
+          <button type="button" role="tab" id="modeSuntzuBtn" aria-selected="false" class="suntzu" onclick="switchMode('suntzu')">Sun Tzu</button>
         </div>
       </div>
       <button class="btn small icon-btn" id="homeBtn" onclick="goHome()" aria-label="Home — kembali ke daftar project" title="Home" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button>
@@ -788,7 +816,7 @@ const STAGE_ICONS = [
   '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
   '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>'
 ];
-function stageIcon(n, invert){ const icons = invert ? INVERT_ICONS : STAGE_ICONS; return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons[0]}</svg>`; }
+function stageIcon(n, mode){ const icons = mode === "invert" ? INVERT_ICONS : mode === "suntzu" ? SUNTZU_ICONS : STAGE_ICONS; return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons[0]}</svg>`; }
 const STAGE_TITLES = {
   0:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Masalahmu dan jawaban 10 pertanyaan konteks dirumuskan ulang di sini jadi masalah dasar yang lebih tajam, sebelum dibongkar tahap demi tahap."},
   1:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
@@ -822,6 +850,43 @@ const INVERT_ICONS = [
   '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
   '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'
+];
+const SUNTZU_STAGES = [
+  {n:0, name:"Tujuan & Masalah", desc:"Tulis tujuan dan masalahnya, lalu petakan medannya."},
+  {n:1, name:"Perhitungan Awal", desc:"Lima faktor: tujuan, waktu, medan, pemimpin, metode."},
+  {n:2, name:"Kenali Lawan & Medan", desc:"Siapa lawannya, di mana posisimu, sinyal apa yang terbaca."},
+  {n:3, name:"Posisi Tak Terkalahkan", desc:"Amankan fondasi dulu, baru menunggu celah."},
+  {n:4, name:"Titik Lemah Lawan", desc:"Serang yang kosong, hindari yang penuh."},
+  {n:5, name:"Menang Tanpa Bertarung", desc:"Gagalkan strateginya, bukan adu kekuatan."},
+  {n:6, name:"Manuver & Momentum", desc:"Urutan gerakan, timing, dan umpan yang dihindari."},
+  {n:7, name:"Rencana Kemenangan", desc:"Satu dokumen strategi, lengkap dengan batas berhentinya."}
+];
+const SUNTZU_TITLES = {
+  0:{k:"Tahap 0 · Mode Sun Tzu", t:"Apa yang mau kamu menangkan?", d:"Tujuan, masalah, dan jawaban 10 pertanyaan konteks dirumuskan ulang di sini. Mode Sun Tzu lalu memetakan medan dan lawan sebelum bergerak — menang disusun sebelum pertempuran, bukan saat adu kekuatan."},
+  1:{k:"Tahap 1 · Mode Sun Tzu", t:"Hitung dulu sebelum bergerak", d:"Lima faktor Sun Tzu diterjemahkan awam: Tujuan, Waktu, Medan, Pemimpin, dan Metode. Tiap faktor dinilai kuat atau lemah dari masalah dan jawaban konteksmu — yang lemah di sinilah yang menentukan langkah berikutnya."},
+  2:{k:"Tahap 2 · Mode Sun Tzu", t:"Kenali lawan dan medannya", d:"“Lawan” bisa kompetitor, kebiasaan pasar, aturan platform, atau hambatan lain. Petakan kekuatan dan kelemahannya, posisimu saat ini, sinyal yang terbaca, dan informasi yang masih kurang."},
+  3:{k:"Tahap 3 · Mode Sun Tzu", t:"Buat dirimu tak terkalahkan dulu", d:"Fondasi yang harus diamankan supaya tidak bisa dikalahkan: arus kas, reputasi, sistem, aset. Kamu mengendalikan pertahananmu; celah lawan ditunggu, bukan dipaksa."},
+  4:{k:"Tahap 4 · Mode Sun Tzu", t:"Serang yang kosong, hindari yang penuh", d:"Celah lawan atau pasar yang bisa kamu masuki, lengkap dengan peluang dan risikonya — plus kekuatan lawan yang jangan dilawan frontal."},
+  5:{k:"Tahap 5 · Mode Sun Tzu", t:"Menang tanpa bertarung", d:"Gagalkan strategi lawan dan putuskan “aliansi” yang menopangnya, supaya ia tidak relevan tanpa adu frontal atau perang harga. Langkah tak langsung yang memenangkan, langkah langsung hanya menahan."},
+  6:{k:"Tahap 6 · Mode Sun Tzu", t:"Manuver dan momentumnya", d:"Urutan gerakan dan timing-nya: tanda kapan bergerak, kapan menunggu, umpan dan jebakan yang dihindari, dan jalan keluar yang disisakan untuk lawan."},
+  7:{k:"Tahap 7 · Mode Sun Tzu", t:"Rencana kemenanganmu", d:"Ringkasan tujuan, perhitungan, lawan dan medan, posisi aman, titik lemah yang diserang, strategi, urutan manuver, biaya dan batas berhenti — perang yang berlarut adalah kekalahan. Bisa diunduh Markdown atau dicetak PDF."}
+};
+const SUNTZU_ICONS = [
+  '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  '<path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8z"/>',
+  '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'
+];
+const ST_FACTORS = [
+  {key:"tujuan", label:"Tujuan", sub:"Jalan — arah & kesatuan"},
+  {key:"waktu", label:"Waktu", sub:"Langit — momen & musim"},
+  {key:"medan", label:"Medan", sub:"Bumi — posisi & jarak"},
+  {key:"pemimpin", label:"Pemimpin", sub:"Pengambil keputusan"},
+  {key:"metode", label:"Metode", sub:"Sistem & logistik"}
 ];
 const ASSUMPTION_TYPES = {
   fact:"Fakta", assumption:"Asumsi", analogy:"Analogi", industry_habit:"Kebiasaan Industri",
@@ -881,7 +946,8 @@ function blankProject(){
     clarification:null, reframe:"", contextQA:null,
     assumptions:[], requirements:[], truths:[], deletions:[], simplifications:[],
     rebuild:null, accelerate:[], mvp:null, experiments:[], failureModes:[], blueprint:null, blueprintDirty:false,
-    mode:"fp", stageByMode:{fp:0, invert:0}, invertPlan:null
+    mode:"fp", stageByMode:{fp:0, invert:0, suntzu:0}, invertPlan:null,
+    stFactors:[], stRivals:[], stDefenses:[], stWeak:[], stStratagems:[], stManeuvers:[], suntzuPlan:null
   };
 }
 function ensureProject(p){
@@ -889,11 +955,14 @@ function ensureProject(p){
   delete p.archived; // fitur arsip dihapus: project lama yang terarsip tampil lagi di daftar
   // dua mode: First Principles ("fp") dan Invert; project lama default First Principles,
   // data failureModes lama termigrasi utuh ke mode Invert
-  if(p.mode !== "invert" && p.mode !== "fp") p.mode = "fp";
-  if(!p.stageByMode || typeof p.stageByMode !== "object") p.stageByMode = {fp:0, invert:0};
+  if(!["fp","invert","suntzu"].includes(p.mode)) p.mode = "fp";
+  if(!p.stageByMode || typeof p.stageByMode !== "object") p.stageByMode = {fp:0, invert:0, suntzu:0};
   p.stageByMode.fp = Math.min(10, Math.max(0, Number(p.stageByMode.fp)||0));
   p.stageByMode.invert = Math.min(4, Math.max(0, Number(p.stageByMode.invert)||0));
+  p.stageByMode.suntzu = Math.min(7, Math.max(0, Number(p.stageByMode.suntzu)||0));
   if(!("invertPlan" in p)) p.invertPlan = null;
+  if(!("suntzuPlan" in p)) p.suntzuPlan = null;
+  ["stFactors","stRivals","stDefenses","stWeak","stStratagems","stManeuvers"].forEach(k=>{ if(!Array.isArray(p[k])) p[k] = []; });
   if(!("contextQA" in p)) p.contextQA = null;
   if(p.contextQA && !Array.isArray(p.contextQA.questions)) p.contextQA = null;
   const blank = blankProject();
@@ -905,11 +974,21 @@ function ensureProject(p){
     p.invertSeeded = true;
   }
   if(p.isExample && !p.invertPlan) p.invertPlan = exampleProject().invertPlan;
+  if(p.isExample && !p.suntzuSeeded){
+    const ex = exampleProject();
+    p.stFactors = ex.stFactors; p.stRivals = ex.stRivals; p.stDefenses = ex.stDefenses;
+    p.stWeak = ex.stWeak; p.stStratagems = ex.stStratagems; p.stManeuvers = ex.stManeuvers;
+    p.suntzuSeeded = true;
+  }
+  if(p.isExample && !p.suntzuPlan) p.suntzuPlan = exampleProject().suntzuPlan;
   return p;
 }
 function acceptedFailureModes(p){ return (p.failureModes||[]).filter(i => i.status === "accepted"); }
 function isInvert(p){ return !!p && p.mode === "invert"; }
-function stagesFor(p){ return isInvert(p) ? INVERT_STAGES.map(s=>s.n) : STAGES.map(s=>s.n); }
+function isSuntzu(p){ return !!p && p.mode === "suntzu"; }
+function modeLabel(p){ return isSuntzu(p) ? "Sun Tzu" : isInvert(p) ? "Invert" : "First Principles"; }
+function modeClass(p){ return isSuntzu(p) ? "suntzu" : isInvert(p) ? "invert" : ""; }
+function stagesFor(p){ return (isSuntzu(p) ? SUNTZU_STAGES : isInvert(p) ? INVERT_STAGES : STAGES).map(s=>s.n); }
 function snapStage(p, stage){
   const list = stagesFor(p);
   stage = Math.min(list[list.length-1], Math.max(0, Number(stage)||0));
@@ -918,6 +997,19 @@ function snapStage(p, stage){
   return next !== undefined ? next : list[list.length-1];
 }
 function hasStageData(p, n){
+  if(isSuntzu(p)){
+    switch(n){
+      case 0: return !!p.intake.problem.trim();
+      case 1: return (p.stFactors||[]).some(f=>(f.assessment||"").trim());
+      case 2: return (p.stRivals||[]).length > 0;
+      case 3: return (p.stDefenses||[]).length > 0;
+      case 4: return (p.stWeak||[]).length > 0;
+      case 5: return (p.stStratagems||[]).length > 0;
+      case 6: return (p.stManeuvers||[]).length > 0;
+      case 7: return !!p.suntzuPlan;
+    }
+    return false;
+  }
   if(isInvert(p)){
     switch(n){
       case 0: return !!p.intake.problem.trim();
@@ -1042,6 +1134,44 @@ function exampleProject(){
     ],
     generatedAt: Date.now()
   };
+  p.suntzuSeeded = true;
+  p.stFactors = [
+    {key:"tujuan", assessment:"Tujuannya jelas: brief siap rekam di bawah 5 menit. Kreator tahu persis kenapa tools ini ada, tapi arahnya belum teruji ke pengguna nyata.", status:"cukup"},
+    {key:"waktu", assessment:"Video pendek sedang jadi format utama affiliate; kreator butuh alat harian sekarang, bukan nanti. Momennya mendukung, tapi jendelanya tidak selamanya.", status:"kuat"},
+    {key:"medan", assessment:"Medannya dikuasai AI generik dan tools serbaguna yang fiturnya makin banyak. Posisi kosongnya ada di kecepatan harian lewat HP, yang belum digarap serius siapa pun.", status:"cukup"},
+    {key:"pemimpin", assessment:"Tim kecil, keputusan cepat, tapi belum punya bukti pemakaian harian dari kreator sungguhan.", status:"lemah"},
+    {key:"metode", assessment:"Belum ada sistem: belum ada profil kreator tersimpan, belum ada cara mengukur pemakaian harian. Logistiknya harus dibangun dari nol.", status:"lemah"}
+  ];
+  p.stRivals = [
+    it({name:"AI generik (chatbot serbaguna)", kind:"competitor", strength:"Sudah dikenal semua kreator, gratis atau murah, bisa apa saja.", weakness:"Mulai dari halaman kosong tiap hari, outputnya formal, kreator harus mikir prompt sendiri.", terrain:"Menguasai kebiasaan awal kreator, tapi tidak menguasai momen harian yang spesifik.", signal:"Kreator mengeluh hasil chat terlalu formal dan tidak konsisten antarhari.", intelGap:"Berapa kreator yang benar-benar kembali memakai AI generik tiap hari untuk brief?"}),
+    it({name:"Kebiasaan meniru kreator lain", kind:"habit", strength:"Gratis, terasa aman karena sudah terbukti di akun orang lain.", weakness:"Hasilnya seragam, tidak sesuai gaya sendiri, dan selalu selangkah di belakang tren.", terrain:"Kebiasaan lama yang kuat; mengalahkannya butuh pengalaman pertama yang jauh lebih ringan.", signal:"Konten affiliate terlihat mirip satu sama lain di FYP.", intelGap:"Apa yang membuat kreator berhenti meniru dan mau mencoba cara sendiri?"})
+  ];
+  p.stDefenses = [
+    it({item:"Kecepatan brief pertama tanpa login", why:"Kalau percobaan pertama terasa berat, kreator tidak pernah kembali — fondasi pemakaian harian runtuh.", action:"Satu brief pertama tanpa akun, maksimal 3 kolom wajib di layar pertama.", level:"partial"}),
+    it({item:"Profil & gaya kreator tersimpan", why:"Tanpa ini, tiap hari mulai dari nol lagi dan keunggulan kecepatan hilang.", action:"Simpan profil sekali, brief berikutnya cukup isi produknya.", level:"exposed"}),
+    it({item:"Bahasa output sehari-hari", why:"Output berbahasa brosur membuat kreator malu mengucapkannya; reputasi tools rusak di kesan pertama.", action:"Wajibkan bahasa ngobrol sesuai gaya kreator, uji pilihan santai vs formal.", level:"partial"})
+  ];
+  p.stWeak = [
+    it({target:"Momen halaman kosong di awal hari kreator", opportunity:"Tidak ada pemain yang menggarap momen spesifik ini; siapa tiba duluan memilih posisi dan menunggu dengan segar.", risk:"Kreator mungkin tetap memilih cara lama karena sudah terbiasa.", avoid:"Jangan adu kelengkapan fitur dengan AI generik dan tools serbaguna."}),
+    it({target:"Kreator pemula yang takut istilah marketing", opportunity:"Segmen yang diabaikan tools teknis; bahasa awam saja sudah jadi pembeda.", risk:"Segmen ini sensitif harga dan cepat berhenti bila tidak langsung terasa manfaatnya.", avoid:"Jangan meniru dashboard analytics dan istilah teknis kompetitor."})
+  ];
+  p.stStratagems = [
+    it({move:"Buat prompt manual terasa kuno: 3 kolom jadi brief siap rekam", type:"indirect", how:"Bukan menyerang AI generik, tapi membuat cara lama tidak relevan untuk momen harian kreator.", effect:"Kreator pindah karena lebih ringan, bukan karena dibujuk iklan."}),
+    it({move:"Putuskan “aliansi” kebiasaan meniru lewat gaya personal tersimpan", type:"indirect", how:"Profil gaya membuat hasil terasa milik sendiri; meniru kreator lain jadi terasa generik.", effect:"Kebiasaan lama kehilangan alasannya tanpa perlu dilawan frontal."}),
+    it({move:"Satu brief gratis tanpa akun sebagai pintu masuk", type:"direct", how:"Menahan posisi di titik pertama kreator mencoba, sebelum kompetitor sempat menawarkan apa pun.", effect:"Manfaat dirasakan dulu, akun ditawarkan setelahnya."})
+  ];
+  p.stManeuvers = [
+    it({step:"1. Rilis versi uji 3 kolom ke 10 kreator", timing:"Segera, sebelum menambah fitur apa pun.", signal:"Bergerak bila 10 kreator bersedia mencoba seminggu; tunggu bila belum ada yang mau, perbaiki tawarannya dulu.", trap:"Umpan: menambah dashboard supaya terlihat lengkap. Itu medan kompetitor.", exit:"Sisakan jalan keluar: kreator boleh berhenti kapan pun tanpa kehilangan brief yang sudah dibuat."}),
+    it({step:"2. Ukur pemakaian harian 7 hari, lalu kunci profil tersimpan", timing:"Setelah data pemakaian pertama masuk.", signal:"Bergerak bila mayoritas memakai ≥5 dari 7 hari; bila tidak, perbaiki gesekan awalnya, jangan tambah fitur.", trap:"Jebakan: perang harga dengan tools gratis. Menang di kecepatan, bukan di murah.", exit:"Bila pemakaian rendah, mundur ke perbaikan momen pertama, bukan memaksa promosi."})
+  ];
+  p.suntzuPlan = {
+    summary:"Medannya dikuasai AI generik dan kebiasaan meniru, tapi momen halaman kosong di awal hari kreator belum digarap siapa pun. Kemenangannya bukan adu fitur, melainkan tiba duluan di momen itu dengan brief 3 kolom berbahasa ngobrol, mengamankan pemakaian harian lewat profil tersimpan, dan membuktikan diri dalam uji 7 hari sebelum bergerak lebih jauh.",
+    priorities:["Rilis versi uji 3 kolom, satu brief pertama tanpa akun.","Uji 10 kreator selama 7 hari; ukur hari pemakaian nyata.","Kunci profil & gaya kreator tersimpan bila pemakaian terbukti.","Baru setelah itu tambah variasi brief; dashboard tetap ditunda."],
+    costLimit:"Satu siklus uji 7 hari dengan 10 kreator; biaya dibatasi waktu bangun versi uji saja, tanpa iklan berbayar.",
+    stopRules:["Berhenti menambah fitur bila pemakaian harian di bawah 5 dari 7 hari — perbaiki gesekan awalnya dulu.","Berhenti dan nilai ulang bila kreator kembali ke AI generik karena hasil terasa generik."],
+    donts:["Jangan perang harga dengan tools gratis.","Jangan adu kelengkapan fitur/dashboard dengan kompetitor.","Jangan memaksa login sebelum manfaat pertama terasa."],
+    generatedAt: Date.now()
+  };
   p.blueprint = {
     recommendation:"Bangun “mesin brief siap rekam” yang sangat ringkas: 3 kolom input, output kartu pendek berbahasa santai, tanpa login di awal dan tanpa dashboard. Keunggulan bukan di kelengkapan fitur, tapi di kecepatan dari bingung menjadi siap syuting.",
     tradeoffs:["Hasil awal sedikit lebih umum karena input dipangkas — ditukar dengan pemakaian harian yang konsisten.","Tanpa dashboard, produk terlihat “kurang lengkap” dibanding kompetitor — ditukar dengan fokus dan kecepatan rilis.","Riwayat tamu tidak tersimpan — ditukar dengan gesekan nol di percobaan pertama."],
@@ -1075,18 +1205,21 @@ function openProject(id, stage){
   editing = null; saveUI(); render();
 }
 function switchMode(mode){
-  const p = cur(); if(!p || (mode !== "fp" && mode !== "invert") || p.mode === mode) return;
+  const p = cur(); if(!p || !["fp","invert","suntzu"].includes(mode) || p.mode === mode) return;
   syncIntake(p);
   p.stageByMode[p.mode] = snapStage(p, ui.stage);
   p.mode = mode;
   ui.stage = snapStage(p, p.stageByMode[mode] || 0);
   editing = null; analysisError = null; editingProblem = false;
   saveProjects(); saveUI(); renderCanvas(p);
-  toast(mode === "invert" ? "Mode Invert: cari cara pasti gagal, lalu pasang pagarnya." : "Mode First Principles: bongkar masalah 11 tahap.");
+  toast(mode === "invert" ? "Mode Invert: cari cara pasti gagal, lalu pasang pagarnya."
+    : mode === "suntzu" ? "Mode Sun Tzu: petakan medan dan lawan, menang sebelum bertarung."
+    : "Mode First Principles: bongkar masalah 11 tahap.");
 }
 function statusLabel(p){
+  if(isSuntzu(p) && p.suntzuPlan) return "Rencana Kemenangan selesai";
   if(isInvert(p) && p.invertPlan) return "Rencana Anti-Gagal selesai";
-  if(!isInvert(p) && p.blueprint) return "Blueprint selesai";
+  if(p.mode === "fp" && p.blueprint) return "Blueprint selesai";
   if(progressPct(p) > 0) return "Sedang berjalan";
   return "Draft";
 }
@@ -1100,10 +1233,11 @@ function syncHomeFilter(){
   if(ms){
     ms.hidden = onHome || !p;
     if(p){
-      const invert = isInvert(p);
-      const fpBtn = $("#modeFpBtn"), invBtn = $("#modeInvertBtn");
-      if(fpBtn){ fpBtn.classList.toggle("on", !invert); fpBtn.setAttribute("aria-selected", String(!invert)); }
-      if(invBtn){ invBtn.classList.toggle("on", invert); invBtn.setAttribute("aria-selected", String(invert)); }
+      [["#modeFpBtn","fp"],["#modeInvertBtn","invert"],["#modeSuntzuBtn","suntzu"]].forEach(([sel,m])=>{
+        const b = $(sel); if(!b) return;
+        b.classList.toggle("on", p.mode === m);
+        b.setAttribute("aria-selected", String(p.mode === m));
+      });
     }
   }
 }
@@ -1131,7 +1265,7 @@ function projCard(p){
   return `<article class="proj">
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       ${p.isExample?`<span class="badge lime">Contoh</span>`:""}
-      <span class="badge ${isInvert(p)?"mode-invert":"outline-lime"}">${isInvert(p)?"🔄 Invert":"First Principles"}</span>
+      <span class="badge ${isSuntzu(p)?"mode-suntzu":isInvert(p)?"mode-invert":"outline-lime"}">${modeLabel(p)}</span>
       <span class="badge">${statusLabel(p)}</span>
     </div>
     <h3>${esc(p.title)}</h3>
@@ -1170,6 +1304,12 @@ function newProject(){
           <span class="mc-top"><span class="mc-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span><span class="mc-title">Invert</span></span>
           <p>Balik cara berpikirnya: cari cara proyek ini pasti gagal, gali akarnya, lalu pasang pagar pengamannya.</p>
         </label>
+        <label class="mode-card suntzu">
+          <input type="radio" name="np-mode" value="suntzu">
+          <span class="mc-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5 6 12 13.5 4"/></svg></span>
+          <span class="mc-top"><span class="mc-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8c0-3 2-5 6-5 0 4-2 6-6 5z"/><path d="M12 13c0-3-2-5-6-5 0 4 2 6 6 5z"/><path d="M8 22h8"/></svg></span><span class="mc-title">Sun Tzu</span></span>
+          <p>Petakan medan dan lawan sebelum bergerak: amankan posisi, serang titik lemahnya, menang tanpa bertarung.</p>
+        </label>
       </div>
       <div class="form-grid">
         <div class="field full">
@@ -1207,7 +1347,7 @@ async function runNewProject(){
   const runBtn = $("#np-run"); if(runBtn) runBtn.disabled = true;
   const modeEl = document.querySelector('input[name="np-mode"]:checked');
   const p = blankProject();
-  p.mode = modeEl && modeEl.value === "invert" ? "invert" : "fp";
+  p.mode = modeEl && ["invert","suntzu"].includes(modeEl.value) ? modeEl.value : "fp";
   p.intake = {problem, targetUser:"", desiredOutcome:"", currentSolution:"", constraints:""};
   p.contextQA = {status:"pending", mode:p.mode, questions:[], index:0, generatedAt:null, completedAt:null};
   p.title = problem.slice(0, 60).replace(/\s+\S*$/, "") + (problem.length > 60 ? "…" : "");
@@ -1224,20 +1364,21 @@ const CONTEXT_REQUIRED_TOPICS = [
 ];
 const CONTEXT_EXTRA_TOPICS = {
   fp:["tujuan akhir yang diinginkan","kondisi saat ini (angka/keadaan nyata)","sumber daya yang tersedia","ukuran sukses yang bisa dilihat","batas waktu","risiko terbesar bila dibiarkan dan prioritas kecepatan/kualitas/biaya"],
-  invert:["titik paling rapuh saat ini","ketergantungan pada orang/alat/pihak lain","kebiasaan berbahaya yang terus berulang","riwayat kegagalan serupa sebelumnya","pemicu yang biasanya memulai masalah","dampak terburuk bila gagal total dan pagar pengaman yang sudah ada"]
+  invert:["titik paling rapuh saat ini","ketergantungan pada orang/alat/pihak lain","kebiasaan berbahaya yang terus berulang","riwayat kegagalan serupa sebelumnya","pemicu yang biasanya memulai masalah","dampak terburuk bila gagal total dan pagar pengaman yang sudah ada"],
+  suntzu:["siapa atau apa lawan/kompetitor utamanya dan seberapa kuat mereka","medan/posisi saat ini: di mana kamu berdiri dibanding lawan","sumber daya yang tersedia (waktu, uang, orang, aset)","waktu dan momen: kapan harus bergerak, ada tenggat apa","posisi yang sudah aman dan yang masih terbuka","informasi apa yang belum diketahui tentang lawan/pasar"]
 };
 let ctxProjectId = null;
 function ctxProject(){ return projects.find(p=>p.id===ctxProjectId) || cur(); }
 function contextPrompt(p){
-  const extras = CONTEXT_EXTRA_TOPICS[isInvert(p) ? "invert" : "fp"];
-  return `PERTANYAAN KONTEKS — sebelum analisis ${isInvert(p) ? "mode Invert" : "mode First Principles"} dimulai, susun TEPAT 10 pertanyaan pilihan ganda untuk memahami konteks masalah pengguna lebih dalam, supaya output analisisnya jauh lebih bagus dan spesifik.
+  const extras = CONTEXT_EXTRA_TOPICS[p.mode] || CONTEXT_EXTRA_TOPICS.fp;
+  return `PERTANYAAN KONTEKS — sebelum analisis mode ${modeLabel(p)} dimulai, susun TEPAT 10 pertanyaan pilihan ganda untuk memahami konteks masalah pengguna lebih dalam, supaya output analisisnya jauh lebih bagus dan spesifik.
 
 Masalah pengguna: ${p.intake.problem}
 
 EMPAT dari sepuluh pertanyaan itu WAJIB memakai topik berikut (redaksi pertanyaannya boleh kamu sesuaikan dengan masalah pengguna, tetapi topiknya tidak boleh diganti, dan field "topic" untuk keempatnya harus persis teks topik ini):
 ${CONTEXT_REQUIRED_TOPICS.map((t,i)=>`${i+1}. ${t}`).join("\n")}
 
-ENAM pertanyaan sisanya bebas kamu tentukan untuk menggali konteks lain yang paling relevan dengan masalah ini dan mode ${isInvert(p) ? "Invert" : "First Principles"}, misalnya: ${extras.join("; ")}. Pilih yang paling menentukan untuk masalah spesifik ini, jangan sekadar menyalin daftar contoh itu bila ada yang lebih relevan.
+ENAM pertanyaan sisanya bebas kamu tentukan untuk menggali konteks lain yang paling relevan dengan masalah ini dan mode ${modeLabel(p)}, misalnya: ${extras.join("; ")}. Pilih yang paling menentukan untuk masalah spesifik ini, jangan sekadar menyalin daftar contoh itu bila ada yang lebih relevan.
 
 Aturan:
 - Setiap pertanyaan harus SPESIFIK menyebut situasi/istilah dari masalah pengguna di atas, bukan pertanyaan generik yang bisa dipakai untuk masalah apa pun. Bila masalahnya menyebut angka, tempat, pekerjaan, atau kondisi tertentu, pakai itu di pertanyaan dan opsinya. Ini juga berlaku untuk empat pertanyaan wajib: topiknya tetap, redaksi dan opsinya spesifik masalah ini.
@@ -1276,7 +1417,7 @@ function contextModalShell(p, title, sub, body, foot){
   $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeContextWizard()">
   <div class="modal intake-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
     <div class="intake-head">
-      <div class="popup-medal ${isInvert(p)?"amber":""}" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div class="popup-medal ${isSuntzu(p)?"brick":isInvert(p)?"amber":""}" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
       <div class="grow"><h2>${esc(title)}</h2><p class="sub">${sub}</p></div>
       <button type="button" class="intake-close" onclick="closeContextWizard()" aria-label="Tutup" title="Tutup">✕</button>
     </div>
@@ -1334,15 +1475,15 @@ function renderContextWizard(p){
   const qa = p.contextQA, total = qa.questions.length;
   const idx = Math.min(total-1, Math.max(0, qa.index||0));
   qa.index = idx;
-  const q = qa.questions[idx], invert = isInvert(p), last = idx === total-1;
+  const q = qa.questions[idx], mc = modeClass(p), last = idx === total-1;
   const answered = qa.questions.filter(x=>x.answer || (x.other||"").trim()).length;
   contextModalShell(p, "Pertanyaan Konteks",
-    `Jawabanmu membuat analisis ${invert ? "Invert" : "First Principles"} jauh lebih spesifik. Boleh dilewati bila tidak tahu.`,
+    `Jawabanmu membuat analisis ${modeLabel(p)} jauh lebih spesifik. Boleh dilewati bila tidak tahu.`,
     `<div class="ctx-count">Pertanyaan ${idx+1} dari ${total} · ${answered} terjawab</div>
-     <div class="ctx-progress ${invert?"invert":""}"><i style="width:${Math.round((idx+1)/total*100)}%"></i></div>
+     <div class="ctx-progress ${mc}"><i style="width:${Math.round((idx+1)/total*100)}%"></i></div>
      <p class="ctx-q">${esc(q.question)}</p>
      <div class="ctx-opts" role="radiogroup" aria-label="Pilihan jawaban">
-       ${q.options.map(o=>`<label class="ctx-opt ${invert?"invert":""}">
+       ${q.options.map(o=>`<label class="ctx-opt ${mc}">
          <input type="radio" name="ctx-answer" value="${esc(o)}" ${q.answer===o?"checked":""}
            onchange="setContextAnswer(this.value)"><span>${esc(o)}</span></label>`).join("")}
      </div>
@@ -1462,7 +1603,10 @@ async function runInitialAnalysis(p){
   if(ui.view === "canvas" && ui.projectId === p.id) renderCanvas(p);
   let stageErr = null, result = null;
   try{
-    if(isInvert(p)){
+    if(isSuntzu(p)){
+      showLoading("Mode Sun Tzu: Perhitungan Awal", "AI sedang merumuskan ulang masalahnya dan menilai lima faktor Sun Tzu. Sebentar ya…");
+      try{ await generateSuntzuInitial(p); }catch(err){ stageErr = err; }
+    }else if(isInvert(p)){
       showLoading("Mode Invert: Cara Pasti Gagal", "AI sedang merumuskan ulang masalahnya dan mencari cara proyek ini pasti gagal. Sebentar ya…");
       try{ await generateInvertInitial(p); }catch(err){ stageErr = err; }
     }else{
@@ -1477,6 +1621,7 @@ async function runInitialAnalysis(p){
     renderCanvas(p);
     if(stageErr) toast("Rumusan ulang siap. Analisis tahap berikutnya belum berhasil ("+(stageErr.message||"AI gagal")+") — coba lagi dari tahapnya ya.", true);
     else if(result === "clarification") toast("Rumusan ulang siap. AI butuh klarifikasi singkat dulu sebelum lanjut.");
+    else if(isSuntzu(p)) toast("Rumusan ulang dan perhitungan awal siap. Lanjut ke Tahap 1 untuk melihat lima faktornya.");
     else if(isInvert(p)) toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
     else toast("Rumusan ulang siap. Periksa inputanmu, lalu lanjut ke Tahap Asumsi bila sudah pas.");
   }catch(err){
@@ -1488,9 +1633,9 @@ async function runInitialAnalysis(p){
   }
 }
 async function generateReframeOnly(p){
-  const invert = isInvert(p);
-  const ctx = invert ? invertContext(p) : projectContext(p, 1);
-  const out = await callAI(ctx + `\nTUGAS: tulis HANYA rumusan ulang masalahnya dalam 1–2 kalimat Bahasa Indonesia awam yang lebih tajam: masalah dasarnya, bukan gejala atau solusi yang dibayangkan${invert ? ", dirumuskan sebagai tujuan yang mau dicapai dan titik rapuhnya" : ""}. Pakai masalah awal dan jawaban 10 pertanyaan konteks di atas sebagai fakta; yang dilewati jangan dikarang.
+  const invert = isInvert(p), suntzu = isSuntzu(p);
+  const ctx = suntzu ? suntzuContext(p) : invert ? invertContext(p) : projectContext(p, 1);
+  const out = await callAI(ctx + `\nTUGAS: tulis HANYA rumusan ulang masalahnya dalam 1–2 kalimat Bahasa Indonesia awam yang lebih tajam: masalah dasarnya, bukan gejala atau solusi yang dibayangkan${invert ? ", dirumuskan sebagai tujuan yang mau dicapai dan titik rapuhnya" : suntzu ? ", dirumuskan sebagai tujuan yang mau dimenangkan dan medan/lawan yang dihadapi" : ""}. Pakai masalah awal dan jawaban 10 pertanyaan konteks di atas sebagai fakta; yang dilewati jangan dikarang.
 Skema JSON: {"reframe":"..."}`);
   const text = String(out.reframe || "").trim();
   if(!text) throw new Error("AI belum menghasilkan rumusan ulang yang bisa dibaca. Coba lagi ya.");
@@ -1561,19 +1706,18 @@ function renderCanvas(p){
   const stage = snapStage(p, ui.stage);
   if(stage !== ui.stage){ ui.stage = stage; saveUI(); }
   p.stageByMode[p.mode] = stage;
-  const invert = isInvert(p);
-  const stageList = invert ? INVERT_STAGES : STAGES;
-  const head = invert ? INVERT_TITLES[stage] : STAGE_TITLES[stage];
+  const stageList = isSuntzu(p) ? SUNTZU_STAGES : isInvert(p) ? INVERT_STAGES : STAGES;
+  const head = isSuntzu(p) ? SUNTZU_TITLES[stage] : isInvert(p) ? INVERT_TITLES[stage] : STAGE_TITLES[stage];
   const inMode = stagesFor(p);
   const idx = inMode.indexOf(stage);
   const prev = idx > 0 ? inMode[idx-1] : null;
   const next = idx < inMode.length-1 ? inMode[idx+1] : null;
-  $("#app").dataset.group = invert ? "invert" : STAGE_GROUPS[stage].id;
+  $("#app").dataset.group = p.mode === "fp" ? STAGE_GROUPS[stage].id : p.mode;
   $("#app").innerHTML = `
   <div class="page-head stage-hero" data-num="${stage}">
-    <div class="stage-medal">${stageIcon(stage, invert)}</div>
+    <div class="stage-medal">${stageIcon(stage, p.mode)}</div>
     <div class="stage-hero-text">
-      <div class="kicker"><span>${head.k}</span><span class="stage-group-chip">${invert ? "Invert" : STAGE_GROUPS[stage].label}</span><span>${progressPct(p)}% selesai</span></div>
+      <div class="kicker"><span>${head.k}</span><span class="stage-group-chip">${p.mode === "fp" ? STAGE_GROUPS[stage].label : modeLabel(p)}</span><span>${progressPct(p)}% selesai</span></div>
       <h2>${head.t}</h2>
       <p>${head.d}</p>
     </div>
@@ -1603,6 +1747,11 @@ function renderCanvas(p){
   if(track && nowDot) track.scrollLeft = Math.max(0, nowDot.offsetLeft - track.clientWidth/2 + nowDot.clientWidth/2);
 }
 function nextLabel(p, stage, next){
+  if(isSuntzu(p)){
+    if(stage===0) return hasStageData(p,1) ? `Berikutnya: ${SUNTZU_STAGES[next].name}` : "Jalankan Analisis Sun Tzu";
+    if(stage===6 && !p.suntzuPlan && aiReady()) return "Berikutnya & Susun Rencana Kemenangan";
+    return `Berikutnya: ${SUNTZU_STAGES[next].name}`;
+  }
   if(isInvert(p)){
     if(stage===0) return hasStageData(p,1) ? `Berikutnya: ${INVERT_STAGES[next].name}` : "Jalankan Analisis Invert";
     if(stage===3 && !p.invertPlan && aiReady()) return "Berikutnya & Susun Rencana Anti-Gagal";
@@ -1628,6 +1777,19 @@ function markBlueprintDirty(p){ if(p.blueprint) p.blueprintDirty = true; }
 
 /* ---------- halaman per tahap (satu tahap satu halaman) ---------- */
 function stageHTML(p, stage){
+  if(isSuntzu(p)){
+    switch(stage){
+      case 0: return pageSuntzuGoal(p);
+      case 1: return pageSuntzuFactors(p);
+      case 2: return pageSuntzuCards(p, "stRivals", "🧭 Lawan & Medan", "Hasilkan Peta Lawan & Medan", "Petakan siapa atau apa lawannya — kompetitor, kebiasaan pasar, aturan platform, hambatan — kekuatan dan kelemahannya, posisimu saat ini, sinyal yang terbaca, dan informasi yang masih kurang.");
+      case 3: return pageSuntzuCards(p, "stDefenses", "🛡 Posisi Tak Terkalahkan", "Hasilkan Fondasi yang Diamankan", "Fondasi yang harus diamankan dulu supaya tidak bisa dikalahkan: arus kas, reputasi, sistem, aset. Amankan pertahananmu, baru tunggu celah lawan.");
+      case 4: return pageSuntzuCards(p, "stWeak", "🎯 Titik Lemah Lawan", "Hasilkan Titik Lemah yang Diserang", "Celah lawan atau pasar yang bisa dimasuki, lengkap dengan peluang dan risikonya — dan kekuatan lawan yang harus dihindari, jangan dilawan frontal.");
+      case 5: return pageSuntzuCards(p, "stStratagems", "♟ Menang Tanpa Bertarung", "Hasilkan Strategi Tanpa Adu Frontal", "Cara menggagalkan strategi lawan dan memutuskan “aliansi” yang menopangnya, supaya ia tidak relevan tanpa adu frontal atau perang harga.");
+      case 6: return pageSuntzuCards(p, "stManeuvers", "🌊 Manuver & Momentum", "Hasilkan Urutan Manuver", "Urutan gerakan dan timing-nya: tanda kapan bergerak dan kapan menunggu, umpan yang dihindari, jalan keluar yang disisakan untuk lawan.");
+      case 7: return pageSuntzuPlan(p);
+    }
+    return "";
+  }
   if(isInvert(p)){
     switch(stage){
       case 0: return pageInvertGoal(p);
@@ -1952,6 +2114,299 @@ function exportInvertPdf(){
   $("#printDoc").innerHTML = invertDocHTML(p);
   setTimeout(()=>window.print(), 60);
 }
+/* ---------- halaman mode Sun Tzu (8 tahap) ---------- */
+function suntzuToolbar(p, label, fn, has){
+  return `<div class="toolbar">
+    ${aiReady()
+      ? `<button class="btn ${has?"":"primary"}" onclick="${fn}">${has?"↻ Buat Ulang dengan AI":"✦ "+label}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
+         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah.</span>`}
+    <span class="spacer"></span>
+    ${has?`<span class="hint">Kartu yang ditolak tidak dipakai di tahap berikutnya.</span>`:""}
+  </div>`;
+}
+function pageSuntzuGoal(p){
+  const has = hasStageData(p,1);
+  return `<div class="toolbar center-main">
+    ${aiReady()
+      ? `<button class="btn ${has?"":"primary"}" onclick="runSuntzuFromGoal()">${has?"↻ Buat Ulang Analisis Sun Tzu":"✦ Jalankan Analisis Sun Tzu"}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menjalankan Analisis Sun Tzu</button>`}
+    <span class="spacer"></span>
+    <span class="hint">Hasilnya: rumusan ulang + perhitungan lima faktor di Tahap 1.</span>
+  </div>
+  ${pageProblem(p)}`;
+}
+let editingFactor = null;
+function factorOf(p, key){ return (p.stFactors||[]).find(f=>f.key===key) || {key, assessment:"", status:"cukup"}; }
+function pageSuntzuFactors(p){
+  const has = hasStageData(p,1);
+  const cards = ST_FACTORS.map(f=>{
+    const v = factorOf(p, f.key);
+    if(editingFactor === f.key){
+      return `<article class="card factor-card"><div class="edit-form">
+        <div class="f-head"><span class="f-name">${f.label}</span><span class="f-sub">${f.sub}</span></div>
+        <div><label for="factor-assessment">Penilaian</label><textarea id="factor-assessment" rows="4">${esc(v.assessment||"")}</textarea></div>
+        <div><label for="factor-status">Status</label><select id="factor-status">${["kuat","cukup","lemah"].map(x=>`<option value="${x}" ${v.status===x?"selected":""}>${x[0].toUpperCase()+x.slice(1)}</option>`).join("")}</select></div>
+        <div style="display:flex;gap:8px"><button class="btn small primary" onclick="saveFactor('${f.key}')">Simpan</button>
+        <button class="btn small" onclick="editingFactor=null;renderCanvas(cur())">Batal</button></div>
+      </div></article>`;
+    }
+    return `<article class="card factor-card">
+      <div class="f-head"><span class="f-name">${f.label}</span><span class="f-sub">${f.sub}</span><span style="flex:1"></span>
+      ${v.assessment ? `<span class="st-status ${v.status||"cukup"}">${(v.status||"cukup")}</span>` : ""}</div>
+      <div class="detail">${v.assessment ? esc(v.assessment) : "<i>Belum dinilai — hasilkan dengan AI atau edit manual.</i>"}</div>
+      <div class="actions"><button class="act" onclick="editingFactor='${f.key}';renderCanvas(cur())">✎ Edit</button></div>
+    </article>`;
+  }).join("");
+  return `${suntzuToolbar(p, "Nilai Lima Faktor dengan AI", "generateSuntzuStage(1)", has)}
+  <div class="col-head"><h3>🧮 Perhitungan Awal — Lima Faktor</h3><span class="count">yang lemah menentukan langkah berikutnya</span></div>
+  <div class="factor-grid">${cards}</div>`;
+}
+function saveFactor(key){
+  const p = cur(); if(!p) return;
+  const assessment = $("#factor-assessment").value.trim();
+  const status = $("#factor-status").value;
+  const cur1 = factorOf(p, key);
+  p.stFactors = ST_FACTORS.map(f=> f.key===key ? {key, assessment, status} : factorOf(p, f.key)).filter(f=>(f.assessment||"").trim());
+  editingFactor = null; touch(p); renderCanvas(p); toast("Penilaian faktor disimpan.");
+}
+function pageSuntzuCards(p, coll, title, label, emptyMsg){
+  const items = p[coll] || [];
+  const stage = {stRivals:2, stDefenses:3, stWeak:4, stStratagems:5, stManeuvers:6}[coll];
+  const accepted = items.filter(i=>i.status==="accepted").length;
+  return `${suntzuToolbar(p, label, `generateSuntzuStage(${stage})`, items.length > 0)}
+  <div class="col-head"><h3>${title}</h3><span class="count">${accepted} diterima${items.length ? ` dari ${items.length} kartu` : ""}</span></div>
+  ${items.length ? `<div class="cards">${items.map(it=>itemCard(coll,it)).join("")}</div>` : emptyStage(emptyMsg)}
+  ${addItemBar(coll)}`;
+}
+function pageSuntzuPlan(p){
+  const anyData = [2,3,4,5,6].some(n=>hasStageData(p,n));
+  return `
+  <div class="toolbar">
+    ${aiReady()
+      ? `<button class="btn ${p.suntzuPlan?"":"primary"}" onclick="generateSuntzuPlan()">${p.suntzuPlan?"↻ Buat Ulang Rencana Kemenangan":"✦ Susun Rencana Kemenangan dengan AI"}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
+    <span class="spacer"></span>
+    <button class="btn" onclick="exportSuntzuMarkdown()">⬇ Unduh Markdown</button>
+    <button class="btn" onclick="exportSuntzuPdf()">🖨 Cetak / PDF</button>
+  </div>
+  ${anyData || p.suntzuPlan ? suntzuDocHTML(p)
+    : emptyStage("Rencana kemenangan merangkum tujuan, perhitungan lima faktor, lawan dan medan, posisi aman, titik lemah yang diserang, strategi, urutan manuver, biaya dan batas berhenti. Isi tahap-tahap sebelumnya, lalu susun rencananya di sini.")}`;
+}
+function suntzuDocHTML(p){
+  const plan = p.suntzuPlan || {};
+  const li = arr => arr && arr.length ? `<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
+  const rows = (list, cells) => list.length
+    ? `<table>${cells.head}<tbody>${list.map(cells.row).join("")}</tbody></table>` : "<p>—</p>";
+  const factors = ST_FACTORS.map(f=>({f, v:factorOf(p,f.key)})).filter(x=>(x.v.assessment||"").trim());
+  return `<div class="doc" id="suntzuDoc">
+    <h1>Rencana Kemenangan — ${esc(p.title.replace(/^Contoh:\s*/,""))}</h1>
+    <div class="doc-sub">Mode Sun Tzu · disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}</div>
+    <h2>1. Tujuan &amp; Masalah</h2>
+    <p>${esc(p.reframe || p.intake.problem)}</p>
+    ${p.reframe && p.intake.problem ? `<p><i>Rumusan awal:</i> ${esc(p.intake.problem)}</p>` : ""}
+    <h2>2. Perhitungan Awal — Lima Faktor</h2>
+    ${rows(factors, {head:"<thead><tr><th>Faktor</th><th>Status</th><th>Penilaian</th></tr></thead>",
+      row:x=>`<tr><td><b>${x.f.label}</b><br><i>${x.f.sub}</i></td><td>${x.v.status||"cukup"}</td><td>${esc(x.v.assessment)}</td></tr>`})}
+    <h2>3. Lawan &amp; Medan</h2>
+    ${rows(liveItems(p.stRivals), {head:"<thead><tr><th>Lawan</th><th>Kekuatan</th><th>Kelemahan</th><th>Medan/Posisi</th></tr></thead>",
+      row:r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.strength||"—")}</td><td>${esc(r.weakness||"—")}</td><td>${esc(r.terrain||"—")}</td></tr>`})}
+    <h2>4. Posisi Tak Terkalahkan</h2>
+    ${rows(liveItems(p.stDefenses), {head:"<thead><tr><th>Fondasi</th><th>Keadaan</th><th>Tindakan Mengamankan</th></tr></thead>",
+      row:d=>`<tr><td>${esc(d.item)}</td><td>${({secure:"Sudah aman",partial:"Sebagian",exposed:"Terbuka"})[d.level]||"Sebagian"}</td><td>${esc(d.action||"—")}</td></tr>`})}
+    <h2>5. Titik Lemah yang Diserang</h2>
+    ${rows(liveItems(p.stWeak), {head:"<thead><tr><th>Celah</th><th>Peluang</th><th>Risiko</th><th>Hindari</th></tr></thead>",
+      row:w=>`<tr><td>${esc(w.target)}</td><td>${esc(w.opportunity||"—")}</td><td>${esc(w.risk||"—")}</td><td>${esc(w.avoid||"—")}</td></tr>`})}
+    <h2>6. Menang Tanpa Bertarung</h2>
+    ${rows(liveItems(p.stStratagems), {head:"<thead><tr><th>Langkah</th><th>Jenis</th><th>Cara</th><th>Efek</th></tr></thead>",
+      row:s=>`<tr><td>${esc(s.move)}</td><td>${s.type==="direct"?"Langsung (zheng)":"Tak langsung (qi)"}</td><td>${esc(s.how||"—")}</td><td>${esc(s.effect||"—")}</td></tr>`})}
+    <h2>7. Urutan Manuver &amp; Momentum</h2>
+    ${rows(liveItems(p.stManeuvers), {head:"<thead><tr><th>Gerakan</th><th>Timing</th><th>Tanda</th><th>Umpan Dihindari</th></tr></thead>",
+      row:m=>`<tr><td>${esc(m.step)}</td><td>${esc(m.timing||"—")}</td><td>${esc(m.signal||"—")}</td><td>${esc(m.trap||"—")}</td></tr>`})}
+    <h2>8. Ringkasan Strategi</h2>
+    <p>${esc(plan.summary || "Rencana belum disusun dengan AI. Tabel di atas adalah rangkuman tahap yang sudah terisi.")}</p>
+    <h2>9. Langkah Prioritas</h2>
+    ${li(plan.priorities)}
+    <h2>10. Biaya &amp; Batas Berhenti</h2>
+    <p>${esc(plan.costLimit || "—")}</p>
+    ${li(plan.stopRules)}
+    <h2>11. Yang Tidak Boleh Dilakukan</h2>
+    ${li(plan.donts)}
+    <p><i>Terinspirasi The Art of War karya Sun Tzu — adaptasi kerangka strategi, bukan terjemahan resmi. “Lawan” di sini bisa berupa kompetitor, kebiasaan pasar, atau hambatan; tujuannya menang dengan cerdik, bukan menjatuhkan orang.</i></p>
+  </div>`;
+}
+function suntzuMarkdown(p){
+  const plan = p.suntzuPlan || {};
+  const cell = s => String(s ?? "").replace(/\|/g,"\\|").replace(/\n/g," ");
+  const table = (head, list, row) => list.length
+    ? `| ${head.join(" | ")} |\n| ${head.map(()=>"---").join(" | ")} |\n` + list.map(r=>`| ${row(r).map(cell).join(" | ")} |`).join("\n")
+    : "—";
+  const bullets = arr => arr && arr.length ? arr.map(x=>`- ${x}`).join("\n") : "—";
+  const factors = ST_FACTORS.map(f=>({f, v:factorOf(p,f.key)})).filter(x=>(x.v.assessment||"").trim());
+  let md = `# Rencana Kemenangan — ${p.title.replace(/^Contoh:\s*/,"")}\n\n`;
+  md += `Mode Sun Tzu · disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}\n\n`;
+  md += `## 1. Tujuan & Masalah\n\n${p.reframe || p.intake.problem}\n`;
+  if(p.reframe && p.intake.problem) md += `\n_Rumusan awal:_ ${p.intake.problem}\n`;
+  md += `\n## 2. Perhitungan Awal — Lima Faktor\n\n` + table(["Faktor","Status","Penilaian"], factors,
+    x=>[`${x.f.label} (${x.f.sub})`, x.v.status||"cukup", x.v.assessment]) + "\n";
+  md += `\n## 3. Lawan & Medan\n\n` + table(["Lawan","Kekuatan","Kelemahan","Medan/Posisi"], liveItems(p.stRivals),
+    r=>[r.name, r.strength, r.weakness, r.terrain]) + "\n";
+  md += `\n## 4. Posisi Tak Terkalahkan\n\n` + table(["Fondasi","Keadaan","Tindakan Mengamankan"], liveItems(p.stDefenses),
+    d=>[d.item, ({secure:"Sudah aman",partial:"Sebagian",exposed:"Terbuka"})[d.level]||"Sebagian", d.action]) + "\n";
+  md += `\n## 5. Titik Lemah yang Diserang\n\n` + table(["Celah","Peluang","Risiko","Hindari"], liveItems(p.stWeak),
+    w=>[w.target, w.opportunity, w.risk, w.avoid]) + "\n";
+  md += `\n## 6. Menang Tanpa Bertarung\n\n` + table(["Langkah","Jenis","Cara","Efek"], liveItems(p.stStratagems),
+    s=>[s.move, s.type==="direct"?"Langsung (zheng)":"Tak langsung (qi)", s.how, s.effect]) + "\n";
+  md += `\n## 7. Urutan Manuver & Momentum\n\n` + table(["Gerakan","Timing","Tanda","Umpan Dihindari"], liveItems(p.stManeuvers),
+    m=>[m.step, m.timing, m.signal, m.trap]) + "\n";
+  md += `\n## 8. Ringkasan Strategi\n\n${plan.summary || "Rencana belum disusun dengan AI."}\n`;
+  md += `\n## 9. Langkah Prioritas\n\n${bullets(plan.priorities)}\n`;
+  md += `\n## 10. Biaya & Batas Berhenti\n\n${plan.costLimit || "—"}\n\n${bullets(plan.stopRules)}\n`;
+  md += `\n## 11. Yang Tidak Boleh Dilakukan\n\n${bullets(plan.donts)}\n`;
+  md += `\n_Terinspirasi The Art of War karya Sun Tzu — adaptasi kerangka strategi, bukan terjemahan resmi._\n`;
+  return md;
+}
+function exportSuntzuMarkdown(){
+  const p = cur(); if(!p) return;
+  const blob = new Blob([suntzuMarkdown(p)], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "rencana-kemenangan-" + p.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".md";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast("Rencana Kemenangan Markdown diunduh.");
+}
+function exportSuntzuPdf(){
+  const p = cur(); if(!p) return;
+  $("#printDoc").innerHTML = suntzuDocHTML(p);
+  setTimeout(()=>window.print(), 60);
+}
+function suntzuContext(p){
+  const i = p.intake;
+  let c = `KONTEKS PROJECT (MODE SUN TZU)\nJudul: ${p.title}\n`;
+  c += `Masalah/tujuan: ${i.problem}\n`;
+  if(i.targetUser) c += `Yang mengalami: ${i.targetUser}\n`;
+  if(i.desiredOutcome) c += `Hasil yang diinginkan: ${i.desiredOutcome}\n`;
+  if(i.currentSolution) c += `Cara selama ini: ${i.currentSolution}\n`;
+  if(i.constraints) c += `Batasan nyata: ${i.constraints}\n`;
+  if(p.reframe) c += `Rumusan ulang masalah: ${p.reframe}\n`;
+  c += contextQABlock(p);
+  const factors = ST_FACTORS.map(f=>({f, v:factorOf(p,f.key)})).filter(x=>(x.v.assessment||"").trim());
+  if(factors.length) c += `\nPERHITUNGAN AWAL (lima faktor):\n` + factors.map(x=>`- ${x.f.label} [${x.v.status||"cukup"}]: ${x.v.assessment}`).join("\n") + "\n";
+  const list = (title, items, fmt) => {
+    const live = liveItems(items);
+    if(live.length) c += `\n${title} (sudah diterima pengguna, pakai ini saja):\n` + live.map(fmt).join("\n") + "\n";
+  };
+  list("LAWAN & MEDAN", p.stRivals, r=>`- ${r.name}: kuat=${r.strength||"?"}; lemah=${r.weakness||"?"}; medan=${r.terrain||"?"}`);
+  list("POSISI TAK TERKALAHKAN", p.stDefenses, d=>`- ${d.item} [${d.level||"partial"}]: ${d.action||""}`);
+  list("TITIK LEMAH", p.stWeak, w=>`- ${w.target} (peluang: ${w.opportunity||"?"}; risiko: ${w.risk||"?"})`);
+  list("STRATEGI MENANG TANPA BERTARUNG", p.stStratagems, s=>`- [${s.type||"indirect"}] ${s.move}: ${s.how||""}`);
+  list("MANUVER", p.stManeuvers, m=>`- ${m.step} (timing: ${m.timing||"?"})`);
+  return c;
+}
+const SUNTZU_GUARD = `Bahasa Indonesia awam, singkat, konkret, spesifik untuk konteks project ini — bukan nasihat generik. "Lawan" boleh kompetitor, kebiasaan pasar, aturan platform, atau hambatan; jangan mengajak menjatuhkan/menipu orang, jangan bahasa kekerasan. Menang dengan cerdik dan posisi, bukan adu frontal atau perang harga.`;
+const SUNTZU_TASKS = {
+  1: `MODE SUN TZU — PERHITUNGAN AWAL. Nilai lima faktor Sun Tzu untuk pengguna dari masalah dan jawaban konteks di atas, diterjemahkan awam: tujuan (Jalan: kejelasan arah dan kesatuan), waktu (Langit: momen/musim/tenggat), medan (Bumi: posisi dan jarak dibanding lawan/pasar), pemimpin (kualitas pengambil keputusan: kejelasan, keberanian, disiplin), metode (sistem, logistik, sumber daya). Untuk tiap faktor: assessment 1–3 kalimat jujur dan spesifik (sebut fakta dari konteks; yang tidak diketahui katakan belum diketahui, jangan dikarang), status "kuat", "cukup", atau "lemah".
+Skema JSON: {"factors":[{"key":"tujuan","assessment":"...","status":"cukup"},{"key":"waktu","assessment":"...","status":"cukup"},{"key":"medan","assessment":"...","status":"cukup"},{"key":"pemimpin","assessment":"...","status":"cukup"},{"key":"metode","assessment":"...","status":"cukup"}]}`,
+  2: `MODE SUN TZU — KENALI LAWAN & MEDAN. Petakan 2–5 "lawan"/hambatan paling menentukan (kompetitor, kebiasaan pasar, aturan platform, atau hambatan lain). Untuk tiap lawan: name, kind (competitor/habit/platform/obstacle), strength (kekuatannya), weakness (kelemahannya), terrain (medan dan posisimu saat ini dibanding dia), signal (sinyal yang terbaca dari perilaku/keadaan, bukan klaimnya), intelGap (informasi penting yang masih kurang dan perlu dicari).
+Skema JSON: {"stRivals":[{"name":"...","kind":"competitor","strength":"...","weakness":"...","terrain":"...","signal":"...","intelGap":"..."}]}`,
+  3: `MODE SUN TZU — POSISI TAK TERKALAHKAN. Tentukan 3–6 fondasi yang harus diamankan dulu supaya pengguna tidak bisa dikalahkan (mis. arus kas, reputasi/kepercayaan, sistem, aset, hubungan kunci) berdasarkan perhitungan dan peta lawan di atas. Untuk tiap fondasi: item, level keadaan sekarang (secure/partial/exposed), why (kenapa menentukan), action (tindakan konkret mengamankannya, bisa diamati/diperiksa).
+Skema JSON: {"stDefenses":[{"item":"...","level":"partial","why":"...","action":"..."}]}`,
+  4: `MODE SUN TZU — TITIK LEMAH LAWAN. Tentukan 3–5 celah yang bisa diserang: titik kosong lawan/pasar yang belum digarap, segmen yang diabaikan, kebutuhan yang belum dijawab. Untuk tiap celah: target, opportunity (peluangnya), risk (risikonya), avoid (kekuatan lawan yang harus dihindari, jangan dilawan frontal).
+Skema JSON: {"stWeak":[{"target":"...","opportunity":"...","risk":"...","avoid":"..."}]}`,
+  5: `MODE SUN TZU — MENANG TANPA BERTARUNG. Susun 3–5 langkah strategi: gagalkan strategi lawan, putuskan "aliansi" yang menopangnya (kebiasaan, saluran, ketergantungan), buat lawan tidak relevan tanpa adu frontal/perang harga. Untuk tiap langkah: move, type ("indirect" untuk langkah tak langsung/qi yang memenangkan, "direct" untuk langkah langsung/zheng yang menahan posisi), how (cara menjalankannya konkret), effect (efek yang diharapkan). Mayoritas langkah tak langsung.
+Skema JSON: {"stStratagems":[{"move":"...","type":"indirect","how":"...","effect":"..."}]}`,
+  6: `MODE SUN TZU — MANUVER & MOMENTUM. Susun urutan 3–6 gerakan berurutan dari strategi di atas. Untuk tiap gerakan: step (gerakannya, beri nomor urut), timing (kapan), signal (tanda untuk bergerak dan tanda untuk menunggu), trap (umpan/jebakan yang harus dihindari pada langkah ini), exit (jalan keluar yang disisakan untuk lawan / titik mundur amanmu).
+Skema JSON: {"stManeuvers":[{"step":"1. ...","timing":"...","signal":"...","trap":"...","exit":"..."}]}`
+};
+function applySuntzuFactors(p, raw){
+  const list = Array.isArray(raw) ? raw : [];
+  const byKey = {};
+  list.forEach(f=>{ if(f && f.key) byKey[String(f.key)] = f; });
+  const factors = ST_FACTORS.map(f=>{
+    const v = byKey[f.key] || {};
+    return {key:f.key, assessment:String(v.assessment||"").trim(),
+            status:["kuat","cukup","lemah"].includes(v.status) ? v.status : "cukup"};
+  }).filter(f=>f.assessment);
+  if(!factors.length) throw new Error("AI belum menghasilkan perhitungan lima faktor yang bisa dibaca. Coba lagi ya.");
+  p.stFactors = factors;
+}
+async function generateSuntzuInitial(p){
+  const out = await callAI(suntzuContext(p) + "\n" + SUNTZU_TASKS[1] + `\nSekalian tulis reframe: rumusan ulang masalah/tujuannya dalam 1–2 kalimat yang lebih tajam, sebagai tujuan yang mau dimenangkan dan medan/lawan yang dihadapi.\n${SUNTZU_GUARD}\nSkema JSON gabungan: {"reframe":"...","factors":[{"key":"tujuan","assessment":"...","status":"cukup"}]}`);
+  applySuntzuFactors(p, out.factors);
+  if(out.reframe) p.reframe = String(out.reframe).trim();
+  touch(p);
+}
+async function runSuntzuFromGoal(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!p.intake.problem.trim()){ toast("Kolom masalah wajib diisi dulu ya.", true); const el = $("#intake-problem"); if(el) el.focus(); return; }
+  if(hasStageData(p,1) && !confirm("Buat ulang akan mengganti perhitungan lima faktor saat ini, termasuk edit manualnya. Lanjut?")) return;
+  analysisError = null;
+  reframeLoadingId = p.id; renderCanvas(p);
+  try{
+    showLoading("Mode Sun Tzu: Perhitungan Awal", "Menghitung lima faktor sebelum bergerak — tujuan, waktu, medan, pemimpin, metode.");
+    let stErr = null;
+    try{ await generateSuntzuInitial(p); }catch(err){ stErr = err; }
+    if(!p.reframe) await ensureReframe(p, 2);
+    hideLoading(); reframeLoadingId = null; editing = null; editingFactor = null; renderCanvas(p);
+    if(stErr) toast("Rumusan ulang siap. Perhitungan awal belum berhasil ("+(stErr.message||"AI gagal")+") — coba lagi ya.", true);
+    else toast("Rumusan ulang dan perhitungan awal siap. Lanjut ke Tahap 1 untuk melihat lima faktornya.");
+  }catch(err){
+    hideLoading(); reframeLoadingId = null;
+    analysisError = {projectId:p.id, message:err.message || "Gagal menghubungi AI."};
+    renderCanvas(p);
+    toast(analysisError.message, true);
+  }
+}
+const SUNTZU_STAGE_COLL = {2:"stRivals",3:"stDefenses",4:"stWeak",5:"stStratagems",6:"stManeuvers"};
+async function generateSuntzuStage(stage){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoStage(0); return; }
+  const coll = SUNTZU_STAGE_COLL[stage];
+  const has = stage === 1 ? hasStageData(p,1) : (p[coll]||[]).length > 0;
+  if(has && !confirm("Buat ulang akan mengganti isi tahap ini, termasuk edit manualnya. Lanjut?")) return;
+  try{
+    showLoading(`Mode Sun Tzu: ${SUNTZU_STAGES[stage].name}`, SUNTZU_STAGES[stage].desc);
+    const out = await callAI(suntzuContext(p) + "\n" + SUNTZU_TASKS[stage] + "\n" + SUNTZU_GUARD);
+    if(stage === 1){
+      applySuntzuFactors(p, out.factors);
+    }else{
+      const items = normalizeItems(out[coll], coll);
+      if(!items.length) throw new Error("AI tidak menghasilkan kartu yang bisa dibaca. Coba lagi ya.");
+      p[coll] = items;
+    }
+    touch(p);
+    hideLoading(); editing = null; editingFactor = null; renderCanvas(p);
+    toast(stage === 1 ? "Perhitungan lima faktor tersusun. Edit yang kurang tepat."
+                      : "Kartu tersusun. Terima yang relevan, edit, atau tolak sebelum lanjut.");
+  }catch(err){
+    hideLoading(); renderCanvas(p);
+    toast(err.message || "Gagal menghubungi AI.", true);
+  }
+}
+async function generateSuntzuPlan(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(p.suntzuPlan && !confirm("Buat ulang akan mengganti ringkasan dan langkah prioritas rencana kemenangan saat ini. Lanjut?")) return;
+  try{
+    showLoading("Mode Sun Tzu: Rencana Kemenangan", "Merangkum perhitungan, lawan, posisi, titik lemah, strategi, dan manuvernya.");
+    const out = await callAI(suntzuContext(p) + `\nMODE SUN TZU — RENCANA KEMENANGAN. Susun: summary (3–5 kalimat bahasa awam: medan dan lawan, posisi yang diamankan, titik lemah yang diserang, garis besar strateginya), priorities (3–6 langkah konkret berurutan), costLimit (biaya/waktu maksimum yang masuk akal, perang jangan berlarut), stopRules (2–4 tanda berhenti atau nilai ulang), donts (2–4 hal yang tidak boleh dilakukan, mis. perang harga, adu frontal kekuatan lawan, keputusan karena emosi/gengsi).\n${SUNTZU_GUARD}\nSkema JSON: {"summary":"...","priorities":["..."],"costLimit":"...","stopRules":["..."],"donts":["..."]}`);
+    const arr = v => Array.isArray(v) ? v.map(String).filter(Boolean) : [];
+    const plan = {summary:String(out.summary||"").trim(), priorities:arr(out.priorities),
+      costLimit:String(out.costLimit||"").trim(), stopRules:arr(out.stopRules), donts:arr(out.donts),
+      generatedAt:Date.now()};
+    if(!plan.summary && !plan.priorities.length) throw new Error("AI tidak menghasilkan rencana yang bisa dibaca. Coba lagi ya.");
+    p.suntzuPlan = plan;
+    touch(p);
+    hideLoading(); editing = null; renderCanvas(p);
+    toast("Rencana kemenangan tersusun. Bisa diunduh atau dicetak dari halaman ini.");
+  }catch(err){
+    hideLoading(); renderCanvas(p);
+    toast(err.message || "Gagal menghubungi AI.", true);
+  }
+}
+
 function pageDelete(p){
   return `${genToolbar(p,[4],"Buat Delete List dengan AI")}
   <div class="col-head"><h3>🗑 Delete List</h3><span class="count">skor 5 = hapus sekarang · skor 1 = jangan dihapus</span></div>
@@ -2121,6 +2576,35 @@ const COLLECTIONS = {
     {key:"cause",label:"Penyebab / akarnya",type:"textarea"},
     {key:"guard",label:"Pagar pengaman (yang dilakukan untuk menghindarinya)",type:"textarea"},
     {key:"danger",label:"Tingkat bahaya",type:"select",options:DANGER_LEVELS}]},
+  stRivals:{label:"lawan/medan", main:"name", fields:[
+    {key:"name",label:"Lawan / hambatannya",type:"text"},
+    {key:"kind",label:"Jenis",type:"select",options:{competitor:"Kompetitor",habit:"Kebiasaan pasar",platform:"Platform / aturan",obstacle:"Hambatan lain"}},
+    {key:"strength",label:"Kekuatannya",type:"textarea"},
+    {key:"weakness",label:"Kelemahannya",type:"textarea"},
+    {key:"terrain",label:"Medan / posisimu saat ini",type:"textarea"},
+    {key:"signal",label:"Sinyal yang terbaca",type:"textarea"},
+    {key:"intelGap",label:"Informasi yang masih kurang",type:"textarea"}]},
+  stDefenses:{label:"fondasi posisi aman", main:"item", fields:[
+    {key:"item",label:"Fondasi yang diamankan",type:"text"},
+    {key:"level",label:"Keadaan sekarang",type:"select",options:{secure:"Sudah aman",partial:"Sebagian",exposed:"Terbuka"}},
+    {key:"why",label:"Kenapa menentukan",type:"textarea"},
+    {key:"action",label:"Tindakan mengamankannya",type:"textarea"}]},
+  stWeak:{label:"titik lemah", main:"target", fields:[
+    {key:"target",label:"Celah / titik lemah yang diserang",type:"textarea"},
+    {key:"opportunity",label:"Peluangnya",type:"textarea"},
+    {key:"risk",label:"Risikonya",type:"textarea"},
+    {key:"avoid",label:"Kekuatan lawan yang dihindari",type:"textarea"}]},
+  stStratagems:{label:"strategi", main:"move", fields:[
+    {key:"move",label:"Langkah strateginya",type:"textarea"},
+    {key:"type",label:"Jenis langkah",type:"select",options:{indirect:"Tak langsung (qi)",direct:"Langsung (zheng)"}},
+    {key:"how",label:"Cara menjalankannya",type:"textarea"},
+    {key:"effect",label:"Efek yang diharapkan",type:"textarea"}]},
+  stManeuvers:{label:"manuver", main:"step", fields:[
+    {key:"step",label:"Gerakannya (berurutan)",type:"textarea"},
+    {key:"timing",label:"Timing-nya",type:"textarea"},
+    {key:"signal",label:"Tanda bergerak / menunggu",type:"textarea"},
+    {key:"trap",label:"Umpan / jebakan yang dihindari",type:"textarea"},
+    {key:"exit",label:"Jalan keluar yang disisakan",type:"textarea"}]},
   experiments:{label:"eksperimen", main:"hypothesis", fields:[
     {key:"hypothesis",label:"Hipotesis",type:"textarea"},
     {key:"method",label:"Cara menguji",type:"textarea"},
@@ -2143,6 +2627,9 @@ function itemBadges(coll, it){
     const d = DANGER_LEVELS[it.danger] ? it.danger : "medium";
     b.push(`<span class="score ${d==="high"?"s5":d==="medium"?"s3":"s1"}">Bahaya ${DANGER_LEVELS[d]}</span>`);
   }
+  if(coll==="stRivals") b.push(`<span class="badge mode-suntzu">${({competitor:"Kompetitor",habit:"Kebiasaan pasar",platform:"Platform / aturan",obstacle:"Hambatan lain"})[it.kind]||"Lawan"}</span>`);
+  if(coll==="stDefenses") b.push(`<span class="st-status ${it.level==="secure"?"kuat":it.level==="exposed"?"lemah":"cukup"}">${({secure:"Sudah aman",partial:"Sebagian",exposed:"Terbuka"})[it.level]||"Sebagian"}</span>`);
+  if(coll==="stStratagems") b.push(`<span class="badge ${it.type==="direct"?"":"mode-suntzu"}">${it.type==="direct"?"Langsung (zheng)":"Tak langsung (qi)"}</span>`);
   if(coll==="accelerate") b.push(`<span class="badge ${it.type==="automate"?"amber":"outline-lime"}">${it.type==="automate"?"🤖 Otomasi":"⚡ Percepat"}</span>`);
   if(it.source==="manual") b.push(`<span class="badge">Ditambah manual</span>`);
   if(it.status==="accepted") b.push(`<span class="badge lime">Diterima</span>`);
@@ -2162,6 +2649,11 @@ function itemDetails(coll, it){
         <div class="side after"><span class="lbl">Sesudah</span>${esc(it.after)}</div></div>` + d("Alasan", it.rationale);
     case "failureModes": return d("Penyebab/akar", it.cause) + d("🛡 Pagar pengaman", it.guard);
     case "accelerate": return d("Tindakan", it.action);
+    case "stRivals": return d("Kekuatan", it.strength) + d("Kelemahan", it.weakness) + d("Medan/posisimu", it.terrain) + d("Sinyal terbaca", it.signal) + d("Informasi kurang", it.intelGap);
+    case "stDefenses": return d("Kenapa menentukan", it.why) + d("Tindakan mengamankan", it.action);
+    case "stWeak": return d("Peluang", it.opportunity) + d("Risiko", it.risk) + d("Hindari", it.avoid);
+    case "stStratagems": return d("Cara menjalankan", it.how) + d("Efek diharapkan", it.effect);
+    case "stManeuvers": return d("Timing", it.timing) + d("Tanda bergerak/menunggu", it.signal) + d("Umpan dihindari", it.trap) + d("Jalan keluar disisakan", it.exit);
     case "experiments": return d("Cara uji", it.method) + d("Metrik", it.metric) + d("Durasi", it.duration) + d("Berhasil jika", it.success);
   }
   return "";
@@ -2763,6 +3255,18 @@ async function nextStage(){
   const idx = list.indexOf(snapStage(p, ui.stage));
   const target = list[idx+1];
   if(target === undefined) return;
+  if(isSuntzu(p)){
+    if(ui.stage === 0 && !hasStageData(p,1) && aiReady()){
+      await runSuntzuFromGoal();
+      if(!hasStageData(p,1)) return;
+    }
+    if(ui.stage === 6 && !p.suntzuPlan && aiReady() && [2,3,4,5,6].some(n=>hasStageData(p,n))){
+      await generateSuntzuPlan();
+      if(!p.suntzuPlan) return;
+    }
+    gotoStage(target);
+    return;
+  }
   if(isInvert(p)){
     if(ui.stage === 0 && !(p.failureModes||[]).length && aiReady()){
       await runInvertFromGoal();
@@ -2923,8 +3427,8 @@ function openMethodology(){
     <div class="intake-body">
     <h3>Mulai dari satu masalah, lalu 10 pertanyaan konteks</h3>
     <p>Project baru cukup dimulai dari satu kolom: masalahnya apa. Setelah itu AI mengajukan 10 pertanyaan pilihan ganda yang spesifik untuk masalahmu (boleh dilewati, ada kolom jawaban lain) untuk memahami konteksnya lebih dalam. Jawabanmu dipakai di semua tahap analisis dan bisa diubah kapan pun dari Tahap 0.</p>
-    <h3>Dua mode berpikir</h3>
-    <p>Setiap project bisa dikerjakan dengan dua mode, dipilih saat membuat project dan bisa diganti kapan pun di dalam project tanpa kehilangan data. <b>First Principles</b> membongkar masalah lewat 11 tahap. <b>Invert</b> membalik pertanyaannya lewat 5 tahap: cari cara pasti gagal, gali akarnya, pasang pagarnya. Keduanya berbagi rumusan masalah yang sama.</p>
+    <h3>Tiga mode berpikir</h3>
+    <p>Setiap project bisa dikerjakan dengan tiga mode, dipilih saat membuat project dan bisa diganti kapan pun di dalam project tanpa kehilangan data. <b>First Principles</b> membongkar masalah lewat 11 tahap. <b>Invert</b> membalik pertanyaannya lewat 5 tahap: cari cara pasti gagal, gali akarnya, pasang pagarnya. <b>Sun Tzu</b> memetakan medan dan lawan lewat 8 tahap: hitung lima faktor, kenali lawan, amankan posisi, serang titik lemahnya, menang tanpa bertarung. Ketiganya berbagi rumusan masalah yang sama.</p>
     <h3>Alur First Principles (11 tahap)</h3>
     <p>Problem → Asumsi → Syarat → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint, satu tahap satu halaman. Urutannya disengaja: penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
     <h3>Lima prinsip pegangan</h3>
@@ -2937,6 +3441,8 @@ function openMethodology(){
     </ul>
     <h3>Alur Invert (5 tahap)</h3>
     <p>Tujuan &amp; Masalah → Cara Pasti Gagal → Akar Penyebab → Pagar Pengaman → Rencana Anti-Gagal, satu tahap satu halaman. Balik pertanyaannya menjadi “bagaimana cara proyek ini pasti gagal?”, tulis mode kegagalannya, gali akarnya, lalu ubah jadi pagar pengaman dan rencana anti-gagal yang bisa diekspor. Terinspirasi metode <i>inversion</i> Charlie Munger (“invert, always invert”): menghindari kebodohan sering lebih menentukan daripada mengejar kejeniusan.</p>
+    <h3>Alur Sun Tzu (8 tahap)</h3>
+    <p>Tujuan &amp; Masalah → Perhitungan Awal → Kenali Lawan &amp; Medan → Posisi Tak Terkalahkan → Titik Lemah Lawan → Menang Tanpa Bertarung → Manuver &amp; Momentum → Rencana Kemenangan, satu tahap satu halaman. Terinspirasi <i>The Art of War</i> karya Sun Tzu: kemenangan disusun sebelum pertempuran — kenali diri, lawan, dan medan; amankan posisi sampai tidak bisa dikalahkan; serang yang kosong dan hindari yang penuh; gagalkan strategi lawan sebelum adu kekuatan. Ini adaptasi kerangka strategi untuk masalah dan bisnis, bukan terjemahan resmi. “Lawan” bisa berupa kompetitor, kebiasaan pasar, aturan platform, atau hambatan lain — tujuannya menang dengan cerdik, bukan menjatuhkan orang, dan perang yang berlarut (termasuk perang harga) dianggap kekalahan.</p>
     <h3>Skor yang dipakai</h3>
     <ul>
       <li><b>Assumption Risk Score (1–5):</b> seberapa berbahaya sebuah asumsi jika ternyata salah.</li>
@@ -2961,7 +3467,7 @@ if(!Array.isArray(projects)){
 }
 if(ui.view === "canvas" && !cur()){ ui.view = "home"; ui.projectId = null; saveUI(); }
 render();
-window.DeepRoot = {get projects(){return projects}, get settings(){return settings}, blueprintMarkdown, blueprintDocHTML, exampleProject, blankProject, ensureProject, acceptedFailureModes};
+window.DeepRoot = {get projects(){return projects}, get settings(){return settings}, blueprintMarkdown, blueprintDocHTML, suntzuMarkdown, suntzuDocHTML, exampleProject, blankProject, ensureProject, acceptedFailureModes};
 </script>
 
 <script>
