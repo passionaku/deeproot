@@ -44,7 +44,7 @@ dijalankan dan diekspor (Markdown/PDF).
 5. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
    ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk dokumen
    akhir dan tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat
-   ulang (regenerate). Pengalih mode ada di atas kartu hero tahap; kartu
+   ulang (regenerate). Pengalih mode ada di header saat membuka project; kartu
    project di halaman utama menampilkan label mode terakhir yang aktif.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,

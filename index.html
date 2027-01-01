@@ -514,14 +514,15 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 /* ---------- dua mode: First Principles & Invert ---------- */
 #app[data-group="invert"]{--acc:#a86a08;--acc2:#e09a1f;--acc-soft:#fdf3d7;--acc-line:#ecd28f}
 #app[data-group="invert"] .stage-dot.done .dot{background:linear-gradient(145deg,#e09a1f,#a86a08)}
-.mode-row{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:14px 0 0}
-.mode-row .mode-label{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-.mode-seg{display:inline-flex;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:3px;box-shadow:0 3px 12px rgba(60,85,45,.08)}
-.mode-seg button{border:none;background:transparent;border-radius:999px;padding:7px 16px;font:inherit;font-size:.88rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.top-mode{display:flex;align-items:center;gap:9px;flex:none}
+.top-mode[hidden]{display:none}
+.top-mode .mode-label{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.mode-seg{display:inline-flex;align-items:stretch;height:36px;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:3px;box-shadow:0 3px 12px rgba(60,85,45,.08)}
+.mode-seg button{border:none;background:transparent;border-radius:999px;padding:0 15px;display:inline-flex;align-items:center;font:inherit;font-size:.86rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
 .mode-seg button:hover{color:var(--text)}
 .mode-seg button.on{background:linear-gradient(135deg,#5f9e36,#4c8430);color:#fff;box-shadow:0 4px 12px rgba(95,158,54,.3)}
 .mode-seg button.on.invert{background:linear-gradient(135deg,#e09a1f,#a86a08);box-shadow:0 4px 12px rgba(224,154,31,.35)}
-.stage-hero{margin-top:10px}
+.stage-hero{margin-top:14px}
 .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:15px}
 .mode-card{position:relative;display:block;border:1.5px solid var(--line2);border-radius:14px;padding:13px 15px;cursor:pointer;background:#fff;transition:all .15s;margin:0}
 .mode-card:hover{border-color:var(--lime2)}
@@ -537,9 +538,15 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .mode-card.invert:has(input:checked) .mc-dot::after{background:#a86a08}
 .badge.mode-invert{background:#fdf3d7;border:1px solid #ecd28f;color:#8a5a06}
 @media(max-width:620px){
-  .mode-row{justify-content:space-between}
-  .mode-seg{flex:1}
-  .mode-seg button{flex:1;padding:8px 8px;font-size:.84rem}
+  .top-in{flex-wrap:nowrap}
+  .top-actions{gap:6px;flex-wrap:nowrap}
+  .top-mode{gap:0}
+  .top-mode .mode-label{display:none}
+  .mode-seg{height:34px;padding:2px}
+  .mode-seg button{padding:0 7px;font-size:.72rem}
+  .top:has(#modeSwitch:not([hidden])) .logo span{display:none}
+  .top:has(#modeSwitch:not([hidden])) .icon-btn{width:32px;height:32px;min-height:32px}
+  .stage-hero{margin-top:11px}
   .mode-cards{grid-template-columns:1fr}
 }
 </style>
@@ -552,6 +559,13 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
       <span>DeepRoot<small>First Principles Engine</small></span>
     </button>
     <div class="top-actions">
+      <div class="top-mode" id="modeSwitch" hidden>
+        <span class="mode-label">Mode</span>
+        <div class="mode-seg" role="tablist" aria-label="Pilih mode berpikir">
+          <button type="button" role="tab" id="modeFpBtn" aria-selected="true" class="on" onclick="switchMode('fp')">First Principles</button>
+          <button type="button" role="tab" id="modeInvertBtn" aria-selected="false" class="invert" onclick="switchMode('invert')">🔄 Invert</button>
+        </div>
+      </div>
       <button class="btn small icon-btn" id="homeBtn" onclick="goHome()" aria-label="Home — kembali ke daftar project" title="Home" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button>
       <button class="btn small icon-btn" id="exampleBtn" onclick="openExample()" aria-label="Lihat Contoh Terisi Penuh" title="Lihat Contoh Terisi Penuh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="btn small ghost icon-btn" onclick="openMethodology()" aria-label="Tentang Metodologi" title="Tentang Metodologi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
@@ -911,6 +925,17 @@ function syncHomeFilter(){
   const ex = $("#exampleBtn"); if(ex) ex.hidden = !onHome;
   const hb = $("#homeBtn"); if(hb) hb.hidden = onHome;
   const fab = $("#newProjectFab"); if(fab) fab.hidden = !onHome;
+  // pengalih mode di header: hanya saat membuka project
+  const ms = $("#modeSwitch"), p = cur();
+  if(ms){
+    ms.hidden = onHome || !p;
+    if(p){
+      const invert = isInvert(p);
+      const fpBtn = $("#modeFpBtn"), invBtn = $("#modeInvertBtn");
+      if(fpBtn){ fpBtn.classList.toggle("on", !invert); fpBtn.setAttribute("aria-selected", String(!invert)); }
+      if(invBtn){ invBtn.classList.toggle("on", invert); invBtn.setAttribute("aria-selected", String(invert)); }
+    }
+  }
 }
 function renderHome(){
   syncHomeFilter();
@@ -1084,13 +1109,6 @@ function renderCanvas(p){
   const next = idx < inMode.length-1 ? inMode[idx+1] : null;
   $("#app").dataset.group = invert ? "invert" : STAGE_GROUPS[stage].id;
   $("#app").innerHTML = `
-  <div class="mode-row">
-    <span class="mode-label">Mode</span>
-    <div class="mode-seg" role="tablist" aria-label="Pilih mode berpikir">
-      <button type="button" role="tab" aria-selected="${!invert}" class="${!invert?"on":""}" onclick="switchMode('fp')">First Principles</button>
-      <button type="button" role="tab" aria-selected="${invert}" class="invert ${invert?"on":""}" onclick="switchMode('invert')">🔄 Invert</button>
-    </div>
-  </div>
   <div class="page-head stage-hero" data-num="${stage}">
     <div class="stage-medal">${stageIcon(stage, invert)}</div>
     <div class="stage-hero-text">
