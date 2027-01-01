@@ -9,7 +9,7 @@ tiap mode diingat terpisah, rumusan masalah dipakai bersama):
 - **First Principles** — membongkar masalah sampai ke prinsip paling dasar
   lewat kanvas bertahap 11 tahap (Stage 0–10), **satu tahap satu halaman**:
   Problem Intake →
-Assumption Extraction → Requirement Interrogation → Fundamental Truths →
+Assumption Extraction → Interogasi Syarat → Fundamental Truths →
 Deletion → Simplification → Rebuild From Zero → Acceleration & Automation →
 MVP Distillation → Validation Experiments → Final Blueprint. Struktur ini
 menyimpang dari pengelompokan P1–P7 di PRD (yang memasangkan tahap 2–3, 4–5,
@@ -42,7 +42,7 @@ dijalankan dan diekspor (Markdown/PDF).
    gagal menyusun pertanyaan, ada pilihan **Coba Lagi** atau **Lanjut Tanpa
    Pertanyaan**.
 3. Mode **First Principles**: ikuti 11 tahap penuh, satu tahap satu halaman,
-   termasuk audit requirement dan evaluasi percepatan/otomasi, diakhiri
+   termasuk audit syarat dan evaluasi percepatan/otomasi, diakhiri
    **Final Blueprint** lengkap dengan First Principles Quality Score
    (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
 4. Mode **Invert** (terinspirasi metode *inversion* Charlie Munger): 5 tahap
@@ -121,12 +121,12 @@ F10 (Validation Experiments), F11 (Final Blueprint + ekspor Markdown/PDF +
 Quality Score), F12 (accept/edit/reject di semua tahap),
 dan F14 (manajemen project: autosave, hapus permanen).
 
-Stage 2 (Requirement Interrogation) dan Stage 7 (Acceleration & Automation)
-termasuk dalam 11 tahap penuh; ekspor audit requirement terpisah adalah V2.
+Stage 2 (Interogasi Syarat) dan Stage 7 (Acceleration & Automation)
+termasuk dalam 11 tahap penuh; ekspor audit syarat terpisah adalah V2.
 
 ### Roadmap (belum dikerjakan)
 
-- **Fase 2:** Requirement Interrogator penuh + ekspor audit (F3), Acceleration &
+- **Fase 2:** Interogator Syarat penuh + ekspor audit (F3), Acceleration &
   Automation Advisor lanjutan (F8), Template Library per use case (F15),
   Scoring Engine dengan rationale terstruktur (F16 — rationale singkat per skor
   sudah ada di MVP).
@@ -135,7 +135,7 @@ termasuk dalam 11 tahap penuh; ekspor audit requirement terpisah adalah V2.
 
 ## Catatan metodologi
 
-Kerangka first-principles dan “The Algorithm” (Question Requirement → Delete →
+Kerangka first-principles dan “The Algorithm” (Question Syarat → Delete →
 Simplify → Accelerate → Automate) diadaptasi dari rangkuman publik yang beredar
 luas. Ini **bukan** metodologi resmi atau proprietary milik Tesla, SpaceX, atau
 perusahaan mana pun, dan DeepRoot tidak berafiliasi dengan mereka. Mode Invert

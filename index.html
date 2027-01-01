@@ -106,6 +106,26 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(246,248,240,.92);bac
 .reframe{border-left:4px solid var(--lime);background:var(--panel2);border-radius:0 var(--radius) var(--radius) 0;padding:15px 18px;margin-bottom:16px}
 .reframe .lbl{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--lime2);margin-bottom:4px}
 .reframe p{font-size:1.06rem;font-weight:600}
+.reframe-card{border:1px solid #cfe3b8;border-left:5px solid var(--lime);background:linear-gradient(120deg,#eef6e1,#f7faf0);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;box-shadow:0 4px 16px rgba(76,132,48,.10)}
+.reframe-card .lbl{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--lime2);margin-bottom:5px}
+.reframe-card .reframe-text{font-size:1.08rem;font-weight:650;line-height:1.5}
+.reframe-card .reframe-note{color:var(--muted);font-size:.93rem;margin-top:4px}
+.reframe-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px}
+.nav-row.center-main{justify-content:center}.nav-row.center-main .spacer{display:none}
+.toolbar.center-main{justify-content:center;text-align:center}
+.reframe-card .reframe-error{color:#8c3a26;font-size:.92rem;margin-top:8px}
+.problem-text-panel{padding:16px 18px}
+.problem-text-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.problem-text-head .lbl{font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.problem-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.02rem;line-height:1.55;font-weight:550}
+.problem-legacy{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.problem-legacy .k{font-size:.78rem;font-weight:750;color:var(--muted)}
+.problem-legacy .v{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem;margin-top:1px}
+@media (max-width:640px){.problem-legacy{grid-template-columns:1fr}}
+.reframe-loading{display:flex;gap:12px;align-items:center;color:var(--muted);font-weight:600}
+.reframe-spinner{width:22px;height:22px;flex:0 0 auto;border-radius:50%;border:3px solid #d7e8c4;border-top-color:var(--lime2);animation:ctxspin .8s linear infinite}
+@keyframes ctxspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.reframe-spinner{animation:none}}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
 .toolbar .spacer{flex:1}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px}
@@ -692,7 +712,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
         <span class="mode-label">Mode</span>
         <div class="mode-seg" role="tablist" aria-label="Pilih mode berpikir">
           <button type="button" role="tab" id="modeFpBtn" aria-selected="true" class="on" onclick="switchMode('fp')">First Principles</button>
-          <button type="button" role="tab" id="modeInvertBtn" aria-selected="false" class="invert" onclick="switchMode('invert')">🔄 Invert</button>
+          <button type="button" role="tab" id="modeInvertBtn" aria-selected="false" class="invert" onclick="switchMode('invert')">Invert</button>
         </div>
       </div>
       <button class="btn small icon-btn" id="homeBtn" onclick="goHome()" aria-label="Home — kembali ke daftar project" title="Home" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button>
@@ -721,7 +741,7 @@ const LS_UI = "deeproot.ui.v1";
 const STAGES = [
   {n:0, name:"Problem",        desc:"Rumuskan masalahnya dulu, jangan langsung lompat ke solusi."},
   {n:1, name:"Asumsi",         desc:"Bongkar semua asumsi yang selama ini dipercaya tanpa diuji."},
-  {n:2, name:"Requirement",    desc:"Pertanyakan setiap hal yang katanya “wajib ada”: siapa yang minta, apa buktinya?"},
+  {n:2, name:"Syarat",    desc:"Pertanyakan setiap hal yang katanya “wajib ada”: siapa yang minta, apa buktinya?"},
   {n:3, name:"Fakta Dasar",    desc:"Pisahkan fakta yang benar-benar pasti dari kebiasaan dan opini."},
   {n:4, name:"Hapus",          desc:"Hapus dulu yang tidak perlu, sebelum menyederhanakan atau menambah."},
   {n:5, name:"Sederhanakan",   desc:"Yang tersisa dibuat lebih ringkas: langkah lebih sedikit, bahasa lebih jelas."},
@@ -753,9 +773,9 @@ const STAGE_ICONS = [
 ];
 function stageIcon(n, invert){ const icons = invert ? INVERT_ICONS : STAGE_ICONS; return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons[0]}</svg>`; }
 const STAGE_TITLES = {
-  0:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Tulis masalahnya apa adanya. Hanya kolom pertama yang wajib — sisanya bantu AI memahami konteks, boleh dikosongkan."},
+  0:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Masalahmu dan jawaban 10 pertanyaan konteks dirumuskan ulang di sini jadi masalah dasar yang lebih tajam, sebelum dibongkar tahap demi tahap."},
   1:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
-  2:{k:"Tahap 2 · Requirement Interrogation", t:"Mana yang benar-benar wajib ada?", d:"Setiap hal yang katanya “wajib ada” dipertanyakan satu per satu: siapa yang minta, untuk apa, apa buktinya, dan apa yang terjadi kalau dihapus."},
+  2:{k:"Tahap 2 · Interogasi Syarat", t:"Mana yang benar-benar wajib ada?", d:"Setiap hal yang katanya “wajib ada” dipertanyakan satu per satu: siapa yang minta, untuk apa, apa buktinya, dan apa yang terjadi kalau dihapus."},
   3:{k:"Tahap 3 · Fundamental Truths", t:"Mana fakta, mana kebiasaan?", d:"Fakta dasar yang bisa dipertanggungjawabkan, lengkap dengan bukti dan tingkat keyakinan — bukan karena “biasanya begitu”."},
   4:{k:"Tahap 4 · Deletion", t:"Hapus dulu yang tidak perlu", d:"Hapus bagian yang tidak menambah nilai sebelum menyederhanakan atau menambah apa pun."},
   5:{k:"Tahap 5 · Simplification", t:"Yang tersisa, dibuat ringkas", d:"Untuk semua yang tidak dihapus: langkah lebih sedikit, kolom lebih sedikit, bahasa lebih jelas."},
@@ -773,7 +793,7 @@ const INVERT_STAGES = [
   {n:4, name:"Rencana Anti-Gagal", desc:"Ringkasan pagar dan langkah prioritasnya."}
 ];
 const INVERT_TITLES = {
-  0:{k:"Tahap 0 · Mode Invert", t:"Apa yang mau kamu capai?", d:"Tulis tujuan dan masalahnya apa adanya. Mode Invert membalik pertanyaannya: bukan “bagaimana cara berhasil”, tapi “bagaimana cara pasti gagal” — lalu kita hindari satu per satu."},
+  0:{k:"Tahap 0 · Mode Invert", t:"Apa yang mau kamu capai?", d:"Tujuan, masalah, dan jawaban 10 pertanyaan konteks dirumuskan ulang di sini. Mode Invert lalu membalik pertanyaannya: bukan “bagaimana cara berhasil”, tapi “bagaimana cara pasti gagal” — untuk dihindari satu per satu."},
   1:{k:"Tahap 1 · Mode Invert", t:"Bagaimana cara pasti gagalnya?", d:"Setiap kartu adalah satu cara proyek ini bisa gagal total. Terima yang relevan, edit yang kurang tepat, tolak yang tidak masuk akal — yang diterima lanjut ke akar penyebab dan pagar pengaman."},
   2:{k:"Tahap 2 · Mode Invert", t:"Kenapa itu bisa terjadi?", d:"Untuk tiap cara gagal yang diterima, gali penyebab dan akarnya. Pagar yang baik lahir dari akar yang jelas, bukan dari gejalanya."},
   3:{k:"Tahap 3 · Mode Invert", t:"Pagar apa yang dipasang?", d:"Untuk tiap cara gagal yang diterima, tulis tindakan konkret yang dilakukan untuk menghindarinya — yang bisa diamati dan diperiksa, bukan sekadar niat baik. Diurutkan dari bahaya tertinggi."},
@@ -788,7 +808,7 @@ const INVERT_ICONS = [
 ];
 const ASSUMPTION_TYPES = {
   fact:"Fakta", assumption:"Asumsi", analogy:"Analogi", industry_habit:"Kebiasaan Industri",
-  preference:"Preferensi", constraint:"Batasan Nyata", requirement:"Requirement"
+  preference:"Preferensi", constraint:"Batasan Nyata", requirement:"Syarat"
 };
 const DELETE_DECISIONS = {delete_now:"Hapus sekarang", optional:"Jadikan opsional", defer_v2:"Tunda ke versi berikutnya", keep:"Pertahankan"};
 const DANGER_LEVELS = {low:"Rendah", medium:"Sedang", high:"Tinggi"};
@@ -823,6 +843,8 @@ if(ui.stage === undefined){ // migrasi posisi halaman lama P1–P7 ke tahap seta
 }
 let editing = null; // {collection, id} or {collection:'new'}
 let analysisError = null; // {projectId, message} kegagalan analisis awal dari popup project baru
+let reframeLoadingId = null; // projectId yang rumusan ulangnya sedang dihasilkan
+let editingProblem = false; // Tahap 0: masalah tampil teks biasa, field hanya saat edit
 
 function loadJSON(key, fallback){
   try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -1041,7 +1063,7 @@ function switchMode(mode){
   p.stageByMode[p.mode] = snapStage(p, ui.stage);
   p.mode = mode;
   ui.stage = snapStage(p, p.stageByMode[mode] || 0);
-  editing = null; analysisError = null;
+  editing = null; analysisError = null; editingProblem = false;
   saveProjects(); saveUI(); renderCanvas(p);
   toast(mode === "invert" ? "Mode Invert: cari cara pasti gagal, lalu pasang pagarnya." : "Mode First Principles: bongkar masalah 11 tahap.");
 }
@@ -1398,27 +1420,85 @@ function contextSummaryHTML(p){
 }
 async function runInitialAnalysis(p){
   analysisError = null;
+  reframeLoadingId = p.id;
+  if(ui.view === "canvas" && ui.projectId === p.id) renderCanvas(p);
   try{
     if(isInvert(p)){
       showLoading("Mode Invert: Cara Pasti Gagal", "AI sedang merumuskan ulang masalahnya dan mencari cara proyek ini pasti gagal. Sebentar ya…");
       await generateInvertInitial(p);
+      if(!p.reframe) await generateReframeOnly(p);
       hideLoading();
+      reframeLoadingId = null;
       renderCanvas(p);
       toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
       return;
     }
     showLoading("Menganalisis masalahmu", "AI sedang merumuskan ulang masalahnya dan mengekstrak asumsi Tahap 1. Sebentar ya…");
     const result = await generateStage(p, 1);
+    if(result !== "clarification" && !p.reframe) await generateReframeOnly(p);
     hideLoading();
+    reframeLoadingId = null;
     renderCanvas(p);
     if(result === "clarification") toast("AI butuh klarifikasi singkat dulu sebelum lanjut.");
     else toast("Rumusan ulang siap. Periksa inputanmu, lalu lanjut ke Tahap Asumsi bila sudah pas.");
   }catch(err){
     hideLoading();
+    reframeLoadingId = null;
     analysisError = {projectId:p.id, message:err.message || "Gagal menghubungi AI."};
     renderCanvas(p);
     toast(analysisError.message, true);
   }
+}
+async function generateReframeOnly(p){
+  const invert = isInvert(p);
+  const ctx = invert ? invertContext(p) : projectContext(p, 1);
+  const out = await callAI(ctx + `\nTUGAS: tulis HANYA rumusan ulang masalahnya dalam 1–2 kalimat Bahasa Indonesia awam yang lebih tajam: masalah dasarnya, bukan gejala atau solusi yang dibayangkan${invert ? ", dirumuskan sebagai tujuan yang mau dicapai dan titik rapuhnya" : ""}. Pakai masalah awal dan jawaban 10 pertanyaan konteks di atas sebagai fakta; yang dilewati jangan dikarang.
+Skema JSON: {"reframe":"..."}`);
+  const text = String(out.reframe || "").trim();
+  if(!text) throw new Error("AI belum menghasilkan rumusan ulang yang bisa dibaca. Coba lagi ya.");
+  p.reframe = text;
+  touch(p);
+  return text;
+}
+async function generateReframe(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!p.intake.problem.trim()){ toast("Kolom masalah wajib diisi dulu ya.", true); const el = $("#intake-problem"); if(el) el.focus(); return; }
+  if(!aiReady()){ toast("Atur sumber AI dulu ya, baru rumusan ulangnya bisa dihasilkan.", true); openSettings(); return; }
+  analysisError = null;
+  reframeLoadingId = p.id;
+  renderCanvas(p);
+  try{
+    await generateReframeOnly(p);
+    reframeLoadingId = null;
+    renderCanvas(p);
+    toast("Rumusan ulang masalahnya siap.");
+  }catch(err){
+    reframeLoadingId = null;
+    analysisError = {projectId:p.id, message:err.message || "Gagal menghubungi AI."};
+    renderCanvas(p);
+    toast(analysisError.message, true);
+  }
+}
+function reframeCardHTML(p){
+  const loading = reframeLoadingId === p.id;
+  const err = analysisError && analysisError.projectId === p.id ? analysisError.message : "";
+  let body = "";
+  if(loading){
+    body = `<div class="reframe-loading" role="status"><span class="reframe-spinner" aria-hidden="true"></span><span>AI sedang merumuskan ulang masalahmu dari masalah awal dan jawaban konteksmu…</span></div>`;
+  }else if(p.reframe){
+    body = `<p class="reframe-text">${esc(p.reframe)}</p>
+      <div class="row"><button class="btn small" onclick="generateReframe()">↻ Buat Ulang Rumusan</button></div>`;
+  }else{
+    body = `<p class="reframe-note">Rumusan ulang belum ada. AI akan merumuskan masalah dasarnya dari masalah awal dan jawaban 10 pertanyaan konteksmu, supaya tahap berikutnya membongkar akar yang tepat.</p>
+      ${err ? `<p class="reframe-error" role="alert">Analisis sebelumnya belum berhasil: ${esc(err)}</p>` : ""}
+      <div class="row">
+        <button class="btn primary" onclick="generateReframe()">✦ Hasilkan Rumusan Ulang</button>
+        <button class="btn" onclick="openSettings()">Atur Sumber AI</button>
+      </div>`;
+  }
+  return `<section class="reframe-card" aria-label="Rumusan ulang masalahnya">
+    <div class="lbl">Rumusan Ulang Masalahnya</div>${body}</section>`;
 }
 async function retryInitialAnalysis(){
   const p = cur(); if(!p) return;
@@ -1475,7 +1555,7 @@ function renderCanvas(p){
     <div class="progress" style="margin-top:8px"><i style="width:${progressPct(p)}%"></i></div>
   </nav>
   <div id="pageBody">${stageHTML(p, stage)}</div>
-  <div class="nav-row">
+  <div class="nav-row ${stage===0?"center-main":""}">
     ${prev !== null?`<button class="btn" onclick="gotoStage(${prev})">← Sebelumnya: ${stageList[prev].name}</button>`:""}
     <span class="spacer"></span>
     ${next !== null?`<button class="btn primary" id="nextBtn" onclick="nextStage()">${nextLabel(p,stage,next)} →</button>`
@@ -1498,7 +1578,7 @@ function nextLabel(p, stage, next){
 function gotoStage(stage){
   const p = cur(); if(!p) return;
   syncIntake(p);
-  ui.stage = snapStage(p, stage); p.stageByMode[p.mode] = ui.stage; editing = null; saveProjects(); saveUI(); renderCanvas(p);
+  ui.stage = snapStage(p, stage); p.stageByMode[p.mode] = ui.stage; editing = null; editingProblem = false; saveProjects(); saveUI(); renderCanvas(p);
 }
 function syncIntake(p){
   const get = id => { const el = document.getElementById(id); return el ? el.value : null; };
@@ -1552,38 +1632,14 @@ function emptyStage(msg){
   return `<div class="empty"><h3>Belum ada isi di tahap ini</h3><p>${msg}</p></div>`;
 }
 
-function pageProblem(p){
+function problemPanelHTML(p){
   const i = p.intake;
-  return `
-  ${analysisError && analysisError.projectId === p.id ? `
-  <div class="callout analysis-error" role="alert">
-    <h3>Analisis belum berhasil jalan</h3>
-    <p>${esc(analysisError.message)}</p>
-    <p>Inputanmu di bawah tetap tersimpan utuh. Perbaiki sumber AI-nya bila perlu, lalu coba lagi.</p>
-    <div class="row">
-      <button class="btn primary" onclick="retryInitialAnalysis()">Mulai Analisis</button>
-      <button class="btn" onclick="openSettings()">Atur Sumber AI</button>
-    </div>
-  </div>` : ""}
-  ${p.clarification && !p.clarification.answer ? `
-  <div class="callout">
-    <h3>AI butuh sedikit klarifikasi dulu</h3>
-    <p>${esc(p.clarification.question)}</p>
-    <div class="field" style="margin-top:12px">
-      <label for="clarifyAnswer">Jawabanmu</label>
-      <textarea id="clarifyAnswer" placeholder="Jawab singkat saja, 1–3 kalimat."></textarea>
-    </div>
-    <div style="margin-top:12px"><button class="btn primary" onclick="answerClarification()">Kirim Jawaban &amp; Lanjut Analisis</button></div>
-  </div>` : ""}
-  ${p.clarification && p.clarification.answer ? `
-  <div class="reframe"><div class="lbl">Klarifikasi kamu</div><p style="font-size:.98rem;font-weight:500">${esc(p.clarification.answer)}</p></div>` : ""}
-  ${p.reframe ? `<div class="reframe"><div class="lbl">Rumusan ulang masalahnya</div><p>${esc(p.reframe)}</p></div>` : ""}
-  <div class="panel">
+  if(editingProblem){
+    return `<div class="panel">
     <div class="form-grid">
       <div class="field full">
         <label for="intake-problem">Masalahnya apa? <span style="color:var(--amber)">*wajib</span></label>
-        <textarea id="intake-problem" rows="3" placeholder="Contoh: Penjualan toko online stagnan 6 bulan padahal iklan jalan terus, saya tidak tahu bagian mana yang sebenarnya bermasalah.">${esc(i.problem)}</textarea>
-        <div class="hint">Tulis apa adanya, tidak perlu rapi. Semakin konkret, semakin tajam analisisnya.</div>
+        <textarea id="intake-problem" rows="5" placeholder="Contoh: Penjualan toko online stagnan 6 bulan padahal iklan jalan terus, saya tidak tahu bagian mana yang sebenarnya bermasalah.">${esc(i.problem)}</textarea>
       </div>
       ${p.contextQA ? "" : `
       <div class="field">
@@ -1603,7 +1659,60 @@ function pageProblem(p){
         <textarea id="intake-constraints" rows="2" placeholder="Contoh: budget terbatas, tim hanya 2 orang, harus jalan bulan ini">${esc(i.constraints)}</textarea>
       </div>`}
     </div>
-  </div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px">
+      <button class="btn primary" onclick="saveProblemEdit()">Simpan</button>
+      <button class="btn ghost" onclick="cancelProblemEdit()">Batal</button>
+    </div>
+  </div>`;
+  }
+  const legacy = p.contextQA ? "" : [
+    ["Siapa yang mengalami masalah ini?", i.targetUser],
+    ["Hasil yang diinginkan seperti apa?", i.desiredOutcome],
+    ["Selama ini dicoba dengan cara apa?", i.currentSolution],
+    ["Batasan yang tidak bisa diubah?", i.constraints]
+  ].filter(([,v])=>(v||"").trim());
+  return `<div class="panel problem-text-panel">
+    <div class="problem-text-head"><span class="lbl">Masalah awal</span><span style="flex:1"></span>
+      <button class="btn small ghost" onclick="startProblemEdit()">✎ Edit</button></div>
+    <p class="problem-text">${esc(i.problem || "Belum ada masalah yang ditulis.")}</p>
+    ${legacy.length ? `<div class="problem-legacy">${legacy.map(([k,v])=>`<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>` : ""}
+  </div>`;
+}
+function startProblemEdit(){
+  editingProblem = true;
+  const p = cur(); if(p) renderCanvas(p);
+  const el = $("#intake-problem"); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+function cancelProblemEdit(){
+  editingProblem = false;
+  const p = cur(); if(p) renderCanvas(p);
+}
+function saveProblemEdit(){
+  const p = cur(); if(!p) return;
+  const el = $("#intake-problem");
+  if(el && !el.value.trim()){ toast("Masalahnya jangan dikosongkan ya.", true); el.focus(); return; }
+  syncIntake(p);
+  editingProblem = false;
+  touch(p);
+  renderCanvas(p);
+  toast("Masalah awal diperbarui.");
+}
+function pageProblem(p){
+  return `
+  ${problemPanelHTML(p)}
+  ${reframeCardHTML(p)}
+  ${p.clarification && !p.clarification.answer ? `
+  <div class="callout">
+    <h3>AI butuh sedikit klarifikasi dulu</h3>
+    <p>${esc(p.clarification.question)}</p>
+    <div class="field" style="margin-top:12px">
+      <label for="clarifyAnswer">Jawabanmu</label>
+      <textarea id="clarifyAnswer" placeholder="Jawab singkat saja, 1–3 kalimat."></textarea>
+    </div>
+    <div style="margin-top:12px"><button class="btn primary" onclick="answerClarification()">Kirim Jawaban &amp; Lanjut Analisis</button></div>
+  </div>` : ""}
+  ${p.clarification && p.clarification.answer ? `
+  <div class="reframe"><div class="lbl">Klarifikasi kamu</div><p style="font-size:.98rem;font-weight:500">${esc(p.clarification.answer)}</p></div>` : ""}
   ${contextSummaryHTML(p)}`;
 }
 async function answerClarification(){
@@ -1623,9 +1732,9 @@ function pageAssumptions(p){
   ${addItemBar("assumptions")}`;
 }
 function pageRequirements(p){
-  return `${genToolbar(p,[2],"Audit Requirement dengan AI")}
+  return `${genToolbar(p,[2],"Audit Syarat dengan AI")}
   ${p.requirements.length ? `<div class="cards">${p.requirements.map(r=>itemCard("requirements",r)).join("")}</div>`
-    : emptyStage("Belum ada requirement yang diaudit. AI akan mengumpulkan semua hal yang diklaim wajib ada, lalu mempertanyakan pemilik, tujuan, dan buktinya satu per satu.")}
+    : emptyStage("Belum ada syarat yang diaudit. AI akan mengumpulkan semua hal yang diklaim wajib ada, lalu mempertanyakan pemilik, tujuan, dan buktinya satu per satu.")}
   ${addItemBar("requirements")}`;
 }
 function pageTruths(p){
@@ -1669,7 +1778,7 @@ function invertToolbar(p, label, fn, has){
 }
 function pageInvertGoal(p){
   const has = (p.failureModes||[]).length > 0;
-  return `<div class="toolbar">
+  return `<div class="toolbar center-main">
     ${aiReady()
       ? `<button class="btn ${has?"":"primary"}" onclick="runInvertFromGoal()">${has?"↻ Buat Ulang Analisis Invert":"✦ Jalankan Analisis Invert"}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menjalankan Analisis Invert</button>`}
@@ -1943,8 +2052,8 @@ const COLLECTIONS = {
     {key:"risk",label:"Skor risiko (1–5)",type:"number"},
     {key:"riskReason",label:"Alasan skor risiko",type:"textarea"},
     {key:"evidence",label:"Bukti / dasar",type:"textarea"}]},
-  requirements:{label:"requirement", main:"statement", fields:[
-    {key:"statement",label:"Requirement yang diklaim wajib",type:"textarea"},
+  requirements:{label:"syarat", main:"statement", fields:[
+    {key:"statement",label:"Syarat yang diklaim wajib",type:"textarea"},
     {key:"owner",label:"Siapa yang meminta / pemiliknya",type:"text"},
     {key:"purpose",label:"Tujuannya",type:"textarea"},
     {key:"evidence",label:"Buktinya",type:"textarea"},
@@ -2121,9 +2230,9 @@ function blueprintDocHTML(p){
     ${rows(liveItems(p.truths), {
       head:"<thead><tr><th>Truth</th><th>Bukti / Confidence</th></tr></thead>",
       row:t=>`<tr><td>${esc(t.statement)}</td><td>${esc(t.evidence||"")} (keyakinan ${clampScore(t.confidence)}/5)</td></tr>`})}
-    ${liveItems(p.requirements).length ? `<h2>${n++}. Audit Requirement</h2>
+    ${liveItems(p.requirements).length ? `<h2>${n++}. Audit Syarat</h2>
     ${rows(liveItems(p.requirements), {
-      head:"<thead><tr><th>Requirement</th><th>Pemilik</th><th>Bukti</th><th>Risiko Jika Dihapus</th></tr></thead>",
+      head:"<thead><tr><th>Syarat</th><th>Pemilik</th><th>Bukti</th><th>Risiko Jika Dihapus</th></tr></thead>",
       row:r=>`<tr><td>${esc(r.statement)}</td><td>${esc(r.owner||"")}</td><td>${esc(r.evidence||"")}</td><td>${esc(r.riskIfDeleted||"")}</td></tr>`})}` : ""}
     <h2>${n++}. Delete List</h2>
     ${rows(liveItems(p.deletions), {
@@ -2182,7 +2291,7 @@ function blueprintMarkdown(p){
     t=>[t.statement, `${t.evidence||""} (keyakinan ${clampScore(t.confidence)}/5)`]) + "\n";
   let n = 5;
   if(liveItems(p.requirements).length){
-    md += `\n## ${n++}. Audit Requirement\n\n` + table(["Requirement","Pemilik","Bukti","Risiko Jika Dihapus"], liveItems(p.requirements),
+    md += `\n## ${n++}. Audit Syarat\n\n` + table(["Syarat","Pemilik","Bukti","Risiko Jika Dihapus"], liveItems(p.requirements),
       r=>[r.statement, r.owner, r.evidence, r.riskIfDeleted]) + "\n";
   }
   md += `\n## ${n++}. Delete List\n\n` + table(["Item","Alasan","Deletion Score","Keputusan"], liveItems(p.deletions),
@@ -2241,7 +2350,7 @@ Tugasmu: membantu pengguna membongkar sebuah masalah sampai ke prinsip paling da
 ATURAN URUTAN (wajib diikuti, jangan melompat ke solusi):
 1. Perjelas problem statement dan desired outcome.
 2. Ekstrak dan klasifikasikan semua asumsi eksplisit & implisit (fact / assumption / analogy / industry_habit / preference / constraint / requirement).
-3. Pertanyakan setiap requirement (sumber, tujuan, bukti, risiko jika dihapus).
+3. Pertanyakan setiap syarat (sumber, tujuan, bukti, risiko jika dihapus).
 4. Temukan fundamental truths lewat dekomposisi & teknik "5 Whys" (berhenti saat penjelasan benar-benar fundamental, bukan di angka lima).
 5. Hasilkan delete list sebelum menyederhanakan.
 6. Sederhanakan apa yang tersisa.
@@ -2330,7 +2439,7 @@ function projectContext(p, uptoStage){
     if(live.length) c += `\n${title} (sudah diterima pengguna, pakai ini saja):\n` + live.map(fmt).join("\n") + "\n";
   };
   if(uptoStage > 1) list("ASUMSI", p.assumptions, a=>`- [${a.type}, risiko ${clampScore(a.risk)}/5] ${a.statement}`);
-  if(uptoStage > 2) list("AUDIT REQUIREMENT", p.requirements, r=>`- ${r.statement} (pemilik: ${r.owner||"?"}; bukti: ${r.evidence||"tidak ada"})`);
+  if(uptoStage > 2) list("AUDIT SYARAT", p.requirements, r=>`- ${r.statement} (pemilik: ${r.owner||"?"}; bukti: ${r.evidence||"tidak ada"})`);
   if(uptoStage > 3) list("FAKTA DASAR", p.truths, t=>`- ${t.statement} (keyakinan ${clampScore(t.confidence)}/5)`);
   if(uptoStage > 4) list("DELETE LIST", p.deletions, d=>`- ${d.item}: ${DELETE_DECISIONS[d.decision]||d.decision} (skor ${clampScore(d.score)}/5)`);
   if(uptoStage > 5) list("PENYEDERHANAAN", p.simplifications, s=>`- "${s.before}" menjadi "${s.after}"`);
@@ -2346,14 +2455,14 @@ Pertama nilai: apakah rumusan masalah di atas terlalu kabur untuk dianalisis (ti
 Lalu tulis reframe: rumusan ulang masalahnya dalam 1–2 kalimat yang lebih tajam (masalah dasarnya, bukan gejala atau solusi yang dibayangkan).
 Lalu ekstrak 6–10 asumsi eksplisit dan tersembunyi. Klasifikasikan tiap asumsi ke salah satu tipe: fact, assumption, analogy, industry_habit, preference, constraint, requirement. Beri risk score 1–5 (1=hampir pasti benar, 5=berbahaya jika salah) beserta alasan singkat dan bukti/dasarnya. Sertakan minimal satu asumsi bertipe analogy atau industry_habit bila relevan.
 Skema JSON: {"needsClarification":false,"clarificationQuestion":"","reframe":"...","assumptions":[{"statement":"...","type":"assumption","risk":3,"riskReason":"...","evidence":"..."}]}`,
-  2: p => `TAHAP 2 — INTEROGASI REQUIREMENT.
-Kumpulkan semua hal yang diklaim "wajib ada" (dari asumsi bertipe requirement, cara selama ini, dan pola umum di bidangnya), 3–7 item. Untuk tiap item jawab: siapa pemilik/pemintanya, tujuannya, apa buktinya benar-benar dibutuhkan, dan risiko jika dihapus. Jujur: jika tidak ada bukti, tulis apa adanya.
+  2: p => `TAHAP 2 — INTEROGASI SYARAT.
+Kumpulkan semua hal yang diklaim "wajib ada" (dari asumsi bertipe syarat, cara selama ini, dan pola umum di bidangnya), 3–7 item. Untuk tiap item jawab: siapa pemilik/pemintanya, tujuannya, apa buktinya benar-benar dibutuhkan, dan risiko jika dihapus. Jujur: jika tidak ada bukti, tulis apa adanya.
 Skema JSON: {"requirements":[{"statement":"...","owner":"...","purpose":"...","evidence":"...","riskIfDeleted":"..."}]}`,
   3: p => `TAHAP 3 — FAKTA DASAR (FUNDAMENTAL TRUTHS).
 Dekomposisi masalahnya dan telusuri akar dengan teknik 5 Whys (berhenti saat penjelasan benar-benar fundamental). Hasilkan 3–6 fakta dasar: pernyataan yang benar terlepas dari kebiasaan atau opini. Tiap fakta WAJIB punya bukti/dasar dan confidence 1–5. Jika buktinya lemah, jangan jadikan fakta — turunkan confidence-nya dan jelaskan. Sertakan rantai "kenapa" (whys) 2–4 langkah untuk fakta terpenting.
 Skema JSON: {"truths":[{"statement":"...","evidence":"...","confidence":4,"whys":["Kenapa ...? Karena ...","Kenapa ...? Karena ..."]}]}`,
   4: p => `TAHAP 4 — DELETE LIST.
-Untuk tiap requirement/komponen/proses/asumsi yang ada, usulkan keputusan: delete_now, optional, defer_v2, atau keep. Beri deletion score 1–5 (1=jangan dihapus, ini nilai inti; 5=hapus sekarang) beserta alasan skor, alasan keputusan, dan risiko jika dihapus. Berani menghapus: targetkan minimal sepertiga item bukan "keep", kecuali memang semuanya inti. Jangan menyarankan penambahan apa pun di tahap ini.
+Untuk tiap syarat/komponen/proses/asumsi yang ada, usulkan keputusan: delete_now, optional, defer_v2, atau keep. Beri deletion score 1–5 (1=jangan dihapus, ini nilai inti; 5=hapus sekarang) beserta alasan skor, alasan keputusan, dan risiko jika dihapus. Berani menghapus: targetkan minimal sepertiga item bukan "keep", kecuali memang semuanya inti. Jangan menyarankan penambahan apa pun di tahap ini.
 Skema JSON: {"deletions":[{"item":"...","reason":"...","risk":"...","score":5,"scoreReason":"...","decision":"delete_now"}]}`,
   5: p => `TAHAP 5 — PENYEDERHANAAN.
 Hanya untuk yang TIDAK dihapus di delete list: usulkan versi lebih sederhana (sebelum → sesudah): kolom lebih sedikit, langkah lebih sedikit, bahasa lebih jelas. 3–6 item, tiap item dengan alasan singkat.
@@ -2393,13 +2502,15 @@ async function generateStage(p, stage){
   const out = await callAI(projectContext(p, stage) + "\n" + STAGE_TASKS[stage](p));
   switch(stage){
     case 1: {
-      if(out.needsClarification && out.clarificationQuestion && !(p.clarification && p.clarification.answer)){
+      const contextAnswered = !!(p.contextQA && p.contextQA.questions && p.contextQA.questions.some(q=>contextAnswerText(q)));
+      if(out.needsClarification && out.clarificationQuestion && !contextAnswered && !(p.clarification && p.clarification.answer)){
         p.clarification = {question:String(out.clarificationQuestion), answer:""};
         if(out.reframe) p.reframe = String(out.reframe);
         touch(p); return "clarification";
       }
-      if(out.reframe) p.reframe = String(out.reframe);
+      if(out.reframe) p.reframe = String(out.reframe).trim();
       p.assumptions = normalizeItems(out.assumptions, "assumptions");
+      if(!p.reframe && !p.assumptions.length) throw new Error("AI belum menghasilkan rumusan ulang dan asumsi yang bisa dibaca. Coba lagi ya.");
       if(p.title === "Project baru" && p.intake.problem)
         p.title = p.intake.problem.slice(0, 60).replace(/\s+\S*$/, "") + (p.intake.problem.length > 60 ? "…" : "");
       break;
@@ -2484,7 +2595,7 @@ Sekalian tulis reframe: rumusan ulang masalah/tujuannya dalam 1–2 kalimat yang
 Skema JSON: {"reframe":"...","failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`);
   const items = normalizeItems(out.failureModes, "failureModes");
   if(!items.length) throw new Error("AI tidak menghasilkan cara pasti gagal yang bisa dibaca. Coba lagi ya.");
-  if(out.reframe) p.reframe = String(out.reframe);
+  if(out.reframe) p.reframe = String(out.reframe).trim();
   p.failureModes = items;
   touch(p);
 }
@@ -2494,13 +2605,15 @@ async function runInvertFromGoal(){
   if(!p.intake.problem.trim()){ toast("Kolom masalah wajib diisi dulu ya.", true); const el = $("#intake-problem"); if(el) el.focus(); return; }
   if((p.failureModes||[]).length && !confirm("Buat ulang akan mengganti daftar cara pasti gagal saat ini, termasuk edit manualnya. Lanjut?")) return;
   analysisError = null;
+  reframeLoadingId = p.id; renderCanvas(p);
   try{
     showLoading("Mode Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
     await generateInvertInitial(p);
-    hideLoading(); editing = null; renderCanvas(p);
+    if(!p.reframe) await generateReframeOnly(p);
+    hideLoading(); reframeLoadingId = null; editing = null; renderCanvas(p);
     toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
   }catch(err){
-    hideLoading();
+    hideLoading(); reframeLoadingId = null;
     analysisError = {projectId:p.id, message:err.message || "Gagal menghubungi AI."};
     renderCanvas(p);
     toast(analysisError.message, true);
@@ -2772,11 +2885,11 @@ function openMethodology(){
     <h3>Dua mode berpikir</h3>
     <p>Setiap project bisa dikerjakan dengan dua mode, dipilih saat membuat project dan bisa diganti kapan pun di dalam project tanpa kehilangan data. <b>First Principles</b> membongkar masalah lewat 11 tahap. <b>Invert</b> membalik pertanyaannya lewat 5 tahap: cari cara pasti gagal, gali akarnya, pasang pagarnya. Keduanya berbagi rumusan masalah yang sama.</p>
     <h3>Alur First Principles (11 tahap)</h3>
-    <p>Problem → Asumsi → Requirement → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint, satu tahap satu halaman. Urutannya disengaja: penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
+    <p>Problem → Asumsi → Syarat → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint, satu tahap satu halaman. Urutannya disengaja: penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
     <h3>Lima prinsip pegangan</h3>
     <ul>
       <li>Jangan mulai dari solusi yang sudah ada — mulai dari fungsi/tujuan dasarnya.</li>
-      <li>Jangan percaya sebuah requirement tanpa tahu alasannya.</li>
+      <li>Jangan percaya sebuah syarat tanpa tahu alasannya.</li>
       <li>Jangan menambah sebelum menghapus.</li>
       <li>Jangan mengotomasi proses yang belum disederhanakan.</li>
       <li>Jangan meniru bentuk solusi lama — cari hasil akhir yang sebenarnya diinginkan pengguna.</li>
@@ -2790,7 +2903,7 @@ function openMethodology(){
       <li><b>First Principles Quality Score:</b> rata-rata 7 kriteria (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation) di blueprint akhir.</li>
     </ul>
     <h3>Catatan sumber</h3>
-    <p>Kerangka ini diadaptasi dari rangkuman publik tentang cara berpikir prinsip pertama dan “The Algorithm” (Question Requirement → Delete → Simplify → Accelerate → Automate) yang beredar luas di sumber-sumber populer. Ini <b>bukan</b> metodologi resmi atau proprietary milik Tesla, SpaceX, atau perusahaan mana pun, dan ${APP_NAME} tidak berafiliasi dengan mereka. Keputusan akhir selalu di tanganmu: AI memberi rekomendasi beserta alasannya, kamu yang menerima, mengedit, atau menolaknya.</p>
+    <p>Kerangka ini diadaptasi dari rangkuman publik tentang cara berpikir prinsip pertama dan “The Algorithm” (Pertanyakan Syarat → Hapus → Sederhanakan → Percepat → Otomasi) yang beredar luas di sumber-sumber populer. Ini <b>bukan</b> metodologi resmi atau proprietary milik Tesla, SpaceX, atau perusahaan mana pun, dan ${APP_NAME} tidak berafiliasi dengan mereka. Keputusan akhir selalu di tanganmu: AI memberi rekomendasi beserta alasannya, kamu yang menerima, mengedit, atau menolaknya.</p>
     </div>
     <div class="intake-foot"><button class="btn primary" onclick="closeModal()">Mengerti</button></div>
   </div></div>`;
