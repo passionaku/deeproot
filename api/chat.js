@@ -22,8 +22,8 @@ const ALLOWED_HOSTS = new Set([
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_MESSAGES = 4;
 const MAX_CONTENT_CHARS = 24000;
-const MAX_TOKENS_CAP = 4096;
-const RATE_LIMIT = 20; // permintaan
+const MAX_TOKENS_CAP = 6144;
+const RATE_LIMIT = 40; // permintaan (termasuk retry otomatis format JSON)
 const RATE_WINDOW_MS = 10 * 60 * 1000; // per 10 menit per IP
 
 const hits = new Map(); // ip -> [timestamps]
@@ -148,26 +148,49 @@ module.exports = async function handler(req, res) {
   }
   const maxTokens = Math.min(
     MAX_TOKENS_CAP,
-    Math.max(256, Math.floor(Number(body.max_tokens) || MAX_TOKENS_CAP))
+    Math.max(256, Math.floor(Number(body.max_tokens) || 4096))
   );
   const temperature = Math.min(1, Math.max(0, Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.4));
+  // Mode JSON hanya diteruskan bila client memintanya persis json_object.
+  const wantJsonMode = !!(body.response_format && body.response_format.type === "json_object");
 
-  let upstream;
-  try {
-    upstream = await fetch(baseUrl + "/chat/completions", {
+  async function callUpstream(useJsonMode, tokens) {
+    const payload = { model, messages, max_tokens: tokens, temperature };
+    if (useJsonMode) payload.response_format = { type: "json_object" };
+    return fetch(baseUrl + "/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + apiKey,
       },
-      body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature }),
+      body: JSON.stringify(payload),
     });
+  }
+
+  let upstream;
+  try {
+    upstream = await callUpstream(wantJsonMode, maxTokens);
+    // Sebagian model/provider menolak response_format atau max_tokens besar:
+    // lepas parameter itu dan ulangi, jangan langsung gagalkan pengguna.
+    if ((upstream.status === 400 || upstream.status === 422) && wantJsonMode) {
+      await upstream.text().catch(() => "");
+      upstream = await callUpstream(false, maxTokens);
+    }
+    if ((upstream.status === 400 || upstream.status === 422) && maxTokens > 2048) {
+      await upstream.text().catch(() => "");
+      upstream = await callUpstream(false, 2048);
+    }
   } catch {
     return fail(res, 502, "Endpoint AI tidak bisa menjangkau penyedia AI. Coba lagi sebentar lagi.", "upstream_unreachable");
   }
   const text = await upstream.text();
   if (!upstream.ok) {
-    return fail(res, 502, `Penyedia AI menolak permintaan (HTTP ${upstream.status}). Pemilik perlu memeriksa AI_API_KEY, AI_BASE_URL, dan AI_MODEL di Vercel.`, "upstream_error");
+    let detail = "";
+    try {
+      const j = JSON.parse(text);
+      detail = String((j.error && (j.error.message || j.error)) || "").split(apiKey).join("[key]").slice(0, 200);
+    } catch {}
+    return fail(res, 502, `Penyedia AI menolak permintaan (HTTP ${upstream.status})${detail ? ": " + detail : ""}. Pemilik perlu memeriksa AI_API_KEY, AI_BASE_URL, dan AI_MODEL di Vercel.`, "upstream_error");
   }
   let data;
   try {

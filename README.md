@@ -91,6 +91,14 @@ melaporkan apakah endpoint sudah aktif di server; untuk BYOK ia memastikan key
 diterima penyedia. Tanpa sumber AI yang aktif, aplikasi tetap bisa dipakai
 manual dan contoh demo tetap bisa dibuka penuh.
 
+Jalur AI dibuat tahan banting terhadap jawaban model yang tidak rapi: aplikasi
+meminta mode JSON (`response_format`) dan `max_tokens` yang cukup, dengan
+fallback otomatis bila provider/model menolak parameter itu; parser-nya
+toleran terhadap code fence, teks pengantar/penutup, koma menggantung, dan
+kutip melengkung; dan bila jawaban tetap bukan JSON valid atau belum sesuai
+skema, panggilan diulang otomatis sampai 3 kali dengan instruksi perbaikan
+sebelum error ditampilkan.
+
 | Field BYOK | Contoh |
 |---|---|
 | Endpoint (OpenAI-compatible) | `https://api.openai.com/v1` · `https://api.groq.com/openai/v1` · `https://openrouter.ai/api/v1` |

@@ -1583,10 +1583,11 @@ Aturan:
 - Tiap pertanyaan punya 3–4 opsi jawaban yang konkret, saling berbeda jelas, dan masuk akal untuk masalah ini. Sertakan opsi yang jujur untuk kondisi kurang ideal (mis. "belum pernah dicoba", "tidak tahu", "hampir tidak ada") bila relevan, supaya pengguna tidak terpaksa memilih yang tidak benar.
 - Bahasa Indonesia awam, satu pertanyaan pendek per item, opsi singkat (maksimal sekitar 12 kata).
 - Jangan bertanya hal yang jawabannya sudah jelas dari rumusan masalahnya; gali yang belum diketahui.
-Skema JSON: {"questions":[{"topic":"...","question":"...","options":["...","...","..."]}]}`;
+FORMAT JAWABAN (wajib): jawab HANYA dengan satu objek JSON valid sesuai skema di bawah. Tanpa teks pengantar/penutup, tanpa markdown fence, tanpa komentar, tanpa koma menggantung di akhir daftar/objek. Pastikan tepat 10 item di "questions", tiap item punya "topic", "question", dan "options" berisi 3–4 string. Jangan memakai tanda kutip di dalam teks pertanyaan/opsi.
+Skema JSON: {"questions":[{"topic":"Siapa yang mengalami masalah ini?","question":"...pertanyaan spesifik masalah ini...","options":["...","...","..."]}]}`;
 }
 function normalizeContextQuestions(out){
-  const raw = Array.isArray(out && out.questions) ? out.questions : [];
+  const raw = Array.isArray(out) ? out : (Array.isArray(out && out.questions) ? out.questions : []);
   const qs = raw.map(q=>{
     const options = [...new Set((Array.isArray(q.options)?q.options:[]).map(o=>String(o).trim()).filter(Boolean))].slice(0,4);
     return {id:uid(), topic:String(q.topic||"").trim(), question:String(q.question||"").trim(),
@@ -1600,8 +1601,8 @@ async function startContextQuestions(p){
   if(p.contextQA && p.contextQA.questions.length){ renderContextWizard(p); return; }
   renderContextLoading(p);
   try{
-    const out = await callAI(contextPrompt(p));
-    p.contextQA = {status:"asking", mode:p.mode, questions:normalizeContextQuestions(out),
+    const questions = await callAI(contextPrompt(p), {validate:normalizeContextQuestions});
+    p.contextQA = {status:"asking", mode:p.mode, questions,
                    index:0, generatedAt:Date.now(), completedAt:null};
     touch(p);
     renderContextWizard(p);
@@ -1635,7 +1636,7 @@ function renderContextError(p, message){
   contextModalShell(p, "Pertanyaan Belum Bisa Disusun",
     "Project dan masalahmu sudah tersimpan aman.",
     `<div class="intake-error show" role="alert">${esc(message)}</div>
-     <p style="color:var(--muted)">Kamu bisa mencoba lagi, atau lanjut analisis langsung dari masalahnya saja tanpa 10 pertanyaan konteks. Pertanyaannya tetap bisa dijawab nanti dari Tahap 0.</p>`,
+     <p style="color:var(--muted)">Biasanya ini karena model AI menjawab teks bebas, formatnya rusak, atau jawabannya terpotong di tengah. DeepRoot sudah mencoba ulang otomatis; kalau masih gagal, coba lagi sebentar lagi atau ganti model di Atur Sumber AI. Kamu juga bisa lanjut analisis langsung dari masalahnya saja tanpa 10 pertanyaan konteks — pertanyaannya tetap bisa dijawab nanti dari Tahap 0.</p>`,
     `<button type="button" class="btn ghost" onclick="skipContextQuestions()">Lanjut Tanpa Pertanyaan</button>
      <button type="button" class="btn" onclick="closeModal();openSettings()">Atur Sumber AI</button>
      <button type="button" class="btn primary" onclick="retryContextQuestions()">Coba Lagi</button>`);
@@ -1834,7 +1835,7 @@ async function generateReframeOnly(p){
   const invert = isInvert(p), suntzu = isSuntzu(p);
   const ctx = suntzu ? suntzuContext(p) : invert ? invertContext(p) : projectContext(p, 1);
   const out = await callAI(ctx + `\nTUGAS: tulis HANYA rumusan ulang masalahnya dalam 1–2 kalimat Bahasa Indonesia awam yang lebih tajam: masalah dasarnya, bukan gejala atau solusi yang dibayangkan${invert ? ", dirumuskan sebagai tujuan yang mau dicapai dan titik rapuhnya" : suntzu ? ", dirumuskan sebagai tujuan yang mau dimenangkan dan medan/lawan yang dihadapi" : ""}. Pakai masalah awal dan jawaban 10 pertanyaan konteks di atas sebagai fakta; yang dilewati jangan dikarang.
-Skema JSON: {"reframe":"..."}`);
+Skema JSON: {"reframe":"..."}`, {expect:["reframe"]});
   const text = String(out.reframe || "").trim();
   if(!text) throw new Error("AI belum menghasilkan rumusan ulang yang bisa dibaca. Coba lagi ya.");
   p.reframe = text;
@@ -2509,7 +2510,7 @@ function applySuntzuFactors(p, raw){
   p.stFactors = factors;
 }
 async function generateSuntzuInitial(p){
-  const out = await callAI(suntzuContext(p) + "\n" + SUNTZU_TASKS[1] + `\nSekalian tulis reframe: rumusan ulang masalah/tujuannya dalam 1–2 kalimat yang lebih tajam, sebagai tujuan yang mau dimenangkan dan medan/lawan yang dihadapi.\n${SUNTZU_GUARD}\nSkema JSON gabungan: {"reframe":"...","factors":[{"key":"tujuan","assessment":"...","status":"cukup"}]}`);
+  const out = await callAI(suntzuContext(p) + "\n" + SUNTZU_TASKS[1] + `\nSekalian tulis reframe: rumusan ulang masalah/tujuannya dalam 1–2 kalimat yang lebih tajam, sebagai tujuan yang mau dimenangkan dan medan/lawan yang dihadapi.\n${SUNTZU_GUARD}\nSkema JSON gabungan: {"reframe":"...","factors":[{"key":"tujuan","assessment":"...","status":"cukup"}]}`, {expect:["factors"]});
   applySuntzuFactors(p, out.factors);
   if(out.reframe) p.reframe = String(out.reframe).trim();
   touch(p);
@@ -2546,7 +2547,8 @@ async function generateSuntzuStage(stage){
   if(has && !confirm("Buat ulang akan mengganti isi tahap ini, termasuk edit manualnya. Lanjut?")) return;
   try{
     showLoading(`Mode Sun Tzu: ${SUNTZU_STAGES[stage].name}`, SUNTZU_STAGES[stage].desc);
-    const out = await callAI(suntzuContext(p) + "\n" + SUNTZU_TASKS[stage] + "\n" + SUNTZU_GUARD);
+    const out = await callAI(suntzuContext(p) + "\n" + SUNTZU_TASKS[stage] + "\n" + SUNTZU_GUARD,
+      {expect:[stage === 1 ? "factors" : coll]});
     if(stage === 1){
       applySuntzuFactors(p, out.factors);
     }else{
@@ -2569,7 +2571,7 @@ async function generateSuntzuPlan(){
   if(p.suntzuPlan && !confirm("Buat ulang akan mengganti ringkasan dan langkah prioritas rencana kemenangan saat ini. Lanjut?")) return;
   try{
     showLoading("Mode Sun Tzu: Rencana Kemenangan", "Merangkum perhitungan, lawan, posisi, titik lemah, strategi, dan manuvernya.");
-    const out = await callAI(suntzuContext(p) + `\nMODE SUN TZU — RENCANA KEMENANGAN. Susun: summary (3–5 kalimat bahasa awam: medan dan lawan, posisi yang diamankan, titik lemah yang diserang, garis besar strateginya), priorities (3–6 langkah konkret berurutan), costLimit (biaya/waktu maksimum yang masuk akal, perang jangan berlarut), stopRules (2–4 tanda berhenti atau nilai ulang), donts (2–4 hal yang tidak boleh dilakukan, mis. perang harga, adu frontal kekuatan lawan, keputusan karena emosi/gengsi).\n${SUNTZU_GUARD}\nSkema JSON: {"summary":"...","priorities":["..."],"costLimit":"...","stopRules":["..."],"donts":["..."]}`);
+    const out = await callAI(suntzuContext(p) + `\nMODE SUN TZU — RENCANA KEMENANGAN. Susun: summary (3–5 kalimat bahasa awam: medan dan lawan, posisi yang diamankan, titik lemah yang diserang, garis besar strateginya), priorities (3–6 langkah konkret berurutan), costLimit (biaya/waktu maksimum yang masuk akal, perang jangan berlarut), stopRules (2–4 tanda berhenti atau nilai ulang), donts (2–4 hal yang tidak boleh dilakukan, mis. perang harga, adu frontal kekuatan lawan, keputusan karena emosi/gengsi).\n${SUNTZU_GUARD}\nSkema JSON: {"summary":"...","priorities":["..."],"costLimit":"...","stopRules":["..."],"donts":["..."]}`, {expect:["summary","priorities"]});
     const arr = v => Array.isArray(v) ? v.map(String).filter(Boolean) : [];
     const plan = {summary:String(out.summary||"").trim(), priorities:arr(out.priorities),
       costLimit:String(out.costLimit||"").trim(), stopRules:arr(out.stopRules), donts:arr(out.donts),
@@ -3051,52 +3053,206 @@ function endpointBase(){
   e = e.replace(/\/chat\/completions$/,"");
   return e;
 }
-async function callAI(userPrompt){
-  const messages = [{role:"system", content:SYSTEM_PROMPT},{role:"user", content:userPrompt}];
+/* Jalur AI tahan banting: minta mode JSON + max_tokens cukup, parser toleran,
+   dan retry otomatis (total 3 percobaan) bila jawaban bukan JSON valid /
+   tidak sesuai skema, sebelum error ditampilkan ke pengguna. */
+const aiCompat = {}; // "endpoint|model" -> {noJsonMode, noMaxTokens} bila provider menolak
+function aiCompatKey(){
+  return settings.source === "endpoint" ? "endpoint" : endpointBase() + "|" + settings.model.trim();
+}
+function aiRetryError(message, kind){
+  const e = new Error(message); e.retryableAI = true; e.aiKind = kind || "parse"; return e;
+}
+async function requestAIOnce(messages, maxTokens, useJsonMode, useMaxTokens){
+  const payload = {temperature:0.4, messages};
+  if(useMaxTokens) payload.max_tokens = maxTokens;
+  if(useJsonMode) payload.response_format = {type:"json_object"};
   let res;
   if(settings.source === "endpoint"){
     try{
       res = await fetch("/api/chat", {
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({temperature:0.4, messages})
+        body: JSON.stringify(payload)
       });
     }catch(e){
       throw new Error("Endpoint DeepRoot tidak bisa dijangkau. Periksa koneksi internetmu, atau ganti sumber AI di Pengaturan AI.");
-    }
-    if(!res.ok){
-      let detail = "";
-      try{ const j = await res.json(); detail = (j.error && (j.error.message || j.error)) || ""; }catch(e){}
-      throw new Error(detail || `Endpoint DeepRoot menolak permintaan (HTTP ${res.status}). Coba lagi, atau ganti sumber AI di Pengaturan AI.`);
     }
   } else {
     if(!settings.apiKey.trim()) throw new Error("API key belum diatur. Buka Pengaturan AI dulu ya.");
     if(!endpointBase()) throw new Error("Endpoint AI belum diisi di Pengaturan AI.");
     if(!settings.model.trim()) throw new Error("Nama model belum diisi di Pengaturan AI.");
-    res = await fetch(endpointBase() + "/chat/completions", {
-      method:"POST",
-      headers:{"Content-Type":"application/json", "Authorization":"Bearer " + settings.apiKey.trim()},
-      body: JSON.stringify({model: settings.model.trim(), temperature: 0.4, messages})
-    });
-    if(!res.ok){
-      let detail = "";
-      try{ const j = await res.json(); detail = (j.error && (j.error.message || j.error)) || ""; }catch(e){}
-      throw new Error(`AI menolak permintaan (HTTP ${res.status})${detail ? ": " + detail : ""}. Periksa endpoint, API key, dan nama model di Pengaturan AI.`);
+    try{
+      res = await fetch(endpointBase() + "/chat/completions", {
+        method:"POST",
+        headers:{"Content-Type":"application/json", "Authorization":"Bearer " + settings.apiKey.trim()},
+        body: JSON.stringify({model: settings.model.trim(), ...payload})
+      });
+    }catch(e){
+      throw new Error("Endpoint AI tidak bisa dijangkau. Periksa koneksi internet dan alamat endpoint di Pengaturan AI.");
     }
   }
-  const data = await res.json();
-  const text = data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
-  if(!text) throw new Error("AI mengembalikan jawaban kosong. Coba lagi, atau ganti model di Pengaturan AI.");
-  return parseAIJSON(text);
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  return {res, data};
 }
-function parseAIJSON(text){
-  let t = String(text).trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
-  try{ return JSON.parse(t); }catch(e){}
-  const start = t.indexOf("{"), end = t.lastIndexOf("}");
-  if(start >= 0 && end > start){
-    try{ return JSON.parse(t.slice(start, end+1)); }catch(e){}
+async function requestAI(messages, maxTokens){
+  const key = aiCompatKey();
+  const compat = aiCompat[key] || (aiCompat[key] = {});
+  let useJsonMode = !compat.noJsonMode;
+  let useMaxTokens = !compat.noMaxTokens;
+  for(let attempt = 0; attempt < 3; attempt++){
+    const {res, data} = await requestAIOnce(messages, maxTokens, useJsonMode, useMaxTokens);
+    if(res.ok) return data;
+    const detail = (data && data.error && (data.error.message || data.error)) || "";
+    // Provider/model menolak response_format atau max_tokens: lepas parameter
+    // itu dan ulangi sekali, supaya BYOK provider lain tidak ikut rusak.
+    if((res.status === 400 || res.status === 422) && useJsonMode){
+      useJsonMode = false; compat.noJsonMode = true; continue;
+    }
+    if((res.status === 400 || res.status === 422) && useMaxTokens){
+      useMaxTokens = false; compat.noMaxTokens = true; continue;
+    }
+    if(settings.source === "endpoint")
+      throw new Error(detail || `Endpoint DeepRoot menolak permintaan (HTTP ${res.status}). Coba lagi, atau ganti sumber AI di Pengaturan AI.`);
+    throw new Error(`AI menolak permintaan (HTTP ${res.status})${detail ? ": " + detail : ""}. Periksa endpoint, API key, dan nama model di Pengaturan AI.`);
   }
-  throw new Error("Jawaban AI tidak berbentuk JSON yang bisa dibaca. Coba buat ulang tahap ini.");
+  throw new Error("AI menolak permintaan berulang kali. Periksa endpoint, API key, dan nama model di Pengaturan AI.");
+}
+function aiContentText(data){
+  const choice = data && data.choices && data.choices[0];
+  const content = choice && choice.message ? choice.message.content : "";
+  if(typeof content === "string") return {text:content, finish:choice.finish_reason || ""};
+  if(Array.isArray(content))
+    return {text:content.map(part => typeof part === "string" ? part : (part && part.text) || "").join(""),
+            finish:choice.finish_reason || ""};
+  return {text:"", finish:(choice && choice.finish_reason) || ""};
+}
+async function callAI(userPrompt, opts){
+  opts = opts || {};
+  const maxAttempts = 3;
+  let lastErr = null;
+  for(let attempt = 1; attempt <= maxAttempts; attempt++){
+    let prompt = userPrompt;
+    if(attempt > 1){
+      prompt += `\n\nPERBAIKAN WAJIB: jawabanmu sebelumnya tidak bisa dipakai (${lastErr.aiKind === "truncated" ? "jawabannya terpotong sebelum JSON selesai" : lastErr.aiKind === "validation" ? "isinya belum sesuai skema/jumlah yang diminta" : "bukan JSON valid yang bisa dibaca"}). Ulangi tugas di atas dari awal dan jawab HANYA dengan satu objek JSON valid persis sesuai skema yang diberikan: tanpa teks pengantar/penutup, tanpa markdown fence, tanpa komentar, tanpa koma menggantung. Pastikan semua kurung tertutup dan isinya lengkap; buat tiap teks ringkas supaya jawaban tidak terpotong.`;
+      if(opts.onRetry) opts.onRetry(attempt, lastErr);
+      else updateAiRetryLoading(attempt);
+    }
+    const maxTokens = lastErr && lastErr.aiKind === "truncated" ? 6144 : (opts.maxTokens || 4096);
+    const messages = [{role:"system", content:SYSTEM_PROMPT},{role:"user", content:prompt}];
+    const data = await requestAI(messages, maxTokens);
+    const {text, finish} = aiContentText(data);
+    try{
+      if(!text.trim()) throw aiRetryError("AI mengembalikan jawaban kosong.", "empty");
+      let out = parseAIJSON(text, finish);
+      if(Array.isArray(out) && opts.expect && opts.expect.length === 1)
+        out = {[opts.expect[0]]: out};
+      if(opts.expect && !opts.expect.some(k => aiValuePresent(out && out[k])))
+        throw aiRetryError(`Jawaban AI tidak memuat bagian yang diminta (${opts.expect.join("/")}).`, "validation");
+      if(opts.validate){
+        const value = opts.validate(out);
+        return value !== undefined ? value : out;
+      }
+      return out;
+    }catch(err){
+      if(err && err.retryableAI){ lastErr = err; continue; }
+      // Error validasi dari validator pemanggil (mis. pertanyaan < 10) juga
+      // layak diulang otomatis dengan instruksi perbaikan.
+      lastErr = aiRetryError(err.message || "Jawaban AI belum sesuai skema.", "validation");
+      continue;
+    }
+  }
+  if(lastErr && lastErr.aiKind === "validation" && !/^Jawaban AI tidak memuat/.test(lastErr.message))
+    throw new Error(lastErr.message + " (Sudah dicoba otomatis 3 kali — coba lagi sebentar lagi, atau ganti model di Pengaturan AI.)");
+  throw new Error("Jawaban AI belum berbentuk JSON yang bisa dibaca setelah dicoba otomatis 3 kali. Kemungkinan modelnya menjawab teks bebas, formatnya rusak, atau jawabannya terpotong. Coba lagi sebentar lagi, atau ganti model di Pengaturan AI.");
+}
+function aiValuePresent(v){
+  if(Array.isArray(v)) return v.length > 0;
+  if(v && typeof v === "object") return Object.keys(v).length > 0;
+  if(typeof v === "string") return v.trim().length > 0;
+  return !!v;
+}
+function updateAiRetryLoading(attempt){
+  const note = `Jawaban AI belum berbentuk JSON yang rapi, mencoba lagi otomatis (${attempt} dari 3)…`;
+  const ctx = document.querySelector(".ctx-loading p");
+  if(ctx) ctx.textContent = note;
+  const box = document.querySelector(".loading-box p");
+  if(box) box.textContent = note;
+}
+/* Parser JSON toleran: melepas code fence dan teks pengantar/penutup,
+   mengambil objek/array seimbang pertama, lalu mencoba perbaikan ringan
+   yang aman secara bertahap (kutip melengkung, koma menggantung, kunci
+   tanpa kutip, kutip tunggal, baris baru mentah di dalam string). */
+function parseAIJSON(text, finishReason){
+  const candidate = extractJSONCandidate(String(text || ""));
+  if(candidate){
+    for(const variant of jsonRepairVariants(candidate)){
+      try{ return JSON.parse(variant); }catch(e){}
+    }
+  }
+  if(finishReason === "length")
+    throw aiRetryError("Jawaban AI terpotong sebelum JSON selesai.", "truncated");
+  throw aiRetryError("Jawaban AI tidak berbentuk JSON yang bisa dibaca.", "parse");
+}
+function extractJSONCandidate(t){
+  t = t.replace(/^\uFEFF/, "").trim();
+  const objAt = t.indexOf("{"), arrAt = t.indexOf("[");
+  let start = -1;
+  if(objAt >= 0 && arrAt >= 0) start = Math.min(objAt, arrAt);
+  else start = Math.max(objAt, arrAt);
+  if(start < 0) return null;
+  const stack = [];
+  let quote = null; // '"' atau '“' yang membuka string saat ini
+  for(let i = start; i < t.length; i++){
+    const ch = t[i];
+    if(quote){
+      if(ch === "\\" && quote === '"'){ i++; continue; }
+      if(ch === quote || (quote === "“" && ch === "”")) quote = null;
+      continue;
+    }
+    if(ch === '"' || ch === "“"){ quote = ch; continue; }
+    if(ch === "{" || ch === "["){ stack.push(ch); continue; }
+    if(ch === "}" || ch === "]"){
+      stack.pop();
+      if(!stack.length) return t.slice(start, i + 1);
+    }
+  }
+  // Terpotong: tutup string dan kurung yang masih terbuka supaya sisa yang
+  // sudah lengkap tetap bisa dinilai validator (mis. pertanyaan < 10 -> retry).
+  let out = t.slice(start);
+  if(quote) out += quote === "“" ? "”" : '"';
+  while(stack.length) out += stack.pop() === "{" ? "}" : "]";
+  return out;
+}
+function jsonRepairVariants(candidate){
+  const variants = [];
+  const add = v => { if(v && !variants.includes(v)) variants.push(v); };
+  add(candidate);
+  const straight = candidate.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  add(straight);
+  const noTrailing = straight.replace(/,\s*([}\]])/g, "$1");
+  add(noTrailing);
+  add(noTrailing.replace(/([{,]\s*)([A-Za-z_][\w]*)\s*:/g, '$1"$2":'));
+  add(noTrailing.replace(/'([^'\\\n]*)'/g, (m, inner) => JSON.stringify(inner)));
+  add(escapeRawControlsInStrings(noTrailing));
+  add(escapeRawControlsInStrings(
+    noTrailing.replace(/([{,]\s*)([A-Za-z_][\w]*)\s*:/g, '$1"$2":')
+              .replace(/'([^'\\\n]*)'/g, (m, inner) => JSON.stringify(inner))));
+  return variants;
+}
+function escapeRawControlsInStrings(t){
+  let out = "", inStr = false;
+  for(let i = 0; i < t.length; i++){
+    const ch = t[i];
+    if(inStr && ch === "\\"){ out += ch + (t[i+1] || ""); i++; continue; }
+    if(ch === '"'){ inStr = !inStr; out += ch; continue; }
+    if(inStr && ch === "\n"){ out += "\\n"; continue; }
+    if(inStr && ch === "\r"){ continue; }
+    if(inStr && ch === "\t"){ out += "\\t"; continue; }
+    out += ch;
+  }
+  return out;
 }
 function projectContext(p, uptoStage){
   const i = p.intake;
@@ -3173,7 +3329,11 @@ function normalizeItems(list, coll){
   }).filter(it => it[COLLECTIONS[coll].main]);
 }
 async function generateStage(p, stage){
-  const out = await callAI(projectContext(p, stage) + "\n" + STAGE_TASKS[stage](p));
+  const STAGE_EXPECT = {1:["assumptions","reframe","clarificationQuestion"],2:["requirements"],
+    3:["truths"],4:["deletions"],5:["simplifications"],6:["rebuild"],7:["accelerate"],
+    8:["mvp"],9:["experiments"],10:["recommendation","nextSteps"]};
+  const out = await callAI(projectContext(p, stage) + "\n" + STAGE_TASKS[stage](p),
+    {expect:STAGE_EXPECT[stage]});
   switch(stage){
     case 1: {
       const contextAnswered = !!(p.contextQA && p.contextQA.questions && p.contextQA.questions.some(q=>contextAnswerText(q)));
@@ -3261,7 +3421,7 @@ Urutkan dari bahaya tertinggi. Bahasa Indonesia awam, singkat, tanpa istilah aka
 async function generateInvertInitial(p){
   const out = await callAI(invertContext(p) + "\n" + INVERT_FAILURE_TASK + `
 Sekalian tulis reframe: rumusan ulang masalah/tujuannya dalam 1–2 kalimat yang lebih tajam.
-Skema JSON: {"reframe":"...","failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`);
+Skema JSON: {"reframe":"...","failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`, {expect:["failureModes"]});
   const items = normalizeItems(out.failureModes, "failureModes");
   if(!items.length) throw new Error("AI tidak menghasilkan cara pasti gagal yang bisa dibaca. Coba lagi ya.");
   if(out.reframe) p.reframe = String(out.reframe).trim();
@@ -3298,7 +3458,7 @@ async function generateInvert(){
   try{
     showLoading("Mode Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
     const out = await callAI(invertContext(p) + "\n" + INVERT_FAILURE_TASK + `
-Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`);
+Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`, {expect:["failureModes"]});
     const items = normalizeItems(out.failureModes, "failureModes");
     if(!items.length) throw new Error("AI tidak menghasilkan cara pasti gagal yang bisa dibaca. Coba lagi ya.");
     p.failureModes = items;
@@ -3324,7 +3484,7 @@ async function generateInvertField(field){
 Skema JSON: {"causes":["...","..."]}`
       : `MODE INVERT — PAGAR PENGAMAN. Untuk tiap cara pasti gagal di atas, tulis pagar pengamannya: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati dan diperiksa, bukan sekadar niat baik. Tulis 1–2 kalimat per item, urutan sama persis dengan daftar di atas (${acc.length} item, bahaya tertinggi dulu).
 Skema JSON: {"guards":["...","..."]}`;
-    const out = await callAI(invertContext(p) + "\n" + task);
+    const out = await callAI(invertContext(p) + "\n" + task, {expect:[isCause ? "causes" : "guards"]});
     const list = isCause ? out.causes : out.guards;
     if(!Array.isArray(list) || !list.length) throw new Error("AI tidak menghasilkan jawaban yang bisa dibaca. Coba lagi ya.");
     acc.forEach((m,idx)=>{ const v = String(list[idx] ?? "").trim(); if(v) m[field] = v; });
@@ -3347,7 +3507,7 @@ async function generateInvertPlan(){
     showLoading("Mode Invert: Rencana Anti-Gagal", "Merangkum cara gagal teratas, akar, pagar, dan langkah prioritasnya.");
     const out = await callAI(invertContext(p) + `
 MODE INVERT — RENCANA ANTI-GAGAL. Susun ringkasan (3–5 kalimat bahasa awam: cara gagal paling menentukan dan garis besar pagarnya) dan langkah prioritas (3–6 langkah konkret berurutan, mulai dari pagar untuk bahaya tertinggi).
-Skema JSON: {"summary":"...","priorities":["...","..."]}`);
+Skema JSON: {"summary":"...","priorities":["...","..."]}`, {expect:["summary","priorities"]});
     const priorities = Array.isArray(out.priorities) ? out.priorities.map(String).filter(Boolean) : [];
     if(!String(out.summary||"").trim() && !priorities.length) throw new Error("AI tidak menghasilkan rencana yang bisa dibaca. Coba lagi ya.");
     p.invertPlan = {summary:String(out.summary||"").trim(), priorities, generatedAt:Date.now()};
