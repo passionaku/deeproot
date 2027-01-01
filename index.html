@@ -928,6 +928,36 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .bp-title-text{flex-basis:100%}
   .bp-title-actions{margin-left:auto}
 }
+
+/* salin prompt & impor JSON (permintaan Aldy) */
+#regenBtn[hidden],#promptBtn[hidden]{display:none}
+.modal.prompt-modal{max-width:820px}
+.prompt-step{border:1px solid #e0ebcb;border-radius:18px;padding:15px 16px 13px;margin-bottom:14px;background:linear-gradient(165deg,#ffffff,#fbfdf6)}
+.prompt-step-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.prompt-step-num{flex:none;width:27px;height:27px;border-radius:50%;background:linear-gradient(145deg,#6fae42,#4c8430);color:#fff;font-weight:800;font-size:.88rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(76,132,48,.28)}
+.prompt-step-head h3{margin:0;font-size:1.02rem}
+.prompt-step-head .btn{margin-left:auto}
+.prompt-step p{color:var(--muted);font-size:.9rem;line-height:1.5;margin:0 0 10px}
+.prompt-step textarea{width:100%;border-radius:14px;padding:12px 14px;border:1px solid #c9d8b2;background:#fcfef8;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.5;resize:vertical}
+.prompt-step textarea:focus{border-color:#5f9e36;box-shadow:0 0 0 4px rgba(95,158,54,.16);outline:none}
+#promptText{height:190px}
+#importText{height:150px}
+.import-error{display:none;border:1px solid #e3b7ab;background:#fff3ee;color:#8c3a26;border-radius:14px;padding:11px 14px;font-size:.9rem;line-height:1.5;margin-bottom:12px}
+.import-error.show{display:block}
+@media(max-width:620px){
+  .top:has(#modeSwitch:not([hidden])) .icon-btn{width:30px;height:30px;min-height:30px}
+  .top:has(#modeSwitch:not([hidden])) .icon-btn svg{width:16px;height:16px}
+  .mode-seg button{padding:0 5px;font-size:.64rem}
+  .top-actions{gap:4px}
+  .prompt-step{padding:13px 13px 11px}
+  #promptText{height:160px}
+  #importText{height:130px}
+}
+@media(max-width:380px){
+  .top:has(#modeSwitch:not([hidden])) .icon-btn{width:28px;height:28px;min-height:28px}
+  .mode-seg button{padding:0 4px;font-size:.6rem}
+  .top-in{padding:7px 9px;gap:5px}
+}
 </style>
 </head>
 <body>
@@ -947,6 +977,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
         </div>
       </div>
       <button class="btn small icon-btn" id="regenBtn" onclick="regenerateCurrentStage()" aria-label="Buat Ulang dengan AI" title="Buat Ulang dengan AI" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button class="btn small icon-btn" id="promptBtn" onclick="openPromptImport()" aria-label="Salin Prompt &amp; Impor JSON" title="Salin Prompt &amp; Impor JSON" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></button>
       <button class="btn small icon-btn" id="homeBtn" onclick="goHome()" aria-label="Home — kembali ke daftar project" title="Home" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button>
       <button class="btn small icon-btn" id="exampleBtn" onclick="openExample()" aria-label="Lihat Contoh Terisi Penuh" title="Lihat Contoh Terisi Penuh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button class="btn small ghost icon-btn" onclick="openMethodology()" aria-label="Tentang Metodologi" title="Tentang Metodologi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
@@ -1427,6 +1458,7 @@ function syncHomeFilter(){
   const onHome = ui.view !== "canvas";
   const ex = $("#exampleBtn"); if(ex) ex.hidden = !onHome;
   const hb = $("#homeBtn"); if(hb) hb.hidden = onHome;
+  const pb = $("#promptBtn"); if(pb) pb.hidden = onHome || !cur();
   const rb = $("#regenBtn"), rp = cur();
   if(rb){
     rb.hidden = onHome || !rp;
@@ -3479,6 +3511,292 @@ async function nextStage(){
   gotoStage(target);
 }
 
+/* ---------- salin prompt & impor JSON (AI eksternal, mis. ChatGPT) ---------- */
+const PROMPT_SCHEMAS = {
+  fp: {
+    mode:"fp",
+    reframe:"rumusan ulang masalah 1-2 kalimat",
+    assumptions:[{statement:"...", type:"assumption", risk:3, riskReason:"...", evidence:"..."}],
+    requirements:[{statement:"...", owner:"...", purpose:"...", evidence:"...", riskIfDeleted:"..."}],
+    truths:[{statement:"...", evidence:"...", confidence:4, whys:["Kenapa ...? Karena ...","Kenapa ...? Karena ..."]}],
+    deletions:[{item:"...", reason:"...", risk:"...", score:5, scoreReason:"...", decision:"delete_now"}],
+    simplifications:[{before:"...", after:"...", rationale:"..."}],
+    rebuild:{summary:"...", coreFunction:"...", flow:["...","..."], difference:"...", principles:["...","..."]},
+    accelerate:[{item:"...", type:"accelerate", action:"..."}],
+    mvp:{coreUser:"...", coreProblem:"...", corePromise:"...", coreInput:"...", coreOutput:"...", deferred:["...","..."]},
+    experiments:[{hypothesis:"...", method:"...", metric:"...", duration:"...", success:"..."}],
+    blueprint:{recommendation:"...", tradeoffs:["...","..."], nextSteps:["...","..."],
+      quality:[{criterion:"Clarity",score:4,reason:"..."},{criterion:"Truth",score:4,reason:"..."},
+        {criterion:"Simplicity",score:4,reason:"..."},{criterion:"User Value",score:4,reason:"..."},
+        {criterion:"Speed",score:4,reason:"..."},{criterion:"Testability",score:4,reason:"..."},
+        {criterion:"Differentiation",score:4,reason:"..."}]}
+  },
+  invert: {
+    mode:"invert",
+    reframe:"rumusan ulang masalah/tujuan 1-2 kalimat",
+    failureModes:[{failure:"...", cause:"...", guard:"...", danger:"high"}],
+    invertPlan:{summary:"...", priorities:["...","..."]}
+  },
+  suntzu: {
+    mode:"suntzu",
+    reframe:"rumusan ulang masalah/tujuan 1-2 kalimat",
+    factors:[{key:"tujuan",assessment:"...",status:"cukup"},{key:"waktu",assessment:"...",status:"cukup"},
+      {key:"medan",assessment:"...",status:"cukup"},{key:"pemimpin",assessment:"...",status:"cukup"},
+      {key:"metode",assessment:"...",status:"cukup"}],
+    stRivals:[{name:"...", kind:"competitor", strength:"...", weakness:"...", terrain:"...", signal:"...", intelGap:"..."}],
+    stDefenses:[{item:"...", level:"partial", why:"...", action:"..."}],
+    stWeak:[{target:"...", opportunity:"...", risk:"...", avoid:"..."}],
+    stStratagems:[{move:"...", type:"indirect", how:"...", effect:"..."}],
+    stManeuvers:[{step:"1. ...", timing:"...", signal:"...", trap:"...", exit:"..."}],
+    suntzuPlan:{summary:"...", priorities:["...","..."], costLimit:"...", stopRules:["...","..."], donts:["...","..."]}
+  }
+};
+const PROMPT_TASKS = {
+  fp: `Kerjakan analisis First Principles 11 tahap secara berurutan dan saling menyambung (tahap berikutnya memakai hasil tahap sebelumnya):
+Tahap 0 reframe: rumusan ulang masalahnya 1-2 kalimat yang lebih tajam (masalah dasarnya, bukan gejala atau solusi yang dibayangkan).
+Tahap 1 assumptions: 6-10 asumsi eksplisit dan tersembunyi. type salah satu dari: fact, assumption, analogy, industry_habit, preference, constraint, requirement. risk 1-5 (1=hampir pasti benar, 5=berbahaya jika salah), riskReason dan evidence singkat. Sertakan minimal satu analogy atau industry_habit bila relevan.
+Tahap 2 requirements: 3-7 hal yang diklaim "wajib ada": statement, owner (siapa yang meminta), purpose, evidence (bukti benar-benar dibutuhkan; jujur bila tidak ada), riskIfDeleted.
+Tahap 3 truths: 3-6 fakta dasar yang benar terlepas dari kebiasaan/opini. Tiap fakta wajib evidence dan confidence 1-5, plus whys 2-4 langkah rantai "kenapa" untuk fakta terpenting.
+Tahap 4 deletions: untuk tiap syarat/komponen/proses, decision salah satu dari: delete_now, optional, defer_v2, keep. score 1-5 (1=jangan dihapus, nilai inti; 5=hapus sekarang), scoreReason, reason, risk. Berani menghapus; jangan menyarankan penambahan di tahap ini.
+Tahap 5 simplifications: hanya yang tidak dihapus, 3-6 item before -> after yang lebih ringkas, plus rationale.
+Tahap 6 rebuild: solusi baru dari nol berdasar fakta dasar: summary, coreFunction, flow 3-6 langkah konkret, difference dari cara lama, principles 2-4.
+Tahap 7 accelerate: 3-6 item, type "accelerate" (percepat) dulu baru "automate" (otomasi, selalu di urutan akhir; jangan mengotomasi kekacauan).
+Tahap 8 mvp: scope terkecil yang menyelesaikan masalah inti: coreUser, coreProblem, corePromise, coreInput, coreOutput, deferred (daftar yang ditunda).
+Tahap 9 experiments: 3-5 eksperimen murah untuk asumsi risk tertinggi: hypothesis yang bisa dibuktikan salah, method, metric, duration, success dengan angka jelas.
+Tahap 10 blueprint: recommendation 3-6 kalimat bahasa awam, tradeoffs 2-4 poin jujur, nextSteps 3-5 langkah berurutan, quality 7 kriteria persis seperti skema (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation), score 1-5 dengan reason singkat dan jujur, jangan semua skor tinggi.`,
+  invert: `Kerjakan analisis Invert (inversion) 5 tahap secara berurutan dan saling menyambung:
+Tahap 0 reframe: rumusan ulang masalah/tujuannya 1-2 kalimat yang lebih tajam.
+Tahap 1-3 failureModes: balik pertanyaannya, cari 4-6 cara proyek/solusi ini PASTI GAGAL yang spesifik untuk konteks ini (bukan kegagalan generik). Tiap item: failure (skenario gagal konkret), cause (penyebab/akarnya), guard (pagar pengaman: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati/diperiksa), danger salah satu dari: low, medium, high. Urutkan dari bahaya tertinggi.
+Tahap 4 invertPlan: summary 3-5 kalimat (cara gagal paling menentukan dan garis besar pagarnya) dan priorities 3-6 langkah konkret berurutan mulai dari pagar bahaya tertinggi.`,
+  suntzu: `Kerjakan analisis Sun Tzu 8 tahap secara berurutan dan saling menyambung (tahap berikutnya memakai hasil tahap sebelumnya). "Lawan" boleh kompetitor, kebiasaan pasar, aturan platform, atau hambatan; jangan mengajak menjatuhkan/menipu orang, jangan bahasa kekerasan, jangan perang harga:
+Tahap 0 reframe: rumusan ulang masalah/tujuannya 1-2 kalimat, sebagai tujuan yang mau dimenangkan dan medan/lawan yang dihadapi.
+Tahap 1 factors: nilai lima faktor persis seperti skema (tujuan, waktu, medan, pemimpin, metode). assessment 1-3 kalimat jujur dan spesifik, status salah satu dari: kuat, cukup, lemah.
+Tahap 2 stRivals: 2-5 lawan/hambatan paling menentukan. kind salah satu dari: competitor, habit, platform, obstacle. strength, weakness, terrain (medan dan posisiku saat ini), signal (sinyal yang terbaca), intelGap (informasi yang masih kurang).
+Tahap 3 stDefenses: 3-6 fondasi yang diamankan dulu supaya tidak bisa dikalahkan. level salah satu dari: secure, partial, exposed. why dan action konkret.
+Tahap 4 stWeak: 3-5 celah yang bisa diserang: target, opportunity, risk, avoid (kekuatan lawan yang jangan dilawan frontal).
+Tahap 5 stStratagems: 3-5 langkah menang tanpa bertarung. type "indirect" (tak langsung/qi, mayoritas) atau "direct" (langsung/zheng). move, how, effect.
+Tahap 6 stManeuvers: 3-6 gerakan berurutan (step diberi nomor): timing, signal (tanda bergerak dan menunggu), trap (umpan/jebakan yang dihindari), exit (jalan keluar yang disisakan).
+Tahap 7 suntzuPlan: summary 3-5 kalimat, priorities 3-6 langkah berurutan, costLimit (biaya/waktu maksimum, perang jangan berlarut), stopRules 2-4 tanda berhenti/nilai ulang, donts 2-4 hal yang tidak boleh dilakukan.`
+};
+function buildCopyPrompt(p){
+  const i = p.intake;
+  const orEmpty = v => (v && String(v).trim()) ? String(v).trim() : "(belum diisi)";
+  let c = `Kamu adalah analis yang mengerjakan analisis lengkap untuk aplikasi DeepRoot, mode ${modeLabel(p)}.\n\n`;
+  c += `MASALAH AWAL:\n${orEmpty(i.problem)}\n\n`;
+  c += `KONTEKS TAMBAHAN:\n`;
+  c += `- Yang mengalami: ${orEmpty(i.targetUser)}\n`;
+  c += `- Hasil yang diinginkan: ${orEmpty(i.desiredOutcome)}\n`;
+  c += `- Cara selama ini dicoba: ${orEmpty(i.currentSolution)}\n`;
+  c += `- Batasan yang tidak bisa diubah: ${orEmpty(i.constraints)}\n`;
+  if(p.clarification && p.clarification.answer)
+    c += `- Klarifikasi pengguna atas pertanyaan "${p.clarification.question}": ${p.clarification.answer}\n`;
+  c += `\n`;
+  const qa = contextQABlock(p);
+  c += qa ? qa + "\n" : "JAWABAN 10 PERTANYAAN KONTEKS: (belum dijawab)\n\n";
+  c += `RUMUSAN ULANG MASALAH SAAT INI:\n${p.reframe && p.reframe.trim() ? p.reframe.trim() : "(belum ada — buat sekalian di field reframe)"}\n\n`;
+  c += `TUGAS:\n${PROMPT_TASKS[p.mode]}\n\n`;
+  c += `ATURAN:\n`;
+  c += `- Bahasa Indonesia awam, singkat, konkret, spesifik untuk konteks di atas, bukan nasihat generik.\n`;
+  c += `- Jangan mengarang fakta, angka, atau testimoni. Yang tidak diketahui katakan belum diketahui; jawaban konteks yang dilewati jangan dikarang.\n`;
+  c += `- Skor selalu bilangan bulat dalam rentang yang ditentukan (1-5).\n`;
+  c += `- Isi SEMUA field pada skema di bawah, jangan ada yang dikosongkan atau dihilangkan.\n`;
+  c += `- Jawab HANYA dengan JSON valid persis mengikuti skema ini, tanpa markdown, tanpa code fence, tanpa teks pengantar atau penutup apa pun.\n\n`;
+  c += `SKEMA JSON (mode "${p.mode}"):\n${JSON.stringify(PROMPT_SCHEMAS[p.mode], null, 2)}`;
+  return c;
+}
+function openPromptImport(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  const prompt = buildCopyPrompt(p);
+  $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal pretty prompt-modal" role="dialog" aria-modal="true" aria-label="Salin Prompt dan Impor JSON">
+    <div class="intake-head">
+      <div class="popup-medal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></div>
+      <div class="grow">
+        <h2>Salin Prompt &amp; Impor JSON</h2>
+        <p class="sub">Kurang puas dengan model AI di sini? Salin prompt-nya, tempel ke <b>ChatGPT atau AI lain</b>, lalu tempel JSON jawabannya di bawah — semua tahap mode <b>${modeLabel(p)}</b> langsung terisi.</p>
+      </div>
+      <button type="button" class="intake-close" onclick="closeModal()" aria-label="Tutup" title="Tutup">✕</button>
+    </div>
+    <div class="intake-body">
+      <div class="prompt-step">
+        <div class="prompt-step-head"><span class="prompt-step-num">1</span><h3>Salin Prompt</h3>
+          <button type="button" class="btn small primary" id="copyPromptBtn" onclick="copyPromptToClipboard()">Salin Prompt</button></div>
+        <p>Prompt ini sudah berisi masalahmu, jawaban 10 pertanyaan konteks, dan skema JSON lengkap semua tahap mode ${modeLabel(p)}. Tempel ke ChatGPT atau AI lain.</p>
+        <textarea id="promptText" readonly aria-label="Prompt untuk disalin">${esc(prompt)}</textarea>
+      </div>
+      <div class="prompt-step">
+        <div class="prompt-step-head"><span class="prompt-step-num">2</span><h3>Tempel Hasil JSON</h3></div>
+        <p>Tempel jawaban JSON dari AI itu di sini. Boleh apa adanya, termasuk kalau terbungkus code fence.</p>
+        <div class="import-error" id="importError" role="alert"></div>
+        <textarea id="importText" placeholder="Tempel JSON dari ChatGPT di sini" aria-label="Tempel JSON dari ChatGPT di sini"></textarea>
+      </div>
+    </div>
+    <div class="intake-foot">
+      <button type="button" class="btn ghost" onclick="closeModal()">Tutup</button>
+      <button type="button" class="btn primary" onclick="applyImportJSON()">Terapkan ke Semua Tahap</button>
+    </div>
+  </div></div>`;
+  document.body.style.overflow = "hidden";
+}
+async function copyPromptToClipboard(){
+  const ta = $("#promptText"), btn = $("#copyPromptBtn");
+  if(!ta) return;
+  const done = () => {
+    if(btn){ const old = btn.textContent; btn.textContent = "✓ Tersalin"; setTimeout(()=>{ btn.textContent = old; }, 2200); }
+    toast("Prompt tersalin. Tempel ke ChatGPT atau AI lain, lalu tempel JSON jawabannya di Langkah 2.");
+  };
+  try{
+    if(!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("clipboard tidak tersedia");
+    await navigator.clipboard.writeText(ta.value);
+    done();
+  }catch(e){
+    ta.focus(); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e2){}
+    if(ok) done();
+    else toast("Clipboard ditolak browser. Prompt sudah terpilih, salin manual dengan Ctrl+C / tahan lalu Salin.", true);
+  }
+}
+function showImportError(msg){
+  const e = $("#importError");
+  if(e){ e.textContent = msg; e.classList.add("show"); e.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+  toast(msg, true);
+}
+function extractImportJSON(text){
+  let t = String(text || "").trim();
+  if(!t) throw new Error("Kolom JSON masih kosong. Tempel dulu jawaban JSON dari AI-nya ya.");
+  t = t.replace(/```(?:json)?/gi, "").trim();
+  const start = t.indexOf("{"), end = t.lastIndexOf("}");
+  if(start < 0 || end <= start) throw new Error("JSON-nya rusak: tidak ditemukan objek JSON di teks yang ditempel. Pastikan yang ditempel jawaban JSON dari AI-nya.");
+  try{ return JSON.parse(t.slice(start, end + 1)); }
+  catch(e){ throw new Error("JSON-nya rusak dan tidak bisa dibaca (" + e.message + "). Minta AI-nya mengulang hanya JSON valid, lalu tempel lagi. Data lamamu tidak berubah."); }
+}
+const importStr = v => String(v ?? "").trim();
+const importStrArr = v => Array.isArray(v) ? v.map(x=>importStr(x)).filter(Boolean) : [];
+function importReqArray(out, key, label){
+  if(!Array.isArray(out[key])) throw new Error(`Field "${key}" (${label}) tidak ada atau bukan daftar. Minta AI-nya melengkapi sesuai skema. Data lamamu tidak berubah.`);
+  const items = normalizeItems(out[key], key);
+  if(!items.length) throw new Error(`Field "${key}" (${label}) kosong atau isinya tidak bisa dibaca. Data lamamu tidak berubah.`);
+  return items;
+}
+function importReqObj(out, key, label){
+  if(!out[key] || typeof out[key] !== "object" || Array.isArray(out[key]))
+    throw new Error(`Field "${key}" (${label}) tidak ada atau bentuknya salah. Minta AI-nya melengkapi sesuai skema. Data lamamu tidak berubah.`);
+  return out[key];
+}
+function normalizeImportFactors(raw){
+  if(!Array.isArray(raw)) throw new Error(`Field "factors" (lima faktor) tidak ada atau bukan daftar. Data lamamu tidak berubah.`);
+  const byKey = {};
+  raw.forEach(f=>{ if(f && f.key) byKey[String(f.key)] = f; });
+  const missing = ST_FACTORS.filter(f=>!importStr((byKey[f.key]||{}).assessment)).map(f=>f.label);
+  if(missing.length) throw new Error(`Penilaian faktor ${missing.join(", ")} kosong. Minta AI-nya melengkapi kelima faktor. Data lamamu tidak berubah.`);
+  return ST_FACTORS.map(f=>({key:f.key, assessment:importStr(byKey[f.key].assessment),
+    status:["kuat","cukup","lemah"].includes(byKey[f.key].status) ? byKey[f.key].status : "cukup"}));
+}
+function buildImportData(p, out){
+  // Normalisasi + validasi penuh ke objek sementara; project tidak disentuh
+  // sebelum semuanya lolos, jadi JSON rusak tidak mengubah data lama.
+  const modeNames = {fp:"First Principles", invert:"Invert", suntzu:"Sun Tzu"};
+  if(out.mode && String(out.mode) !== p.mode)
+    throw new Error(`JSON ini untuk mode ${modeNames[String(out.mode)] || out.mode}, sedangkan project ini sedang mode ${modeLabel(p)}. Pindah mode dulu lewat pengalih di header, atau salin prompt mode ${modeLabel(p)}. Data lamamu tidak berubah.`);
+  const d = {reframe: importStr(out.reframe)};
+  if(p.mode === "fp"){
+    if(!out.assumptions && (out.failureModes || out.stRivals || out.factors))
+      throw new Error("JSON ini kelihatannya hasil mode lain, bukan First Principles. Salin prompt mode First Principles lalu tempel hasilnya. Data lamamu tidak berubah.");
+    d.assumptions = importReqArray(out, "assumptions", "Tahap 1 Asumsi");
+    d.requirements = importReqArray(out, "requirements", "Tahap 2 Syarat");
+    d.truths = importReqArray(out, "truths", "Tahap 3 Fakta Dasar");
+    d.deletions = importReqArray(out, "deletions", "Tahap 4 Hapus");
+    d.simplifications = importReqArray(out, "simplifications", "Tahap 5 Sederhanakan");
+    const r = importReqObj(out, "rebuild", "Tahap 6 Bangun Ulang");
+    d.rebuild = {summary:importStr(r.summary), coreFunction:importStr(r.coreFunction),
+      flow:importStrArr(r.flow), difference:importStr(r.difference), principles:importStrArr(r.principles)};
+    if(!d.rebuild.summary) throw new Error(`Field "rebuild.summary" (solusi bangun ulang) kosong. Data lamamu tidak berubah.`);
+    d.accelerate = importReqArray(out, "accelerate", "Tahap 7 Percepat & Otomasi")
+      .sort((a,b)=> (a.type==="automate") - (b.type==="automate"));
+    const m = importReqObj(out, "mvp", "Tahap 8 MVP");
+    d.mvp = {coreUser:importStr(m.coreUser), coreProblem:importStr(m.coreProblem),
+      corePromise:importStr(m.corePromise), coreInput:importStr(m.coreInput),
+      coreOutput:importStr(m.coreOutput), deferred:importStrArr(m.deferred)};
+    if(!d.mvp.corePromise && !d.mvp.coreProblem) throw new Error(`Field "mvp" (Tahap 8) kosong. Data lamamu tidak berubah.`);
+    d.experiments = importReqArray(out, "experiments", "Tahap 9 Eksperimen");
+    const b = (out.blueprint && typeof out.blueprint === "object") ? out.blueprint : out;
+    const q = Array.isArray(b.quality) ? b.quality : [];
+    d.blueprint = {
+      recommendation: importStr(b.recommendation),
+      tradeoffs: importStrArr(b.tradeoffs),
+      nextSteps: importStrArr(b.nextSteps),
+      quality: QUALITY_CRITERIA.map(name=>{
+        const found = q.find(x=>x && String(x.criterion||"").toLowerCase()===name.toLowerCase()) || {};
+        return {criterion:name, score:clampScore(found.score), reason:importStr(found.reason)};
+      }),
+      generatedAt: Date.now()
+    };
+    if(!d.blueprint.recommendation) throw new Error(`Field "blueprint.recommendation" (rekomendasi akhir) kosong. Data lamamu tidak berubah.`);
+  }else if(p.mode === "invert"){
+    if(!out.failureModes && (out.assumptions || out.stRivals || out.factors))
+      throw new Error("JSON ini kelihatannya hasil mode lain, bukan Invert. Salin prompt mode Invert lalu tempel hasilnya. Data lamamu tidak berubah.");
+    d.failureModes = importReqArray(out, "failureModes", "Cara Pasti Gagal, Akar, dan Pagar");
+    const plan = (out.invertPlan && typeof out.invertPlan === "object") ? out.invertPlan : out;
+    d.invertPlan = {summary:importStr(plan.summary), priorities:importStrArr(plan.priorities), generatedAt:Date.now()};
+    if(!d.invertPlan.summary && !d.invertPlan.priorities.length)
+      throw new Error(`Field "invertPlan" (Rencana Anti-Gagal) kosong. Data lamamu tidak berubah.`);
+  }else{
+    if(!out.factors && !out.stFactors && (out.assumptions || out.failureModes))
+      throw new Error("JSON ini kelihatannya hasil mode lain, bukan Sun Tzu. Salin prompt mode Sun Tzu lalu tempel hasilnya. Data lamamu tidak berubah.");
+    d.stFactors = normalizeImportFactors(out.factors || out.stFactors);
+    d.stRivals = importReqArray(out, "stRivals", "Tahap 2 Kenali Lawan & Medan");
+    d.stDefenses = importReqArray(out, "stDefenses", "Tahap 3 Posisi Tak Terkalahkan");
+    d.stWeak = importReqArray(out, "stWeak", "Tahap 4 Titik Lemah Lawan");
+    d.stStratagems = importReqArray(out, "stStratagems", "Tahap 5 Menang Tanpa Bertarung");
+    d.stManeuvers = importReqArray(out, "stManeuvers", "Tahap 6 Manuver & Momentum");
+    const plan = (out.suntzuPlan && typeof out.suntzuPlan === "object") ? out.suntzuPlan : out;
+    d.suntzuPlan = {summary:importStr(plan.summary), priorities:importStrArr(plan.priorities),
+      costLimit:importStr(plan.costLimit), stopRules:importStrArr(plan.stopRules),
+      donts:importStrArr(plan.donts), generatedAt:Date.now()};
+    if(!d.suntzuPlan.summary && !d.suntzuPlan.priorities.length)
+      throw new Error(`Field "suntzuPlan" (Rencana Kemenangan) kosong. Data lamamu tidak berubah.`);
+  }
+  return d;
+}
+function modeHasContent(p){
+  return stagesFor(p).some(n => n > 0 && hasStageData(p, n));
+}
+function applyImportJSON(){
+  const p = cur(); if(!p) return;
+  const ta = $("#importText");
+  let data;
+  try{
+    const out = extractImportJSON(ta ? ta.value : "");
+    if(!out || typeof out !== "object" || Array.isArray(out))
+      throw new Error("JSON yang ditempel bukan objek analisis. Minta AI-nya menjawab hanya JSON sesuai skema. Data lamamu tidak berubah.");
+    data = buildImportData(p, out);
+  }catch(err){ showImportError(err.message); return; }
+  if(modeHasContent(p) && !confirm(`Hasil impor akan mengganti isi semua tahap mode ${modeLabel(p)} saat ini, termasuk edit manualmu. Data mode lain tidak disentuh. Lanjut?`)) return;
+  if(data.reframe) p.reframe = data.reframe;
+  if(p.mode === "fp"){
+    p.assumptions = data.assumptions; p.requirements = data.requirements; p.truths = data.truths;
+    p.deletions = data.deletions; p.simplifications = data.simplifications; p.rebuild = data.rebuild;
+    p.accelerate = data.accelerate; p.mvp = data.mvp; p.experiments = data.experiments;
+    p.blueprint = data.blueprint; p.blueprintDirty = false; p.status = "completed";
+  }else if(p.mode === "invert"){
+    p.failureModes = data.failureModes; p.invertPlan = data.invertPlan;
+  }else{
+    p.stFactors = data.stFactors; p.stRivals = data.stRivals; p.stDefenses = data.stDefenses;
+    p.stWeak = data.stWeak; p.stStratagems = data.stStratagems; p.stManeuvers = data.stManeuvers;
+    p.suntzuPlan = data.suntzuPlan;
+  }
+  if(p.title === "Project baru" && p.intake.problem)
+    p.title = p.intake.problem.slice(0, 60).replace(/\s+\S*$/, "") + (p.intake.problem.length > 60 ? "…" : "");
+  analysisError = null; editing = null; editingProblem = false;
+  touch(p);
+  closeModal();
+  const finalStage = stagesFor(p)[stagesFor(p).length - 1];
+  openProject(p.id, finalStage);
+  toast(`Berhasil. Semua tahap mode ${modeLabel(p)} terisi dari JSON — ini dokumen akhirnya, tahap lain bisa dicek lewat stepper.`);
+}
+
 /* ---------- modal: pengaturan AI & metodologi ---------- */
 function closeModal(){ $("#modalRoot").innerHTML = ""; document.body.style.overflow = ""; }
 document.addEventListener("keydown", e=>{ if(e.key === "Escape" && $("#modalRoot").innerHTML) closeModal(); });
@@ -3640,6 +3958,8 @@ function openMethodology(){
       <li><b>Deletion Score (1–5):</b> 1 = jangan dihapus (nilai inti), 5 = hapus sekarang.</li>
       <li><b>First Principles Quality Score:</b> rata-rata 7 kriteria (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation) di blueprint akhir.</li>
     </ul>
+    <h3>Salin Prompt &amp; Impor JSON</h3>
+    <p>Kurang puas dengan model AI di sini? Ikon clipboard di header menyalin prompt lengkap mode yang sedang aktif — berisi masalahmu, jawaban 10 pertanyaan konteks, dan skema JSON semua tahap — untuk ditempel ke ChatGPT atau AI lain. Tempel JSON jawabannya kembali di modal yang sama, dan semua tahap mode itu langsung terisi.</p>
     <h3>Catatan sumber</h3>
     <p>Kerangka ini diadaptasi dari rangkuman publik tentang cara berpikir prinsip pertama dan “The Algorithm” (Pertanyakan Syarat → Hapus → Sederhanakan → Percepat → Otomasi) yang beredar luas di sumber-sumber populer. Ini <b>bukan</b> metodologi resmi atau proprietary milik Tesla, SpaceX, atau perusahaan mana pun, dan ${APP_NAME} tidak berafiliasi dengan mereka. Keputusan akhir selalu di tanganmu: AI memberi rekomendasi beserta alasannya, kartu yang tampil langsung dipakai tahap berikutnya — kamu yang mengedit atau menghapusnya.</p>
     </div>

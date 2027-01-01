@@ -63,6 +63,15 @@ dijalankan dan diekspor (Markdown/PDF).
    ulang lewat ikon putar ulang di header (regenerate). Pengalih mode ada di header saat membuka project; kartu
    project di halaman utama menampilkan label mode terakhir yang aktif.
 
+7. **Salin Prompt & Impor JSON** (ikon clipboard di header saat membuka
+   project): untuk memakai AI eksternal seperti ChatGPT. Langkah 1 menyalin
+   prompt lengkap mode aktif — masalah, jawaban 10 pertanyaan konteks, dan
+   skema JSON semua tahap — untuk ditempel ke AI lain. Langkah 2 menempel
+   JSON jawabannya (toleran code fence/teks pengantar) dan menerapkannya ke
+   semua tahap mode itu sekaligus, dengan konfirmasi sebelum menimpa isi yang
+   sudah ada. JSON mode lain atau JSON rusak ditolak dengan pesan jelas tanpa
+   mengubah data lama.
+
 Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,
 hapus permanen tersedia dari halaman utama. Tidak ada login.
 Data project tidak meninggalkan browser kecuali isi tahap yang sedang dibuat AI,
