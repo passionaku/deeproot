@@ -137,8 +137,6 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(246,248,240,.92);bac
 .toolbar .spacer{flex:1}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px rgba(60,85,45,.06);display:flex;flex-direction:column;gap:9px}
-.card.rejected{opacity:.5}
-.card.rejected .stmt{text-decoration:line-through}
 .card.accepted{border-color:var(--lime2)}
 .card .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .card .stmt{font-weight:650;font-size:1rem;line-height:1.45}
@@ -147,8 +145,6 @@ header.top{position:sticky;top:0;z-index:40;background:rgba(246,248,240,.92);bac
 .card .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:5px;border-top:1px solid var(--line)}
 .act{background:#fff;border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:.83rem;font-weight:600}
 .act:hover{color:var(--text)}
-.act.on-accept{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
-.act.on-reject{background:var(--red);color:#fff;border-color:var(--red)}
 .score{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:800;padding:3px 9px;border-radius:999px}
 .score.s1{background:#e2f0dc;color:#2f6b2f}.score.s2{background:#e8f2cf;color:#4c6b1e}
 .score.s3{background:#faf0c8;color:#7a5c00}.score.s4{background:#fbe3c2;color:#8a5200}
@@ -458,7 +454,6 @@ table.mvp th{width:152px;font-size:.82rem}
 .card{position:relative}
 .card::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:99px;background:var(--acc-line)}
 .card.accepted::before{background:var(--acc2)}
-.card.rejected::before{background:#e3b7ab}
 .card .stmt{font-size:.98rem}
 .col-head h3{display:flex;align-items:center;gap:7px}
 .col-head .count{background:var(--acc-soft);border:1px solid var(--acc-line);color:var(--acc);border-radius:999px;padding:1px 9px;font-weight:700;font-size:.76rem}
@@ -993,7 +988,7 @@ const STAGE_ICONS = [
 function stageIcon(n, mode){ const icons = mode === "invert" ? INVERT_ICONS : mode === "suntzu" ? SUNTZU_ICONS : STAGE_ICONS; return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons[0]}</svg>`; }
 const STAGE_TITLES = {
   0:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Masalahmu dan jawaban 10 pertanyaan konteks dirumuskan ulang di sini jadi masalah dasar yang lebih tajam, sebelum dibongkar tahap demi tahap."},
-  1:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
+  1:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi dan langsung dipakai tahap berikutnya. Edit yang kurang tepat, hapus yang tidak perlu."},
   2:{k:"Tahap 2 · Interogasi Syarat", t:"Mana yang benar-benar wajib ada?", d:"Setiap hal yang katanya “wajib ada” dipertanyakan satu per satu: siapa yang minta, untuk apa, apa buktinya, dan apa yang terjadi kalau dihapus."},
   3:{k:"Tahap 3 · Fundamental Truths", t:"Mana fakta, mana kebiasaan?", d:"Fakta dasar yang bisa dipertanggungjawabkan, lengkap dengan bukti dan tingkat keyakinan — bukan karena “biasanya begitu”."},
   4:{k:"Tahap 4 · Deletion", t:"Hapus dulu yang tidak perlu", d:"Hapus bagian yang tidak menambah nilai sebelum menyederhanakan atau menambah apa pun."},
@@ -1013,9 +1008,9 @@ const INVERT_STAGES = [
 ];
 const INVERT_TITLES = {
   0:{k:"Tahap 0 · Mode Invert", t:"Apa yang mau kamu capai?", d:"Tujuan, masalah, dan jawaban 10 pertanyaan konteks dirumuskan ulang di sini. Mode Invert lalu membalik pertanyaannya: bukan “bagaimana cara berhasil”, tapi “bagaimana cara pasti gagal” — untuk dihindari satu per satu."},
-  1:{k:"Tahap 1 · Mode Invert", t:"Bagaimana cara pasti gagalnya?", d:"Setiap kartu adalah satu cara proyek ini bisa gagal total. Terima yang relevan, edit yang kurang tepat, tolak yang tidak masuk akal — yang diterima lanjut ke akar penyebab dan pagar pengaman."},
-  2:{k:"Tahap 2 · Mode Invert", t:"Kenapa itu bisa terjadi?", d:"Untuk tiap cara gagal yang diterima, gali penyebab dan akarnya. Pagar yang baik lahir dari akar yang jelas, bukan dari gejalanya."},
-  3:{k:"Tahap 3 · Mode Invert", t:"Pagar apa yang dipasang?", d:"Untuk tiap cara gagal yang diterima, tulis tindakan konkret yang dilakukan untuk menghindarinya — yang bisa diamati dan diperiksa, bukan sekadar niat baik. Diurutkan dari bahaya tertinggi."},
+  1:{k:"Tahap 1 · Mode Invert", t:"Bagaimana cara pasti gagalnya?", d:"Setiap kartu adalah satu cara proyek ini bisa gagal total dan langsung lanjut ke akar penyebab dan pagar pengaman. Edit yang kurang tepat, hapus yang tidak masuk akal."},
+  2:{k:"Tahap 2 · Mode Invert", t:"Kenapa itu bisa terjadi?", d:"Untuk tiap cara gagal, gali penyebab dan akarnya. Pagar yang baik lahir dari akar yang jelas, bukan dari gejalanya."},
+  3:{k:"Tahap 3 · Mode Invert", t:"Pagar apa yang dipasang?", d:"Untuk tiap cara gagal, tulis tindakan konkret yang dilakukan untuk menghindarinya — yang bisa diamati dan diperiksa, bukan sekadar niat baik. Diurutkan dari bahaya tertinggi."},
   4:{k:"Tahap 4 · Mode Invert", t:"Rencana anti-gagalmu", d:"Ringkasan tujuan, cara gagal teratas, akar, pagar pengaman, dan langkah prioritas dalam satu dokumen. Bisa diunduh sebagai Markdown atau dicetak jadi PDF."}
 };
 const INVERT_ICONS = [
@@ -1112,6 +1107,7 @@ function saveUI(){ localStorage.setItem(LS_UI, JSON.stringify(ui)); }
 function cur(){ return projects.find(p => p.id === ui.projectId) || null; }
 function touch(p){ p.updatedAt = Date.now(); saveProjects(); }
 
+const CARD_COLLECTIONS = ["assumptions","requirements","truths","deletions","simplifications","accelerate","experiments","failureModes","stRivals","stDefenses","stWeak","stStratagems","stManeuvers"];
 function blankProject(){
   return {
     id: uid(), title:"Project baru", status:"draft", isExample:false,
@@ -1155,9 +1151,15 @@ function ensureProject(p){
     p.suntzuSeeded = true;
   }
   if(p.isExample && !p.suntzuPlan) p.suntzuPlan = exampleProject().suntzuPlan;
+  // Kartu yang tampil otomatis diterima: migrasi status lama (pending/rejected)
+  // menjadi accepted supaya tidak ada status tersembunyi tanpa tombol.
+  CARD_COLLECTIONS.forEach(k=>{
+    if(!Array.isArray(p[k])) p[k] = [];
+    p[k].forEach(it=>{ if(it && typeof it === "object") it.status = "accepted"; });
+  });
   return p;
 }
-function acceptedFailureModes(p){ return (p.failureModes||[]).filter(i => i.status === "accepted"); }
+function acceptedFailureModes(p){ return (p.failureModes||[]).slice(); }
 function isInvert(p){ return !!p && p.mode === "invert"; }
 function isSuntzu(p){ return !!p && p.mode === "suntzu"; }
 function modeLabel(p){ return isSuntzu(p) ? "Sun Tzu" : isInvert(p) ? "Invert" : "First Principles"; }
@@ -1214,7 +1216,7 @@ function progressPct(p){
   const done = st.filter(n => hasStageData(p,n)).length;
   return Math.round(done / st.length * 100);
 }
-function liveItems(list){ return (list||[]).filter(i => i.status !== "rejected"); }
+function liveItems(list){ return (list||[]).slice(); }
 
 /* ---------- contoh demo (studi kasus PRD §14.2) ---------- */
 function exampleProject(){
@@ -1796,7 +1798,7 @@ async function runInitialAnalysis(p){
     if(stageErr) toast("Rumusan ulang siap. Analisis tahap berikutnya belum berhasil ("+(stageErr.message||"AI gagal")+") — coba lagi dari tahapnya ya.", true);
     else if(result === "clarification") toast("Rumusan ulang siap. AI butuh klarifikasi singkat dulu sebelum lanjut.");
     else if(isSuntzu(p)) toast("Rumusan ulang dan perhitungan awal siap. Lanjut ke Tahap 1 untuk melihat lima faktornya.");
-    else if(isInvert(p)) toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
+    else if(isInvert(p)) toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk memeriksa kartunya.");
     else toast("Rumusan ulang siap. Periksa inputanmu, lalu lanjut ke Tahap Asumsi bila sudah pas.");
   }catch(err){
     hideLoading();
@@ -2163,22 +2165,19 @@ function pageInvertGoal(p){
 }
 function failureCard(it){
   if(editing && editing.collection==="failureModes" && editing.id===it.id) return editCard("failureModes", it);
-  return `<article class="card ${it.status}">
+  return `<article class="card accepted">
     <div class="badges">${itemBadges("failureModes",it)}</div>
     <div class="stmt">${esc(it.failure||"")}</div>
     <div class="actions">
-      <button class="act ${it.status==="accepted"?"on-accept":""}" onclick="setItemStatus('failureModes','${it.id}','accepted')">✓ Terima</button>
       <button class="act" onclick="startEdit('failureModes','${it.id}')">✎ Edit</button>
-      <button class="act ${it.status==="rejected"?"on-reject":""}" onclick="setItemStatus('failureModes','${it.id}','rejected')">✕ Tolak</button>
       <button class="act" onclick="removeItem('failureModes','${it.id}')" title="Hapus kartu ini permanen">Hapus</button>
     </div>
   </article>`;
 }
 function pageInvertFailures(p){
   const modes = p.failureModes || [];
-  const accepted = acceptedFailureModes(p).length;
   return `${invertToolbar(p, "Hasilkan Cara Pasti Gagal", "generateInvert()", modes.length > 0, "failureModes")}
-  <div class="col-head"><h3>⚠ Cara Pasti Gagal</h3><span class="count">${accepted} diterima${modes.length ? ` dari ${modes.length} cara gagal` : ""}</span></div>
+  <div class="col-head"><h3>⚠ Cara Pasti Gagal</h3><span class="count">${modes.length} cara gagal</span></div>
   ${modes.length ? `<div class="cards">${modes.map(failureCard).join("")}</div>`
     : emptyStage("Balik pertanyaannya: bayangkan proyek ini gagal total, lalu tulis semua caranya. Hasilkan dengan AI dari tujuan dan masalahmu, atau tambah manual.")}
   ${addItemBar("failureModes")}`;
@@ -2196,14 +2195,14 @@ function invertFocusCard(it, field, label){
   </article>`;
 }
 function invertAcceptedEmpty(what){
-  return `<div class="empty"><h3>Belum ada cara gagal yang diterima</h3>
-    <p>${what} hanya untuk cara gagal yang kamu terima di Tahap 1. Terima dulu yang relevan di sana.</p>
+  return `<div class="empty"><h3>Belum ada cara gagal</h3>
+    <p>${what} disusun dari cara gagal di Tahap 1. Isi dulu daftarnya di sana.</p>
     <button class="btn primary" onclick="gotoStage(1)">← Ke Tahap 1: Cara Pasti Gagal</button></div>`;
 }
 function pageInvertCauses(p){
   const acc = sortedAcceptedFailures(p);
   return `${invertToolbar(p, "Perdalam Akar Penyebab dengan AI", "generateInvertCauses()", acc.some(m=>(m.cause||"").trim()))}
-  <div class="col-head"><h3>🔎 Akar Penyebab</h3><span class="count">${acc.length} cara gagal diterima</span></div>
+  <div class="col-head"><h3>🔎 Akar Penyebab</h3><span class="count">${acc.length} cara gagal</span></div>
   ${acc.length ? `<div class="cards">${acc.map(m=>invertFocusCard(m,"cause","Penyebab/akar")).join("")}</div>`
     : invertAcceptedEmpty("Akar penyebab")}`;
 }
@@ -2227,7 +2226,7 @@ function pageInvertPlan(p){
     </span>
   </div>
   ${acc.length || p.invertPlan ? docScreenHTML(invertDocHTML(p))
-    : emptyStage("Rencana anti-gagal merangkum tujuan, cara gagal teratas, akar penyebab, pagar pengaman, dan langkah prioritas. Terima dulu cara gagal di Tahap 1, lengkapi akar dan pagarnya, lalu susun rencananya di sini.")}`;
+    : emptyStage("Rencana anti-gagal merangkum tujuan, cara gagal teratas, akar penyebab, pagar pengaman, dan langkah prioritas. Isi dulu cara gagal di Tahap 1, lengkapi akar dan pagarnya, lalu susun rencananya di sini.")}`;
 }
 function invertDocHTML(p){
   const acc = sortedAcceptedFailures(p);
@@ -2249,7 +2248,7 @@ function invertDocHTML(p){
     <p><i>Dibalik dari pertanyaan “bagaimana cara proyek ini pasti gagal?” — terinspirasi inversion Charlie Munger. Ini yang harus dihindari, diurutkan dari bahaya tertinggi.</i></p>
     ${rows}
     <h2>3. Ringkasan</h2>
-    <p>${esc(plan.summary || "Rencana belum disusun dengan AI. Tabel di atas adalah rangkuman cara gagal, akar, dan pagar yang sudah diterima.")}</p>
+    <p>${esc(plan.summary || "Rencana belum disusun dengan AI. Tabel di atas adalah rangkuman cara gagal, akar, dan pagar yang tampil.")}</p>
     <h2>4. Langkah Prioritas</h2>
     ${li(plan.priorities)}
   </div>`;
@@ -2346,9 +2345,8 @@ function saveFactor(key){
 function pageSuntzuCards(p, coll, title, label, emptyMsg){
   const items = p[coll] || [];
   const stage = {stRivals:2, stDefenses:3, stWeak:4, stStratagems:5, stManeuvers:6}[coll];
-  const accepted = items.filter(i=>i.status==="accepted").length;
   return `${suntzuToolbar(p, label, `generateSuntzuStage(${stage})`, items.length > 0, coll)}
-  <div class="col-head"><h3>${title}</h3><span class="count">${accepted} diterima${items.length ? ` dari ${items.length} kartu` : ""}</span></div>
+  <div class="col-head"><h3>${title}</h3><span class="count">${items.length} kartu</span></div>
   ${items.length ? `<div class="cards">${items.map(it=>itemCard(coll,it)).join("")}</div>` : emptyStage(emptyMsg)}
   ${addItemBar(coll)}`;
 }
@@ -2468,7 +2466,7 @@ function suntzuContext(p){
   if(factors.length) c += `\nPERHITUNGAN AWAL (lima faktor):\n` + factors.map(x=>`- ${x.f.label} [${x.v.status||"cukup"}]: ${x.v.assessment}`).join("\n") + "\n";
   const list = (title, items, fmt) => {
     const live = liveItems(items);
-    if(live.length) c += `\n${title} (sudah diterima pengguna, pakai ini saja):\n` + live.map(fmt).join("\n") + "\n";
+    if(live.length) c += `\n${title} (kartu yang tampil, pakai ini saja):\n` + live.map(fmt).join("\n") + "\n";
   };
   list("LAWAN & MEDAN", p.stRivals, r=>`- ${r.name}: kuat=${r.strength||"?"}; lemah=${r.weakness||"?"}; medan=${r.terrain||"?"}`);
   list("POSISI TAK TERKALAHKAN", p.stDefenses, d=>`- ${d.item} [${d.level||"partial"}]: ${d.action||""}`);
@@ -2553,7 +2551,7 @@ async function generateSuntzuStage(stage){
     touch(p);
     hideLoading(); editing = null; editingFactor = null; renderCanvas(p);
     toast(stage === 1 ? "Perhitungan lima faktor tersusun. Edit yang kurang tepat."
-                      : "Kartu tersusun. Terima yang relevan, edit, atau tolak sebelum lanjut.");
+                      : "Kartu tersusun. Edit yang kurang tepat, hapus yang tidak perlu.");
   }catch(err){
     hideLoading(); renderCanvas(p);
     toast(err.message || "Gagal menghubungi AI.", true);
@@ -2705,7 +2703,7 @@ function pageBlueprint(p){
   `;
 }
 
-/* ---------- kartu item generik: accept / edit / reject / tambah ---------- */
+/* ---------- kartu item generik: edit / hapus / tambah (tampil = diterima) ---------- */
 const COLLECTIONS = {
   assumptions:{label:"asumsi", main:"statement", fields:[
     {key:"statement",label:"Pernyataan asumsi",type:"textarea"},
@@ -2799,8 +2797,6 @@ function itemBadges(coll, it){
   if(coll==="stStratagems") b.push(`<span class="badge ${it.type==="direct"?"":"mode-suntzu"}">${it.type==="direct"?"Langsung (zheng)":"Tak langsung (qi)"}</span>`);
   if(coll==="accelerate") b.push(`<span class="badge ${it.type==="automate"?"amber":"outline-lime"}">${it.type==="automate"?"🤖 Otomasi":"⚡ Percepat"}</span>`);
   if(it.source==="manual") b.push(`<span class="badge">Ditambah manual</span>`);
-  if(it.status==="accepted") b.push(`<span class="badge lime">Diterima</span>`);
-  if(it.status==="rejected") b.push(`<span class="badge">Ditolak</span>`);
   return b.join("");
 }
 function itemDetails(coll, it){
@@ -2829,14 +2825,12 @@ function itemCard(coll, it){
   const cfg = COLLECTIONS[coll];
   if(editing && editing.collection===coll && editing.id===it.id) return editCard(coll, it);
   const mainText = coll==="simplifications" ? "" : `<div class="stmt">${esc(it[cfg.main]||"")}</div>`;
-  return `<article class="card ${it.status}">
+  return `<article class="card accepted">
     <div class="badges">${itemBadges(coll,it)}</div>
     ${mainText}
     ${itemDetails(coll,it)}
     <div class="actions">
-      <button class="act ${it.status==="accepted"?"on-accept":""}" onclick="setItemStatus('${coll}','${it.id}','accepted')">✓ Terima</button>
       <button class="act" onclick="startEdit('${coll}','${it.id}')">✎ Edit</button>
-      <button class="act ${it.status==="rejected"?"on-reject":""}" onclick="setItemStatus('${coll}','${it.id}','rejected')">✕ Tolak</button>
       <button class="act" onclick="removeItem('${coll}','${it.id}')" title="Hapus kartu ini permanen">Hapus</button>
     </div>
   </article>`;
@@ -2895,16 +2889,10 @@ function saveEdit(coll, id){
     toast(`${cfg.label[0].toUpperCase()+cfg.label.slice(1)} ditambahkan.`);
   } else {
     const it = p[coll].find(x=>x.id===id);
-    if(it){ Object.assign(it, data); if(it.status==="rejected") it.status="accepted"; it.source = it.source==="manual" ? "manual" : "edited"; }
+    if(it){ Object.assign(it, data); it.status="accepted"; it.source = it.source==="manual" ? "manual" : "edited"; }
     toast("Perubahan disimpan.");
   }
   editing = null; markBlueprintDirty(p); touch(p); renderCanvas(p);
-}
-function setItemStatus(coll, id, status){
-  const p = cur(); if(!p) return;
-  const it = p[coll].find(x=>x.id===id); if(!it) return;
-  it.status = it.status === status ? "pending" : status;
-  markBlueprintDirty(p); touch(p); renderCanvas(p);
 }
 function removeItem(coll, id){
   const p = cur(); if(!p) return;
@@ -3104,7 +3092,7 @@ GAYA BERPIKIR:
 - Gunakan bahasa Indonesia yang bisa dipahami orang non-teknis. Hindari istilah akademis.
 - Setiap skor wajib disertai alasan singkat 1 kalimat.
 
-Kamu akan diminta mengerjakan SATU tahap pada satu waktu, dengan konteks hasil tahap-tahap sebelumnya yang sudah diterima pengguna. Kerjakan hanya tahap yang diminta. Jawab HANYA dengan JSON valid sesuai skema yang diberikan, tanpa teks lain, tanpa markdown fence.`;
+Kamu akan diminta mengerjakan SATU tahap pada satu waktu, dengan konteks kartu tahap-tahap sebelumnya yang tampil. Kerjakan hanya tahap yang diminta. Jawab HANYA dengan JSON valid sesuai skema yang diberikan, tanpa teks lain, tanpa markdown fence.`;
 
 function endpointBase(){
   let e = (settings.endpoint || "").trim().replace(/\/+$/,"");
@@ -3171,7 +3159,7 @@ function projectContext(p, uptoStage){
   if(p.reframe) c += `Rumusan ulang masalah: ${p.reframe}\n`;
   const list = (title, items, fmt) => {
     const live = liveItems(items);
-    if(live.length) c += `\n${title} (sudah diterima pengguna, pakai ini saja):\n` + live.map(fmt).join("\n") + "\n";
+    if(live.length) c += `\n${title} (kartu yang tampil, pakai ini saja):\n` + live.map(fmt).join("\n") + "\n";
   };
   if(uptoStage > 1) list("ASUMSI", p.assumptions, a=>`- [${a.type}, risiko ${clampScore(a.risk)}/5] ${a.statement}`);
   if(uptoStage > 2) list("AUDIT SYARAT", p.requirements, r=>`- ${r.statement} (pemilik: ${r.owner||"?"}; bukti: ${r.evidence||"tidak ada"})`);
@@ -3212,7 +3200,7 @@ Skema JSON: {"accelerate":[{"item":"...","type":"accelerate","action":"..."},{"i
 Ringkas solusi bangun ulang menjadi scope MVP terkecil yang tetap menyelesaikan masalah inti: pengguna inti, masalah inti, janji inti, input inti, output inti, dan daftar yang ditunda (dari delete list keputusan defer_v2/optional dan hal lain yang belum perlu).
 Skema JSON: {"mvp":{"coreUser":"...","coreProblem":"...","corePromise":"...","coreInput":"...","coreOutput":"...","deferred":["...","..."]}}`,
   9: p => `TAHAP 9 — EKSPERIMEN VALIDASI.
-Susun 3–5 eksperimen murah untuk asumsi dengan risk score tertinggi yang masih diterima. Tiap eksperimen: hipotesis yang bisa dibuktikan salah, cara uji konkret dan murah, metrik yang diukur, durasi, dan kriteria berhasil yang jelas angkanya.
+Susun 3–5 eksperimen murah untuk asumsi dengan risk score tertinggi yang tampil. Tiap eksperimen: hipotesis yang bisa dibuktikan salah, cara uji konkret dan murah, metrik yang diukur, durasi, dan kriteria berhasil yang jelas angkanya.
 Skema JSON: {"experiments":[{"hypothesis":"...","method":"...","metric":"...","duration":"...","success":"..."}]}`,
   10: p => `TAHAP 10 — FINAL BLUEPRINT.
 Compile seluruh analisis jadi rekomendasi akhir: ringkasan keputusan dalam bahasa awam (3–6 kalimat), trade-off yang diambil (2–4 poin jujur), dan langkah berikutnya yang konkret (3–5 langkah berurutan).
@@ -3221,7 +3209,7 @@ Skema JSON: {"recommendation":"...","tradeoffs":["..."],"nextSteps":["..."],"qua
 };
 function normalizeItems(list, coll){
   return (Array.isArray(list) ? list : []).map(raw=>{
-    const it = {id:uid(), status:"pending", source:"ai"};
+    const it = {id:uid(), status:"accepted", source:"ai"};
     COLLECTIONS[coll].fields.forEach(f=>{
       let v = raw ? raw[f.key] : undefined;
       if(f.type==="number") v = clampScore(v);
@@ -3311,7 +3299,7 @@ Judul: ${p.title}
   c += contextQABlock(p);
   const acc = sortedAcceptedFailures(p);
   if(acc.length) c += `
-CARA PASTI GAGAL YANG SUDAH DITERIMA PENGGUNA (urut bahaya tertinggi):
+CARA PASTI GAGAL YANG TAMPIL (urut bahaya tertinggi):
 `
     + acc.map((m,idx)=>`${idx+1}. [bahaya ${DANGER_LEVELS[m.danger]||"Sedang"}] ${m.failure}`
       + (m.cause ? `
@@ -3370,7 +3358,7 @@ Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","dange
     p.failureModes = items;
     touch(p);
     hideLoading(); editing = null; renderCanvas(p);
-    toast("Cara pasti gagal tersusun. Terima yang relevan, tolak yang tidak.");
+    toast("Cara pasti gagal tersusun. Edit yang kurang tepat, hapus yang tidak masuk akal.");
   }catch(err){
     hideLoading(); renderCanvas(p);
     toast(err.message || "Gagal menghubungi AI.", true);
@@ -3379,16 +3367,16 @@ Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","dange
 async function generateInvertField(field){
   const p = cur(); if(!p) return;
   const acc = sortedAcceptedFailures(p);
-  if(!acc.length){ toast("Terima dulu cara gagal di Tahap 1 ya.", true); gotoStage(1); return; }
+  if(!acc.length){ toast("Isi dulu cara gagal di Tahap 1 ya.", true); gotoStage(1); return; }
   const isCause = field === "cause";
   if(acc.some(m=>(m[field]||"").trim()) && !confirm(`Buat ulang akan mengganti ${isCause ? "akar penyebab" : "pagar pengaman"} saat ini, termasuk edit manualnya. Lanjut?`)) return;
   try{
     showLoading(isCause ? "Mode Invert: Akar Penyebab" : "Mode Invert: Pagar Pengaman",
       isCause ? "Menggali kenapa tiap cara gagal bisa terjadi." : "Memasang pagar konkret untuk tiap cara gagal.");
     const task = isCause
-      ? `MODE INVERT — AKAR PENYEBAB. Untuk tiap cara pasti gagal yang diterima di atas, gali penyebab dan akarnya: kenapa itu bisa terjadi, bukan sekadar gejalanya. Tulis 1–2 kalimat konkret per item, urutan sama persis dengan daftar di atas (${acc.length} item).
+      ? `MODE INVERT — AKAR PENYEBAB. Untuk tiap cara pasti gagal di atas, gali penyebab dan akarnya: kenapa itu bisa terjadi, bukan sekadar gejalanya. Tulis 1–2 kalimat konkret per item, urutan sama persis dengan daftar di atas (${acc.length} item).
 Skema JSON: {"causes":["...","..."]}`
-      : `MODE INVERT — PAGAR PENGAMAN. Untuk tiap cara pasti gagal yang diterima di atas, tulis pagar pengamannya: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati dan diperiksa, bukan sekadar niat baik. Tulis 1–2 kalimat per item, urutan sama persis dengan daftar di atas (${acc.length} item, bahaya tertinggi dulu).
+      : `MODE INVERT — PAGAR PENGAMAN. Untuk tiap cara pasti gagal di atas, tulis pagar pengamannya: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati dan diperiksa, bukan sekadar niat baik. Tulis 1–2 kalimat per item, urutan sama persis dengan daftar di atas (${acc.length} item, bahaya tertinggi dulu).
 Skema JSON: {"guards":["...","..."]}`;
     const out = await callAI(invertContext(p) + "\n" + task);
     const list = isCause ? out.causes : out.guards;
@@ -3407,7 +3395,7 @@ function generateInvertGuards(){ return generateInvertField("guard"); }
 async function generateInvertPlan(){
   const p = cur(); if(!p) return;
   syncIntake(p);
-  if(!acceptedFailureModes(p).length){ toast("Terima dulu cara gagal di Tahap 1 ya.", true); gotoStage(1); return; }
+  if(!acceptedFailureModes(p).length){ toast("Isi dulu cara gagal di Tahap 1 ya.", true); gotoStage(1); return; }
   if(p.invertPlan && !confirm("Buat ulang akan mengganti ringkasan dan langkah prioritas rencana anti-gagal saat ini. Lanjut?")) return;
   try{
     showLoading("Mode Invert: Rencana Anti-Gagal", "Merangkum cara gagal teratas, akar, pagar, dan langkah prioritasnya.");
@@ -3441,7 +3429,7 @@ async function generatePage(stages, isRegenerate){
       }
     }
     hideLoading(); editing = null; renderCanvas(p);
-    toast("Selesai. Periksa kartunya: terima, edit, atau tolak sebelum lanjut.");
+    toast("Selesai. Periksa kartunya: edit yang kurang tepat, hapus yang tidak perlu.");
   }catch(err){
     hideLoading(); renderCanvas(p);
     toast(err.message || "Gagal menghubungi AI.", true);
@@ -3654,7 +3642,7 @@ function openMethodology(){
       <li><b>First Principles Quality Score:</b> rata-rata 7 kriteria (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation) di blueprint akhir.</li>
     </ul>
     <h3>Catatan sumber</h3>
-    <p>Kerangka ini diadaptasi dari rangkuman publik tentang cara berpikir prinsip pertama dan “The Algorithm” (Pertanyakan Syarat → Hapus → Sederhanakan → Percepat → Otomasi) yang beredar luas di sumber-sumber populer. Ini <b>bukan</b> metodologi resmi atau proprietary milik Tesla, SpaceX, atau perusahaan mana pun, dan ${APP_NAME} tidak berafiliasi dengan mereka. Keputusan akhir selalu di tanganmu: AI memberi rekomendasi beserta alasannya, kamu yang menerima, mengedit, atau menolaknya.</p>
+    <p>Kerangka ini diadaptasi dari rangkuman publik tentang cara berpikir prinsip pertama dan “The Algorithm” (Pertanyakan Syarat → Hapus → Sederhanakan → Percepat → Otomasi) yang beredar luas di sumber-sumber populer. Ini <b>bukan</b> metodologi resmi atau proprietary milik Tesla, SpaceX, atau perusahaan mana pun, dan ${APP_NAME} tidak berafiliasi dengan mereka. Keputusan akhir selalu di tanganmu: AI memberi rekomendasi beserta alasannya, kartu yang tampil langsung dipakai tahap berikutnya — kamu yang mengedit atau menghapusnya.</p>
     </div>
     <div class="intake-foot"><button class="btn primary" onclick="closeModal()">Mengerti</button></div>
   </div></div>`;

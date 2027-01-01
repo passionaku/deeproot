@@ -56,9 +56,10 @@ dijalankan dan diekspor (Markdown/PDF).
    **Rencana Kemenangan** lengkap dengan biaya dan batas berhenti, bisa
    diunduh sebagai Markdown atau dicetak jadi PDF. “Lawan” bisa kompetitor,
    kebiasaan pasar, aturan platform, atau hambatan lain.
-6. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
-   ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk dokumen
-   akhir dan tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat
+6. Di tiap tahap, output AI tampil sebagai kartu yang **otomatis diterima**
+   dan langsung dipakai prompt tahap berikutnya serta dokumen akhir. Kartu
+   bisa diedit, dihapus permanen, atau ditambah manual — yang tidak
+   diinginkan cukup dihapus. Tiap tahap bisa dibuat
    ulang (regenerate). Pengalih mode ada di header saat membuka project; kartu
    project di halaman utama menampilkan label mode terakhir yang aktif.
 
@@ -125,7 +126,7 @@ Extractor & Classifier, taksonomi 7 tipe + Assumption Risk Score), F4 (Fundament
 Truths + 5 Whys + confidence), F5 (Delete Mode + Deletion Score), F6
 (Simplification before → after), F7 (Rebuild-From-Zero), F9 (MVP Distiller),
 F10 (Validation Experiments), F11 (Final Blueprint + ekspor Markdown/PDF +
-Quality Score), F12 (accept/edit/reject di semua tahap),
+Quality Score), F12 (kartu otomatis diterima; edit/hapus di semua tahap),
 dan F14 (manajemen project: autosave, hapus permanen).
 
 Stage 2 (Interogasi Syarat) dan Stage 7 (Acceleration & Automation)
