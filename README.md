@@ -58,9 +58,9 @@ dijalankan dan diekspor (Markdown/PDF).
    kebiasaan pasar, aturan platform, atau hambatan lain.
 6. Di tiap tahap, output AI tampil sebagai kartu yang **otomatis diterima**
    dan langsung dipakai prompt tahap berikutnya serta dokumen akhir. Kartu
-   bisa diedit, dihapus permanen, atau ditambah manual — yang tidak
+   bisa diedit atau dihapus permanen — yang tidak
    diinginkan cukup dihapus. Tiap tahap bisa dibuat
-   ulang (regenerate). Pengalih mode ada di header saat membuka project; kartu
+   ulang lewat ikon putar ulang di header (regenerate). Pengalih mode ada di header saat membuka project; kartu
    project di halaman utama menampilkan label mode terakhir yang aktif.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,
