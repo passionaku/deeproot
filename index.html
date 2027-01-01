@@ -462,6 +462,20 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .qcard{border-top:3px solid var(--acc2)}
 .doc{border-top:5px solid var(--acc2);box-shadow:0 12px 32px rgba(60,85,45,.12)}
 .doc h2{color:var(--acc);border-bottom-color:var(--acc-line)}
+/* ---------- konten lebih lebar di desktop (permintaan Aldy: sisi kosong terlalu banyak) ---------- */
+.wrap{max-width:1340px;padding:0 24px 36px}
+.top-in{max-width:1340px;padding:8px 24px}
+.two-col{gap:16px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.quality{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.stage-hero p{max-width:900px}
+.doc{padding:26px 38px}
+.doc p,.doc li{max-width:96ch}
+@media(max-width:620px){
+  .wrap{padding:0 16px 36px}
+  .top-in{padding:8px 16px}
+  .doc{padding:18px 14px}
+}
 @media(max-width:620px){
   .stage-hero{gap:11px;padding:13px 14px;border-radius:14px}
   .stage-medal{width:42px;height:42px;border-radius:13px}
