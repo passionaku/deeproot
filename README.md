@@ -2,8 +2,13 @@
 
 **Live:** https://deeproot.vercel.app · **Repo:** https://github.com/passionaku/deeproot
 
-DeepRoot memandu membongkar masalah sampai ke prinsip paling dasar lewat kanvas
-bertahap 11 tahap (Stage 0–10), **satu tahap satu halaman**: Problem Intake →
+DeepRoot punya **dua mode berpikir** per project, dipilih saat membuat project
+dan bisa diganti kapan pun di dalam project tanpa kehilangan data (posisi tahap
+tiap mode diingat terpisah, rumusan masalah dipakai bersama):
+
+- **First Principles** — membongkar masalah sampai ke prinsip paling dasar
+  lewat kanvas bertahap 11 tahap (Stage 0–10), **satu tahap satu halaman**:
+  Problem Intake →
 Assumption Extraction → Requirement Interrogation → Fundamental Truths →
 Deletion → Simplification → Rebuild From Zero → Acceleration & Automation →
 MVP Distillation → Validation Experiments → Final Blueprint. Struktur ini
@@ -25,19 +30,22 @@ dijalankan dan diekspor (Markdown/PDF).
 1. Buka https://deeproot.vercel.app — ada satu **project contoh terisi penuh**
    (studi kasus kreator konten affiliate) yang bisa langsung dibuka, diedit,
    dan diekspor tanpa API key.
-2. Klik **Buat Project Baru**, tulis masalahnya (hanya kolom masalah yang wajib).
-3. Ikuti 11 tahap penuh, satu tahap satu halaman, termasuk audit requirement
-   dan evaluasi percepatan/otomasi.
-4. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
-   ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk blueprint dan
-   tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat ulang (regenerate).
-   Di halaman Tahap 3 (Fakta Dasar) ada panel **Lensa Invert — Cara Pasti Gagal**
-   (terinspirasi metode *inversion* Charlie Munger): balik pertanyaannya menjadi
-   "bagaimana cara proyek ini pasti gagal?", lalu tiap mode kegagalan yang
-   diterima menjadi **pagar pengaman** di blueprint dan konteks tahap berikutnya.
-   Panel ini lensa tambahan di luar 11 tahap.
-5. Tahap terakhir adalah **Final Blueprint** lengkap dengan First Principles
-   Quality Score (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
+2. Klik tombol **+**, pilih mode (**First Principles** atau **Invert**), tulis
+   masalahnya di popup (hanya kolom masalah yang wajib), lalu klik **Jalankan** —
+   analisis awal mode terpilih langsung berjalan dan hasilnya tampil di Tahap 0.
+3. Mode **First Principles**: ikuti 11 tahap penuh, satu tahap satu halaman,
+   termasuk audit requirement dan evaluasi percepatan/otomasi, diakhiri
+   **Final Blueprint** lengkap dengan First Principles Quality Score
+   (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
+4. Mode **Invert** (terinspirasi metode *inversion* Charlie Munger): 5 tahap
+   satu tahap satu halaman — Tujuan & Masalah → Cara Pasti Gagal → Akar
+   Penyebab → Pagar Pengaman → **Rencana Anti-Gagal** yang juga bisa diunduh
+   sebagai Markdown atau dicetak jadi PDF.
+5. Di tiap tahap, output AI tampil sebagai kartu yang bisa **diterima, diedit,
+   ditolak**, atau ditambah manual. Kartu yang ditolak tidak masuk dokumen
+   akhir dan tidak dipakai prompt tahap berikutnya. Tiap tahap bisa dibuat
+   ulang (regenerate). Pengalih mode ada di atas kartu hero tahap; kartu
+   project di halaman utama menampilkan label mode terakhir yang aktif.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,
 hapus permanen tersedia dari halaman utama. Tidak ada login.
@@ -122,7 +130,7 @@ termasuk dalam 11 tahap penuh; ekspor audit requirement terpisah adalah V2.
 Kerangka first-principles dan “The Algorithm” (Question Requirement → Delete →
 Simplify → Accelerate → Automate) diadaptasi dari rangkuman publik yang beredar
 luas. Ini **bukan** metodologi resmi atau proprietary milik Tesla, SpaceX, atau
-perusahaan mana pun, dan DeepRoot tidak berafiliasi dengan mereka. Panel Lensa Invert
+perusahaan mana pun, dan DeepRoot tidak berafiliasi dengan mereka. Mode Invert
 terinspirasi metode *inversion* Charlie Munger ("invert, always invert") dan
 disebut apa adanya di dalam produk. Catatan yang sama tampil di dalam produk
 lewat menu **Tentang Metodologi**.

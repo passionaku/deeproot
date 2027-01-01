@@ -510,6 +510,38 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .intake-foot{padding:11px 16px calc(14px + env(safe-area-inset-bottom))}
   .intake-foot .btn{flex:1 1 0;justify-content:center;text-align:center;padding:11px 10px}
 }
+
+/* ---------- dua mode: First Principles & Invert ---------- */
+#app[data-group="invert"]{--acc:#a86a08;--acc2:#e09a1f;--acc-soft:#fdf3d7;--acc-line:#ecd28f}
+#app[data-group="invert"] .stage-dot.done .dot{background:linear-gradient(145deg,#e09a1f,#a86a08)}
+.mode-row{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:14px 0 0}
+.mode-row .mode-label{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.mode-seg{display:inline-flex;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:3px;box-shadow:0 3px 12px rgba(60,85,45,.08)}
+.mode-seg button{border:none;background:transparent;border-radius:999px;padding:7px 16px;font:inherit;font-size:.88rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.mode-seg button:hover{color:var(--text)}
+.mode-seg button.on{background:linear-gradient(135deg,#5f9e36,#4c8430);color:#fff;box-shadow:0 4px 12px rgba(95,158,54,.3)}
+.mode-seg button.on.invert{background:linear-gradient(135deg,#e09a1f,#a86a08);box-shadow:0 4px 12px rgba(224,154,31,.35)}
+.stage-hero{margin-top:10px}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:15px}
+.mode-card{position:relative;display:block;border:1.5px solid var(--line2);border-radius:14px;padding:13px 15px;cursor:pointer;background:#fff;transition:all .15s;margin:0}
+.mode-card:hover{border-color:var(--lime2)}
+.mode-card input{position:absolute;opacity:0;pointer-events:none}
+.mode-card .mc-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.98rem;margin-bottom:3px}
+.mode-card .mc-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none;position:relative}
+.mode-card p{color:var(--muted);font-size:.86rem;line-height:1.45;margin:0}
+.mode-card:has(input:checked){border-color:#4c8430;background:linear-gradient(150deg,#eef6e1,#ffffff 75%);box-shadow:0 5px 16px rgba(95,158,54,.16)}
+.mode-card:has(input:checked) .mc-dot{border-color:#4c8430}
+.mode-card:has(input:checked) .mc-dot::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#4c8430}
+.mode-card.invert:has(input:checked){border-color:#a86a08;background:linear-gradient(150deg,#fdf3d7,#ffffff 75%);box-shadow:0 5px 16px rgba(224,154,31,.2)}
+.mode-card.invert:has(input:checked) .mc-dot{border-color:#a86a08}
+.mode-card.invert:has(input:checked) .mc-dot::after{background:#a86a08}
+.badge.mode-invert{background:#fdf3d7;border:1px solid #ecd28f;color:#8a5a06}
+@media(max-width:620px){
+  .mode-row{justify-content:space-between}
+  .mode-seg{flex:1}
+  .mode-seg button{flex:1;padding:8px 8px;font-size:.84rem}
+  .mode-cards{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -576,7 +608,7 @@ const STAGE_ICONS = [
   '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
   '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>'
 ];
-function stageIcon(n){ return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAGE_ICONS[n]}</svg>`; }
+function stageIcon(n, invert){ const icons = invert ? INVERT_ICONS : STAGE_ICONS; return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[n] || icons[0]}</svg>`; }
 const STAGE_TITLES = {
   0:{k:"Tahap 0 · Problem Intake", t:"Masalah apa yang mau dibongkar?", d:"Tulis masalahnya apa adanya. Hanya kolom pertama yang wajib — sisanya bantu AI memahami konteks, boleh dikosongkan."},
   1:{k:"Tahap 1 · Audit Asumsi", t:"Asumsi yang selama ini dipercaya", d:"Setiap kartu adalah satu asumsi. Terima yang masuk akal, edit yang kurang tepat, tolak yang salah — yang ditolak tidak akan dipakai di tahap berikutnya."},
@@ -590,6 +622,27 @@ const STAGE_TITLES = {
   9:{k:"Tahap 9 · Validation Experiments", t:"Uji asumsi paling berisiko", d:"Eksperimen murah untuk membuktikan asumsi paling berisiko sebelum membangun besar."},
   10:{k:"Tahap 10 · Final Blueprint", t:"Blueprint akhir", d:"Rangkuman seluruh analisis dalam satu dokumen. Bisa diunduh sebagai Markdown atau dicetak jadi PDF."}
 };
+const INVERT_STAGES = [
+  {n:0, name:"Tujuan & Masalah", desc:"Tulis tujuan dan masalahnya, lalu balik cara berpikirnya."},
+  {n:1, name:"Cara Pasti Gagal", desc:"Cari semua cara proyek ini pasti gagal."},
+  {n:2, name:"Akar Penyebab", desc:"Kenapa cara gagal itu bisa terjadi?"},
+  {n:3, name:"Pagar Pengaman", desc:"Apa yang dilakukan supaya cara gagal itu tidak terjadi."},
+  {n:4, name:"Rencana Anti-Gagal", desc:"Ringkasan pagar dan langkah prioritasnya."}
+];
+const INVERT_TITLES = {
+  0:{k:"Tahap 0 · Mode Invert", t:"Apa yang mau kamu capai?", d:"Tulis tujuan dan masalahnya apa adanya. Mode Invert membalik pertanyaannya: bukan “bagaimana cara berhasil”, tapi “bagaimana cara pasti gagal” — lalu kita hindari satu per satu."},
+  1:{k:"Tahap 1 · Mode Invert", t:"Bagaimana cara pasti gagalnya?", d:"Setiap kartu adalah satu cara proyek ini bisa gagal total. Terima yang relevan, edit yang kurang tepat, tolak yang tidak masuk akal — yang diterima lanjut ke akar penyebab dan pagar pengaman."},
+  2:{k:"Tahap 2 · Mode Invert", t:"Kenapa itu bisa terjadi?", d:"Untuk tiap cara gagal yang diterima, gali penyebab dan akarnya. Pagar yang baik lahir dari akar yang jelas, bukan dari gejalanya."},
+  3:{k:"Tahap 3 · Mode Invert", t:"Pagar apa yang dipasang?", d:"Untuk tiap cara gagal yang diterima, tulis tindakan konkret yang dilakukan untuk menghindarinya — yang bisa diamati dan diperiksa, bukan sekadar niat baik. Diurutkan dari bahaya tertinggi."},
+  4:{k:"Tahap 4 · Mode Invert", t:"Rencana anti-gagalmu", d:"Ringkasan tujuan, cara gagal teratas, akar, pagar pengaman, dan langkah prioritas dalam satu dokumen. Bisa diunduh sebagai Markdown atau dicetak jadi PDF."}
+};
+const INVERT_ICONS = [
+  '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>'
+];
 const ASSUMPTION_TYPES = {
   fact:"Fakta", assumption:"Asumsi", analogy:"Analogi", industry_habit:"Kebiasaan Industri",
   preference:"Preferensi", constraint:"Batasan Nyata", requirement:"Requirement"
@@ -645,13 +698,20 @@ function blankProject(){
     intake:{problem:"", targetUser:"", desiredOutcome:"", currentSolution:"", constraints:""},
     clarification:null, reframe:"",
     assumptions:[], requirements:[], truths:[], deletions:[], simplifications:[],
-    rebuild:null, accelerate:[], mvp:null, experiments:[], failureModes:[], blueprint:null, blueprintDirty:false
+    rebuild:null, accelerate:[], mvp:null, experiments:[], failureModes:[], blueprint:null, blueprintDirty:false,
+    mode:"fp", stageByMode:{fp:0, invert:0}, invertPlan:null
   };
 }
 function ensureProject(p){
   if(!p || typeof p !== "object") return p;
   delete p.archived; // fitur arsip dihapus: project lama yang terarsip tampil lagi di daftar
-  delete p.mode; // satu mode saja: 11 tahap penuh; data project lama dipertahankan
+  // dua mode: First Principles ("fp") dan Invert; project lama default First Principles,
+  // data failureModes lama termigrasi utuh ke mode Invert
+  if(p.mode !== "invert" && p.mode !== "fp") p.mode = "fp";
+  if(!p.stageByMode || typeof p.stageByMode !== "object") p.stageByMode = {fp:0, invert:0};
+  p.stageByMode.fp = Math.min(10, Math.max(0, Number(p.stageByMode.fp)||0));
+  p.stageByMode.invert = Math.min(4, Math.max(0, Number(p.stageByMode.invert)||0));
+  if(!("invertPlan" in p)) p.invertPlan = null;
   const blank = blankProject();
   p.intake = Object.assign({}, blank.intake, p.intake || {});
   ["assumptions","requirements","truths","deletions","simplifications","accelerate","experiments","failureModes"]
@@ -660,18 +720,30 @@ function ensureProject(p){
     p.failureModes = exampleProject().failureModes;
     p.invertSeeded = true;
   }
+  if(p.isExample && !p.invertPlan) p.invertPlan = exampleProject().invertPlan;
   return p;
 }
 function acceptedFailureModes(p){ return (p.failureModes||[]).filter(i => i.status === "accepted"); }
-function stagesFor(){ return STAGES.map(s=>s.n); }
+function isInvert(p){ return !!p && p.mode === "invert"; }
+function stagesFor(p){ return isInvert(p) ? INVERT_STAGES.map(s=>s.n) : STAGES.map(s=>s.n); }
 function snapStage(p, stage){
   const list = stagesFor(p);
-  stage = Math.min(10, Math.max(0, Number(stage)||0));
+  stage = Math.min(list[list.length-1], Math.max(0, Number(stage)||0));
   if(list.includes(stage)) return stage;
   const next = list.find(n => n > stage);
   return next !== undefined ? next : list[list.length-1];
 }
 function hasStageData(p, n){
+  if(isInvert(p)){
+    switch(n){
+      case 0: return !!p.intake.problem.trim();
+      case 1: return (p.failureModes||[]).length > 0;
+      case 2: return acceptedFailureModes(p).some(m => (m.cause||"").trim());
+      case 3: return acceptedFailureModes(p).some(m => (m.guard||"").trim());
+      case 4: return !!p.invertPlan;
+    }
+    return false;
+  }
   switch(n){
     case 0: return !!p.intake.problem.trim();
     case 1: return p.assumptions.length > 0;
@@ -775,6 +847,17 @@ function exampleProject(){
     it({failure:"Fitur ditambah terus meniru kompetitor sampai masalah intinya tenggelam.", cause:"Dashboard, analytics, dan artikel panjang terlihat “lengkap” tapi tidak menyelesaikan momen bingung di awal hari.", guard:"Setiap fitur baru harus lolos pertanyaan: apakah ini mempercepat dari bingung menjadi siap rekam? Jika tidak, tunda.", danger:"medium"}),
     it({failure:"Kreator dipaksa login sebelum melihat hasil, lalu pergi ke AI generik yang langsung bisa dipakai.", cause:"Gesekan di awal menunda momen pertama merasakan manfaat.", guard:"Satu brief pertama tanpa akun; tawarkan simpan riwayat hanya setelah brief pertama jadi.", danger:"medium"})
   ];
+  p.invertPlan = {
+    summary:"Cara paling pasti gagal untuk mesin brief ini adalah membuat kreator bekerja sebelum merasakan manfaat: form panjang, bahasa brosur, dan paksaan login. Rencana anti-gagalnya sederhana — pangkas gesekan di awal sampai hampir nol, pakai bahasa ngobrol kreator, dan buktikan pemakaian harian sebelum menambah fitur apa pun.",
+    priorities:[
+      "Batasi layar pertama maksimal 3 kolom wajib; profil dan gaya kreator disimpan sekali.",
+      "Wajibkan output bahasa sehari-hari, uji 15 kreator memilih versi santai vs formal sebelum rilis.",
+      "Satu brief pertama tanpa akun; tawarkan simpan riwayat hanya setelah brief pertama jadi.",
+      "Setiap fitur baru harus lolos pertanyaan: apakah ini mempercepat dari bingung menjadi siap rekam?",
+      "Tambahkan tombol variasi brief supaya hari berikutnya tidak mulai dari halaman kosong."
+    ],
+    generatedAt: Date.now()
+  };
   p.blueprint = {
     recommendation:"Bangun “mesin brief siap rekam” yang sangat ringkas: 3 kolom input, output kartu pendek berbahasa santai, tanpa login di awal dan tanpa dashboard. Keunggulan bukan di kelengkapan fitur, tapi di kecepatan dari bingung menjadi siap syuting.",
     tradeoffs:["Hasil awal sedikit lebih umum karena input dipangkas — ditukar dengan pemakaian harian yang konsisten.","Tanpa dashboard, produk terlihat “kurang lengkap” dibanding kompetitor — ditukar dengan fokus dan kecepatan rilis.","Riwayat tamu tidak tersimpan — ditukar dengan gesekan nol di percobaan pertama."],
@@ -802,10 +885,24 @@ function render(){
 function goHome(){ const p = cur(); if(ui.view === "canvas" && p) syncIntake(p); ui.view = "home"; saveUI(); render(); }
 function openProject(id, stage){
   const p = projects.find(x=>x.id===id);
-  ui.view = "canvas"; ui.projectId = id; ui.stage = p ? snapStage(p, stage||0) : 0; editing = null; saveUI(); render();
+  ui.view = "canvas"; ui.projectId = id;
+  ui.stage = p ? snapStage(p, stage !== undefined ? stage : (p.stageByMode[p.mode] || 0)) : 0;
+  if(p) p.stageByMode[p.mode] = ui.stage;
+  editing = null; saveUI(); render();
+}
+function switchMode(mode){
+  const p = cur(); if(!p || (mode !== "fp" && mode !== "invert") || p.mode === mode) return;
+  syncIntake(p);
+  p.stageByMode[p.mode] = snapStage(p, ui.stage);
+  p.mode = mode;
+  ui.stage = snapStage(p, p.stageByMode[mode] || 0);
+  editing = null; analysisError = null;
+  saveProjects(); saveUI(); renderCanvas(p);
+  toast(mode === "invert" ? "Mode Invert: cari cara pasti gagal, lalu pasang pagarnya." : "Mode First Principles: bongkar masalah 11 tahap.");
 }
 function statusLabel(p){
-  if(p.blueprint) return "Blueprint selesai";
+  if(isInvert(p) && p.invertPlan) return "Rencana Anti-Gagal selesai";
+  if(!isInvert(p) && p.blueprint) return "Blueprint selesai";
   if(progressPct(p) > 0) return "Sedang berjalan";
   return "Draft";
 }
@@ -839,6 +936,7 @@ function projCard(p){
   return `<article class="proj">
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       ${p.isExample?`<span class="badge lime">Contoh</span>`:""}
+      <span class="badge ${isInvert(p)?"mode-invert":"outline-lime"}">${isInvert(p)?"🔄 Invert":"First Principles"}</span>
       <span class="badge">${statusLabel(p)}</span>
     </div>
     <h3>${esc(p.title)}</h3>
@@ -857,12 +955,24 @@ function newProject(){
     <div class="intake-head">
       <div class="grow">
         <h2>Buat Project Baru</h2>
-        <p class="sub">Ceritakan masalahnya dulu. Klik <b>Jalankan</b>, AI langsung merumuskan ulang masalahnya di Tahap Problem.</p>
+        <p class="sub">Ceritakan masalahnya dulu. Klik <b>Jalankan</b>, AI langsung merumuskan ulang masalahnya di tahap pertama mode terpilih.</p>
       </div>
       <button type="button" class="intake-close" onclick="closeModal()" aria-label="Tutup" title="Tutup">✕</button>
     </div>
     <div class="intake-body">
       <div class="intake-error" id="np-error" role="alert"></div>
+      <div class="mode-cards" role="radiogroup" aria-label="Pilih mode berpikir">
+        <label class="mode-card">
+          <input type="radio" name="np-mode" value="fp" checked>
+          <span class="mc-title"><span class="mc-dot"></span>First Principles</span>
+          <p>Bongkar masalah sampai ke akar lewat 11 tahap: audit asumsi, fakta dasar, hapus yang tidak perlu, bangun ulang, lalu uji.</p>
+        </label>
+        <label class="mode-card invert">
+          <input type="radio" name="np-mode" value="invert">
+          <span class="mc-title"><span class="mc-dot"></span>🔄 Invert</span>
+          <p>Balik cara berpikirnya: cari cara proyek ini pasti gagal, gali akarnya, lalu pasang pagar pengamannya.</p>
+        </label>
+      </div>
       <div class="form-grid">
         <div class="field full">
           <label for="np-problem">Masalahnya apa? <span style="color:var(--amber)">*wajib</span></label>
@@ -906,7 +1016,9 @@ async function runNewProject(){
     return;
   }
   const runBtn = $("#np-run"); if(runBtn) runBtn.disabled = true;
+  const modeEl = document.querySelector('input[name="np-mode"]:checked');
   const p = blankProject();
+  p.mode = modeEl && modeEl.value === "invert" ? "invert" : "fp";
   p.intake = {problem, targetUser:val("np-target"), desiredOutcome:val("np-outcome"),
               currentSolution:val("np-current"), constraints:val("np-constraints")};
   p.title = problem.slice(0, 60).replace(/\s+\S*$/, "") + (problem.length > 60 ? "…" : "");
@@ -918,6 +1030,14 @@ async function runNewProject(){
 async function runInitialAnalysis(p){
   analysisError = null;
   try{
+    if(isInvert(p)){
+      showLoading("Mode Invert: Cara Pasti Gagal", "AI sedang merumuskan ulang masalahnya dan mencari cara proyek ini pasti gagal. Sebentar ya…");
+      await generateInvertInitial(p);
+      hideLoading();
+      renderCanvas(p);
+      toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
+      return;
+    }
     showLoading("Menganalisis masalahmu", "AI sedang merumuskan ulang masalahnya dan mengekstrak asumsi Tahap 1. Sebentar ya…");
     const result = await generateStage(p, 1);
     hideLoading();
@@ -954,17 +1074,27 @@ function renderCanvas(p){
   syncHomeFilter();
   const stage = snapStage(p, ui.stage);
   if(stage !== ui.stage){ ui.stage = stage; saveUI(); }
-  const head = STAGE_TITLES[stage];
+  p.stageByMode[p.mode] = stage;
+  const invert = isInvert(p);
+  const stageList = invert ? INVERT_STAGES : STAGES;
+  const head = invert ? INVERT_TITLES[stage] : STAGE_TITLES[stage];
   const inMode = stagesFor(p);
   const idx = inMode.indexOf(stage);
   const prev = idx > 0 ? inMode[idx-1] : null;
   const next = idx < inMode.length-1 ? inMode[idx+1] : null;
-  $("#app").dataset.group = STAGE_GROUPS[stage].id;
+  $("#app").dataset.group = invert ? "invert" : STAGE_GROUPS[stage].id;
   $("#app").innerHTML = `
+  <div class="mode-row">
+    <span class="mode-label">Mode</span>
+    <div class="mode-seg" role="tablist" aria-label="Pilih mode berpikir">
+      <button type="button" role="tab" aria-selected="${!invert}" class="${!invert?"on":""}" onclick="switchMode('fp')">First Principles</button>
+      <button type="button" role="tab" aria-selected="${invert}" class="invert ${invert?"on":""}" onclick="switchMode('invert')">🔄 Invert</button>
+    </div>
+  </div>
   <div class="page-head stage-hero" data-num="${stage}">
-    <div class="stage-medal">${stageIcon(stage)}</div>
+    <div class="stage-medal">${stageIcon(stage, invert)}</div>
     <div class="stage-hero-text">
-      <div class="kicker"><span>${head.k}</span><span class="stage-group-chip">${STAGE_GROUPS[stage].label}</span><span>${progressPct(p)}% selesai</span></div>
+      <div class="kicker"><span>${head.k}</span><span class="stage-group-chip">${invert ? "Invert" : STAGE_GROUPS[stage].label}</span><span>${progressPct(p)}% selesai</span></div>
       <h2>${head.t}</h2>
       <p>${head.d}</p>
     </div>
@@ -972,7 +1102,7 @@ function renderCanvas(p){
   <nav class="stages" aria-label="Kemajuan tahap">
     <div class="stages-track">
       ${inMode.map(n=>{
-        const s = STAGES[n];
+        const s = stageList[n];
         const done = hasStageData(p, n);
         const now = n === stage;
         return `<button class="stage-dot ${done?"done":""} ${now?"now":""}"
@@ -984,7 +1114,7 @@ function renderCanvas(p){
   </nav>
   <div id="pageBody">${stageHTML(p, stage)}</div>
   <div class="nav-row">
-    ${prev !== null?`<button class="btn" onclick="gotoStage(${prev})">← Sebelumnya: ${STAGES[prev].name}</button>`:""}
+    ${prev !== null?`<button class="btn" onclick="gotoStage(${prev})">← Sebelumnya: ${stageList[prev].name}</button>`:""}
     <span class="spacer"></span>
     ${next !== null?`<button class="btn primary" id="nextBtn" onclick="nextStage()">${nextLabel(p,stage,next)} →</button>`
             :`<button class="btn" onclick="goHome()">Selesai — ke Daftar Project</button>`}
@@ -994,6 +1124,11 @@ function renderCanvas(p){
   if(track && nowDot) track.scrollLeft = Math.max(0, nowDot.offsetLeft - track.clientWidth/2 + nowDot.clientWidth/2);
 }
 function nextLabel(p, stage, next){
+  if(isInvert(p)){
+    if(stage===0) return hasStageData(p,1) ? `Berikutnya: ${INVERT_STAGES[next].name}` : "Jalankan Analisis Invert";
+    if(stage===3 && !p.invertPlan && aiReady()) return "Berikutnya & Susun Rencana Anti-Gagal";
+    return `Berikutnya: ${INVERT_STAGES[next].name}`;
+  }
   if(stage===0) return hasStageData(p,1) ? `Berikutnya: ${STAGES[next].name}` : "Mulai Analisis";
   const needGen = next > 0 && !hasStageData(p,next);
   return needGen && aiReady() ? `Berikutnya & Buat ${STAGES[next].name} dengan AI` : `Berikutnya: ${STAGES[next].name}`;
@@ -1001,7 +1136,7 @@ function nextLabel(p, stage, next){
 function gotoStage(stage){
   const p = cur(); if(!p) return;
   syncIntake(p);
-  ui.stage = snapStage(p, stage); editing = null; saveUI(); renderCanvas(p);
+  ui.stage = snapStage(p, stage); p.stageByMode[p.mode] = ui.stage; editing = null; saveProjects(); saveUI(); renderCanvas(p);
 }
 function syncIntake(p){
   const get = id => { const el = document.getElementById(id); return el ? el.value : null; };
@@ -1014,6 +1149,16 @@ function markBlueprintDirty(p){ if(p.blueprint) p.blueprintDirty = true; }
 
 /* ---------- halaman per tahap (satu tahap satu halaman) ---------- */
 function stageHTML(p, stage){
+  if(isInvert(p)){
+    switch(stage){
+      case 0: return pageInvertGoal(p);
+      case 1: return pageInvertFailures(p);
+      case 2: return pageInvertCauses(p);
+      case 3: return pageInvertGuards(p);
+      case 4: return pageInvertPlan(p);
+    }
+    return "";
+  }
   switch(stage){
     case 0: return pageProblem(p);
     case 1: return pageAssumptions(p);
@@ -1141,25 +1286,159 @@ function pageTruths(p){
         </div>`).join("")}</div>`
         : emptyStage("Belum ada asumsi berisiko tinggi. Asumsi dengan skor risiko 4–5 dari Tahap 1 akan muncul di sini.")}
     </section>
-  </div>
-  ${invertPanel(p)}`;
+  </div>`;
 }
-function invertPanel(p){
+/* ---------- halaman mode Invert (5 tahap) ---------- */
+const DANGER_RANK = {high:3, medium:2, low:1};
+function sortedAcceptedFailures(p){
+  return acceptedFailureModes(p).slice().sort((a,b)=>(DANGER_RANK[b.danger]||2)-(DANGER_RANK[a.danger]||2));
+}
+function invertToolbar(p, label, fn, has){
+  return `<div class="toolbar">
+    ${aiReady()
+      ? `<button class="btn ${has?"":"primary"}" onclick="${fn}">${has?"↻ Buat Ulang dengan AI":"✦ "+label}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
+         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah.</span>`}
+    <span class="spacer"></span>
+    ${has?`<span class="hint">Kartu yang ditolak tidak dipakai di tahap berikutnya.</span>`:""}
+  </div>`;
+}
+function pageInvertGoal(p){
+  const has = (p.failureModes||[]).length > 0;
+  return `<div class="toolbar">
+    ${aiReady()
+      ? `<button class="btn ${has?"":"primary"}" onclick="runInvertFromGoal()">${has?"↻ Buat Ulang Analisis Invert":"✦ Jalankan Analisis Invert"}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menjalankan Analisis Invert</button>`}
+    <span class="spacer"></span>
+    <span class="hint">Hasilnya: rumusan ulang + daftar cara pasti gagal di Tahap 1.</span>
+  </div>
+  ${pageProblem(p)}`;
+}
+function failureCard(it){
+  if(editing && editing.collection==="failureModes" && editing.id===it.id) return editCard("failureModes", it);
+  return `<article class="card ${it.status}">
+    <div class="badges">${itemBadges("failureModes",it)}</div>
+    <div class="stmt">${esc(it.failure||"")}</div>
+    <div class="actions">
+      <button class="act ${it.status==="accepted"?"on-accept":""}" onclick="setItemStatus('failureModes','${it.id}','accepted')">✓ Terima</button>
+      <button class="act" onclick="startEdit('failureModes','${it.id}')">✎ Edit</button>
+      <button class="act ${it.status==="rejected"?"on-reject":""}" onclick="setItemStatus('failureModes','${it.id}','rejected')">✕ Tolak</button>
+      <button class="act" onclick="removeItem('failureModes','${it.id}')" title="Hapus kartu ini permanen">Hapus</button>
+    </div>
+  </article>`;
+}
+function pageInvertFailures(p){
   const modes = p.failureModes || [];
   const accepted = acceptedFailureModes(p).length;
-  return `<section class="invert-panel" id="invertPanel" aria-label="Lensa Invert — Cara Pasti Gagal">
-    <div class="col-head"><h3>🔄 Lensa Invert — Cara Pasti Gagal</h3>
-      <span class="count">${accepted} pagar pengaman diterima${modes.length ? ` dari ${modes.length} mode kegagalan` : ""}</span>
-      <span class="spacer"></span>
-      ${aiReady()
-        ? `<button class="btn small ${modes.length?"":"primary"}" onclick="generateInvert()">${modes.length?"↻ Buat Ulang Cara Pasti Gagal":"✦ Hasilkan Cara Pasti Gagal"}</button>`
-        : `<button class="btn small amber" onclick="openSettings()">Atur Sumber AI</button>`}
+  return `${invertToolbar(p, "Hasilkan Cara Pasti Gagal", "generateInvert()", modes.length > 0)}
+  <div class="col-head"><h3>⚠ Cara Pasti Gagal</h3><span class="count">${accepted} diterima${modes.length ? ` dari ${modes.length} cara gagal` : ""}</span></div>
+  ${modes.length ? `<div class="cards">${modes.map(failureCard).join("")}</div>`
+    : emptyStage("Balik pertanyaannya: bayangkan proyek ini gagal total, lalu tulis semua caranya. Hasilkan dengan AI dari tujuan dan masalahmu, atau tambah manual.")}
+  ${addItemBar("failureModes")}`;
+}
+function invertFocusCard(it, field, label){
+  if(editing && editing.collection==="failureModes" && editing.id===it.id) return editCard("failureModes", it);
+  return `<article class="card accepted">
+    <div class="badges">${itemBadges("failureModes",it)}</div>
+    <div class="stmt">${esc(it.failure||"")}</div>
+    ${it[field] ? `<div class="detail"><b>${label}:</b> ${esc(it[field])}</div>`
+      : `<div class="detail"><i>Belum diisi — edit manual atau hasilkan dengan AI.</i></div>`}
+    <div class="actions">
+      <button class="act" onclick="startEdit('failureModes','${it.id}')">✎ Edit</button>
     </div>
-    <p class="invert-intro"><b>Balik pertanyaannya: bagaimana cara proyek ini pasti gagal?</b> Tulis semua caranya, lalu hindari satu per satu — pagar pengamannya masuk ke blueprint. Terinspirasi metode <i>inversion</i> Charlie Munger: menghindari kebodohan sering lebih menentukan daripada mengejar kejeniusan.</p>
-    ${modes.length ? `<div class="cards">${modes.map(m=>itemCard("failureModes",m)).join("")}</div>`
-      : emptyStage("Belum ada mode kegagalan. Hasilkan dengan AI dari asumsi berisiko dan fakta dasarmu, atau tambah manual — bayangkan proyek ini gagal total, lalu tulis penyebabnya.")}
-    ${addItemBar("failureModes")}
-  </section>`;
+  </article>`;
+}
+function invertAcceptedEmpty(what){
+  return `<div class="empty"><h3>Belum ada cara gagal yang diterima</h3>
+    <p>${what} hanya untuk cara gagal yang kamu terima di Tahap 1. Terima dulu yang relevan di sana.</p>
+    <button class="btn primary" onclick="gotoStage(1)">← Ke Tahap 1: Cara Pasti Gagal</button></div>`;
+}
+function pageInvertCauses(p){
+  const acc = sortedAcceptedFailures(p);
+  return `${invertToolbar(p, "Perdalam Akar Penyebab dengan AI", "generateInvertCauses()", acc.some(m=>(m.cause||"").trim()))}
+  <div class="col-head"><h3>🔎 Akar Penyebab</h3><span class="count">${acc.length} cara gagal diterima</span></div>
+  ${acc.length ? `<div class="cards">${acc.map(m=>invertFocusCard(m,"cause","Penyebab/akar")).join("")}</div>`
+    : invertAcceptedEmpty("Akar penyebab")}`;
+}
+function pageInvertGuards(p){
+  const acc = sortedAcceptedFailures(p);
+  return `${invertToolbar(p, "Hasilkan Pagar Pengaman dengan AI", "generateInvertGuards()", acc.some(m=>(m.guard||"").trim()))}
+  <div class="col-head"><h3>🛡 Pagar Pengaman</h3><span class="count">diurutkan dari bahaya tertinggi</span></div>
+  ${acc.length ? `<div class="cards">${acc.map(m=>invertFocusCard(m,"guard","🛡 Pagar pengaman")).join("")}</div>`
+    : invertAcceptedEmpty("Pagar pengaman")}`;
+}
+function pageInvertPlan(p){
+  const acc = sortedAcceptedFailures(p);
+  return `
+  <div class="toolbar">
+    ${aiReady()
+      ? `<button class="btn ${p.invertPlan?"":"primary"}" onclick="generateInvertPlan()">${p.invertPlan?"↻ Buat Ulang Rencana Anti-Gagal":"✦ Susun Rencana Anti-Gagal dengan AI"}</button>`
+      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
+    <span class="spacer"></span>
+    <button class="btn" onclick="exportInvertMarkdown()">⬇ Unduh Markdown</button>
+    <button class="btn" onclick="exportInvertPdf()">🖨 Cetak / PDF</button>
+  </div>
+  ${acc.length || p.invertPlan ? invertDocHTML(p)
+    : emptyStage("Rencana anti-gagal merangkum tujuan, cara gagal teratas, akar penyebab, pagar pengaman, dan langkah prioritas. Terima dulu cara gagal di Tahap 1, lengkapi akar dan pagarnya, lalu susun rencananya di sini.")}`;
+}
+function invertDocHTML(p){
+  const acc = sortedAcceptedFailures(p);
+  const plan = p.invertPlan || {};
+  const li = arr => arr && arr.length ? `<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
+  const rows = acc.length
+    ? `<table><thead><tr><th>Cara Pasti Gagal</th><th>Akar Penyebab</th><th>Pagar Pengaman</th><th>Bahaya</th></tr></thead><tbody>${
+        acc.map(m=>`<tr><td>${esc(m.failure)}</td><td>${esc(m.cause||"—")}</td><td>${esc(m.guard||"—")}</td><td>${DANGER_LEVELS[m.danger]||"Sedang"}</td></tr>`).join("")}</tbody></table>`
+    : "<p>—</p>";
+  return `<div class="doc" id="invertDoc">
+    <h1>Rencana Anti-Gagal — ${esc(p.title.replace(/^Contoh:\s*/,""))}</h1>
+    <div class="doc-sub">Mode Invert · disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}</div>
+    <h2>1. Tujuan &amp; Masalah</h2>
+    <p>${esc(p.reframe || p.intake.problem)}</p>
+    ${p.reframe && p.intake.problem ? `<p><i>Rumusan awal:</i> ${esc(p.intake.problem)}</p>` : ""}
+    ${p.intake.desiredOutcome ? `<p><i>Hasil yang diinginkan:</i> ${esc(p.intake.desiredOutcome)}</p>` : ""}
+    ${p.intake.targetUser ? `<p><i>Untuk:</i> ${esc(p.intake.targetUser)}</p>` : ""}
+    <h2>2. Cara Pasti Gagal, Akar &amp; Pagarnya</h2>
+    <p><i>Dibalik dari pertanyaan “bagaimana cara proyek ini pasti gagal?” — terinspirasi inversion Charlie Munger. Ini yang harus dihindari, diurutkan dari bahaya tertinggi.</i></p>
+    ${rows}
+    <h2>3. Ringkasan</h2>
+    <p>${esc(plan.summary || "Rencana belum disusun dengan AI. Tabel di atas adalah rangkuman cara gagal, akar, dan pagar yang sudah diterima.")}</p>
+    <h2>4. Langkah Prioritas</h2>
+    ${li(plan.priorities)}
+  </div>`;
+}
+function invertMarkdown(p){
+  const acc = sortedAcceptedFailures(p);
+  const plan = p.invertPlan || {};
+  const cell = s => String(s ?? "").replace(/\|/g,"\\|").replace(/\n/g," ");
+  let md = `# Rencana Anti-Gagal — ${p.title.replace(/^Contoh:\s*/,"")}\n\n`;
+  md += `Mode Invert · disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}\n\n`;
+  md += `## 1. Tujuan & Masalah\n\n${p.reframe || p.intake.problem}\n`;
+  if(p.reframe && p.intake.problem) md += `\n_Rumusan awal:_ ${p.intake.problem}\n`;
+  if(p.intake.desiredOutcome) md += `\n_Hasil yang diinginkan:_ ${p.intake.desiredOutcome}\n`;
+  if(p.intake.targetUser) md += `\n_Untuk:_ ${p.intake.targetUser}\n`;
+  md += `\n## 2. Cara Pasti Gagal, Akar & Pagarnya\n\n`;
+  md += `_Dibalik dari pertanyaan “bagaimana cara proyek ini pasti gagal?” — terinspirasi inversion Charlie Munger. Ini yang harus dihindari, diurutkan dari bahaya tertinggi._\n\n`;
+  md += acc.length
+    ? `| Cara Pasti Gagal | Akar Penyebab | Pagar Pengaman | Bahaya |\n| --- | --- | --- | --- |\n`
+      + acc.map(m=>`| ${[m.failure, m.cause||"—", m.guard||"—", DANGER_LEVELS[m.danger]||"Sedang"].map(cell).join(" | ")} |`).join("\n") + "\n"
+    : "—\n";
+  md += `\n## 3. Ringkasan\n\n${plan.summary || "Rencana belum disusun dengan AI."}\n`;
+  md += `\n## 4. Langkah Prioritas\n\n` + (plan.priorities && plan.priorities.length ? plan.priorities.map(x=>`- ${x}`).join("\n") : "—") + "\n";
+  return md;
+}
+function exportInvertMarkdown(){
+  const p = cur(); if(!p) return;
+  const blob = new Blob([invertMarkdown(p)], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "rencana-anti-gagal-" + p.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".md";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  toast("Rencana Anti-Gagal Markdown diunduh.");
+}
+function exportInvertPdf(){
+  const p = cur(); if(!p) return;
+  $("#printDoc").innerHTML = invertDocHTML(p);
+  setTimeout(()=>window.print(), 60);
 }
 function pageDelete(p){
   return `${genToolbar(p,[4],"Buat Delete List dengan AI")}
@@ -1510,11 +1789,6 @@ function blueprintDocHTML(p){
     ${rows(liveItems(p.experiments), {
       head:"<thead><tr><th>Hipotesis</th><th>Cara Uji</th><th>Metrik</th><th>Durasi</th></tr></thead>",
       row:e=>`<tr><td>${esc(e.hypothesis)}</td><td>${esc(e.method||"")}</td><td>${esc(e.metric||"")}</td><td>${esc(e.duration||"")}</td></tr>`})}
-    ${acceptedFailureModes(p).length ? `<h2>${n++}. Pagar Pengaman (Lensa Invert)</h2>
-    <p><i>Dibalik dari pertanyaan “bagaimana cara proyek ini pasti gagal?” — terinspirasi inversion Charlie Munger. Ini yang harus dihindari.</i></p>
-    ${rows(acceptedFailureModes(p), {
-      head:"<thead><tr><th>Cara Pasti Gagal</th><th>Penyebab / Akar</th><th>Pagar Pengaman</th><th>Bahaya</th></tr></thead>",
-      row:m=>`<tr><td>${esc(m.failure)}</td><td>${esc(m.cause||"")}</td><td>${esc(m.guard||"")}</td><td>${DANGER_LEVELS[m.danger]||"Sedang"}</td></tr>`})}` : ""}
     <h2>${n++}. Rekomendasi Akhir</h2>
     <p>${esc(b.recommendation || "Blueprint belum disusun dengan AI. Bagian di atas adalah rangkuman tahap yang sudah terisi.")}</p>
     ${b.tradeoffs && b.tradeoffs.length ? `<p><b>Trade-off yang diambil:</b></p>${li(b.tradeoffs)}` : ""}
@@ -1570,12 +1844,6 @@ function blueprintMarkdown(p){
     ], r=>r) + "\n" : "—\n";
   md += `\n## ${n++}. Eksperimen Validasi\n\n` + table(["Hipotesis","Cara Uji","Metrik","Durasi"], liveItems(p.experiments),
     e=>[e.hypothesis, e.method, e.metric, e.duration]) + "\n";
-  if(acceptedFailureModes(p).length){
-    md += `\n## ${n++}. Pagar Pengaman (Lensa Invert)\n\n`;
-    md += `_Dibalik dari pertanyaan “bagaimana cara proyek ini pasti gagal?” — terinspirasi inversion Charlie Munger. Ini yang harus dihindari._\n\n`;
-    md += table(["Cara Pasti Gagal","Penyebab / Akar","Pagar Pengaman","Bahaya"], acceptedFailureModes(p),
-      m=>[m.failure, m.cause, m.guard, DANGER_LEVELS[m.danger]||"Sedang"]) + "\n";
-  }
   md += `\n## ${n++}. Rekomendasi Akhir\n\n${b.recommendation || "Blueprint belum disusun dengan AI."}\n`;
   if(b.tradeoffs && b.tradeoffs.length) md += `\n**Trade-off yang diambil:**\n\n${bullets(b.tradeoffs)}\n`;
   if(b.nextSteps && b.nextSteps.length) md += `\n**Langkah berikutnya:**\n\n${bullets(b.nextSteps)}\n`;
@@ -1699,9 +1967,6 @@ function projectContext(p, uptoStage){
   if(uptoStage > 1) list("ASUMSI", p.assumptions, a=>`- [${a.type}, risiko ${clampScore(a.risk)}/5] ${a.statement}`);
   if(uptoStage > 2) list("AUDIT REQUIREMENT", p.requirements, r=>`- ${r.statement} (pemilik: ${r.owner||"?"}; bukti: ${r.evidence||"tidak ada"})`);
   if(uptoStage > 3) list("FAKTA DASAR", p.truths, t=>`- ${t.statement} (keyakinan ${clampScore(t.confidence)}/5)`);
-  if(uptoStage > 3 && acceptedFailureModes(p).length)
-    c += `\nPAGAR PENGAMAN (Lensa Invert, sudah diterima pengguna — solusi tidak boleh melanggar ini):\n`
-       + acceptedFailureModes(p).map(m=>`- Gagal jika: ${m.failure} → Hindari dengan: ${m.guard}`).join("\n") + "\n";
   if(uptoStage > 4) list("DELETE LIST", p.deletions, d=>`- ${d.item}: ${DELETE_DECISIONS[d.decision]||d.decision} (skor ${clampScore(d.score)}/5)`);
   if(uptoStage > 5) list("PENYEDERHANAAN", p.simplifications, s=>`- "${s.before}" menjadi "${s.after}"`);
   if(uptoStage > 6 && p.rebuild) c += `\nSOLUSI BANGUN ULANG: ${p.rebuild.summary}\nAlur: ${(p.rebuild.flow||[]).join(" → ")}\n`;
@@ -1815,26 +2080,130 @@ async function generateStage(p, stage){
   touch(p);
   return "ok";
 }
+function invertContext(p){
+  const i = p.intake;
+  let c = `KONTEKS PROJECT (MODE INVERT)
+Judul: ${p.title}
+`;
+  c += `Masalah/tujuan: ${i.problem}
+`;
+  if(i.targetUser) c += `Yang mengalami: ${i.targetUser}
+`;
+  if(i.desiredOutcome) c += `Hasil yang diinginkan: ${i.desiredOutcome}
+`;
+  if(i.currentSolution) c += `Cara selama ini: ${i.currentSolution}
+`;
+  if(i.constraints) c += `Batasan nyata: ${i.constraints}
+`;
+  if(p.reframe) c += `Rumusan ulang masalah: ${p.reframe}
+`;
+  const acc = sortedAcceptedFailures(p);
+  if(acc.length) c += `
+CARA PASTI GAGAL YANG SUDAH DITERIMA PENGGUNA (urut bahaya tertinggi):
+`
+    + acc.map((m,idx)=>`${idx+1}. [bahaya ${DANGER_LEVELS[m.danger]||"Sedang"}] ${m.failure}`
+      + (m.cause ? `
+   Akar saat ini: ${m.cause}` : "")
+      + (m.guard ? `
+   Pagar saat ini: ${m.guard}` : "")).join("\n") + "\n";
+  return c;
+}
+const INVERT_FAILURE_TASK = `MODE INVERT (INVERSION) — CARA PASTI GAGAL.
+Balik pertanyaannya: jangan cari cara berhasil, cari cara proyek/solusi ini PASTI GAGAL. Hasilkan 4–6 mode kegagalan yang spesifik untuk konteks project ini, bukan kegagalan generik seperti "kurang promosi" atau "kehabisan dana" tanpa kaitan konteks.
+Untuk tiap mode kegagalan tulis: failure (skenario gagalnya, konkret dan bisa dibayangkan terjadi), cause (penyebab/akarnya, kenapa itu bisa terjadi), guard (pagar pengaman: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati/diperiksa), danger (low/medium/high — seberapa fatal dan seberapa mungkin).
+Urutkan dari bahaya tertinggi. Bahasa Indonesia awam, singkat, tanpa istilah akademis.`;
+async function generateInvertInitial(p){
+  const out = await callAI(invertContext(p) + "\n" + INVERT_FAILURE_TASK + `
+Sekalian tulis reframe: rumusan ulang masalah/tujuannya dalam 1–2 kalimat yang lebih tajam.
+Skema JSON: {"reframe":"...","failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`);
+  const items = normalizeItems(out.failureModes, "failureModes");
+  if(!items.length) throw new Error("AI tidak menghasilkan cara pasti gagal yang bisa dibaca. Coba lagi ya.");
+  if(out.reframe) p.reframe = String(out.reframe);
+  p.failureModes = items;
+  touch(p);
+}
+async function runInvertFromGoal(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!p.intake.problem.trim()){ toast("Kolom masalah wajib diisi dulu ya.", true); const el = $("#intake-problem"); if(el) el.focus(); return; }
+  if((p.failureModes||[]).length && !confirm("Buat ulang akan mengganti daftar cara pasti gagal saat ini, termasuk edit manualnya. Lanjut?")) return;
+  analysisError = null;
+  try{
+    showLoading("Mode Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
+    await generateInvertInitial(p);
+    hideLoading(); editing = null; renderCanvas(p);
+    toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
+  }catch(err){
+    hideLoading();
+    analysisError = {projectId:p.id, message:err.message || "Gagal menghubungi AI."};
+    renderCanvas(p);
+    toast(analysisError.message, true);
+  }
+}
 async function generateInvert(){
   const p = cur(); if(!p) return;
   syncIntake(p);
   if(!p.intake.problem.trim()){ toast("Tulis dulu masalahnya di Tahap 0 ya.", true); gotoStage(0); return; }
-  if((p.failureModes||[]).length && !confirm("Buat ulang akan mengganti daftar mode kegagalan saat ini, termasuk edit manual di panel Lensa Invert. Lanjut?")) return;
+  if((p.failureModes||[]).length && !confirm("Buat ulang akan mengganti daftar cara pasti gagal saat ini, termasuk edit manualnya. Lanjut?")) return;
   try{
-    showLoading("Lensa Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
-    const prompt = projectContext(p, 4) + `
-LENSA INVERT (INVERSION) — CARA PASTI GAGAL.
-Balik pertanyaannya: jangan cari cara berhasil, cari cara proyek/solusi ini PASTI GAGAL. Hasilkan 4–6 mode kegagalan yang spesifik untuk konteks project ini — turunkan dari asumsi paling berisiko dan fakta dasar di atas, bukan kegagalan generik seperti "kurang promosi" atau "kehabisan dana" tanpa kaitan konteks.
-Untuk tiap mode kegagalan tulis: failure (skenario gagalnya, konkret dan bisa dibayangkan terjadi), cause (penyebab/akarnya, kenapa itu bisa terjadi), guard (pagar pengaman: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati/diperiksa), danger (low/medium/high — seberapa fatal dan seberapa mungkin).
-Urutkan dari bahaya tertinggi. Bahasa Indonesia awam, singkat, tanpa istilah akademis.
-Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`;
-    const out = await callAI(prompt);
+    showLoading("Mode Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
+    const out = await callAI(invertContext(p) + "\n" + INVERT_FAILURE_TASK + `
+Skema JSON: {"failureModes":[{"failure":"...","cause":"...","guard":"...","danger":"high"}]}`);
     const items = normalizeItems(out.failureModes, "failureModes");
-    if(!items.length) throw new Error("AI tidak menghasilkan mode kegagalan yang bisa dibaca. Coba lagi ya.");
+    if(!items.length) throw new Error("AI tidak menghasilkan cara pasti gagal yang bisa dibaca. Coba lagi ya.");
     p.failureModes = items;
-    markBlueprintDirty(p); touch(p);
+    touch(p);
     hideLoading(); editing = null; renderCanvas(p);
-    toast("Cara pasti gagal tersusun. Terima yang relevan sebagai pagar pengaman, tolak yang tidak.");
+    toast("Cara pasti gagal tersusun. Terima yang relevan, tolak yang tidak.");
+  }catch(err){
+    hideLoading(); renderCanvas(p);
+    toast(err.message || "Gagal menghubungi AI.", true);
+  }
+}
+async function generateInvertField(field){
+  const p = cur(); if(!p) return;
+  const acc = sortedAcceptedFailures(p);
+  if(!acc.length){ toast("Terima dulu cara gagal di Tahap 1 ya.", true); gotoStage(1); return; }
+  const isCause = field === "cause";
+  if(acc.some(m=>(m[field]||"").trim()) && !confirm(`Buat ulang akan mengganti ${isCause ? "akar penyebab" : "pagar pengaman"} saat ini, termasuk edit manualnya. Lanjut?`)) return;
+  try{
+    showLoading(isCause ? "Mode Invert: Akar Penyebab" : "Mode Invert: Pagar Pengaman",
+      isCause ? "Menggali kenapa tiap cara gagal bisa terjadi." : "Memasang pagar konkret untuk tiap cara gagal.");
+    const task = isCause
+      ? `MODE INVERT — AKAR PENYEBAB. Untuk tiap cara pasti gagal yang diterima di atas, gali penyebab dan akarnya: kenapa itu bisa terjadi, bukan sekadar gejalanya. Tulis 1–2 kalimat konkret per item, urutan sama persis dengan daftar di atas (${acc.length} item).
+Skema JSON: {"causes":["...","..."]}`
+      : `MODE INVERT — PAGAR PENGAMAN. Untuk tiap cara pasti gagal yang diterima di atas, tulis pagar pengamannya: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati dan diperiksa, bukan sekadar niat baik. Tulis 1–2 kalimat per item, urutan sama persis dengan daftar di atas (${acc.length} item, bahaya tertinggi dulu).
+Skema JSON: {"guards":["...","..."]}`;
+    const out = await callAI(invertContext(p) + "\n" + task);
+    const list = isCause ? out.causes : out.guards;
+    if(!Array.isArray(list) || !list.length) throw new Error("AI tidak menghasilkan jawaban yang bisa dibaca. Coba lagi ya.");
+    acc.forEach((m,idx)=>{ const v = String(list[idx] ?? "").trim(); if(v) m[field] = v; });
+    touch(p);
+    hideLoading(); editing = null; renderCanvas(p);
+    toast(isCause ? "Akar penyebab tersusun. Edit yang kurang tepat." : "Pagar pengaman tersusun. Edit yang kurang tepat.");
+  }catch(err){
+    hideLoading(); renderCanvas(p);
+    toast(err.message || "Gagal menghubungi AI.", true);
+  }
+}
+function generateInvertCauses(){ return generateInvertField("cause"); }
+function generateInvertGuards(){ return generateInvertField("guard"); }
+async function generateInvertPlan(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!acceptedFailureModes(p).length){ toast("Terima dulu cara gagal di Tahap 1 ya.", true); gotoStage(1); return; }
+  if(p.invertPlan && !confirm("Buat ulang akan mengganti ringkasan dan langkah prioritas rencana anti-gagal saat ini. Lanjut?")) return;
+  try{
+    showLoading("Mode Invert: Rencana Anti-Gagal", "Merangkum cara gagal teratas, akar, pagar, dan langkah prioritasnya.");
+    const out = await callAI(invertContext(p) + `
+MODE INVERT — RENCANA ANTI-GAGAL. Susun ringkasan (3–5 kalimat bahasa awam: cara gagal paling menentukan dan garis besar pagarnya) dan langkah prioritas (3–6 langkah konkret berurutan, mulai dari pagar untuk bahaya tertinggi).
+Skema JSON: {"summary":"...","priorities":["...","..."]}`);
+    const priorities = Array.isArray(out.priorities) ? out.priorities.map(String).filter(Boolean) : [];
+    if(!String(out.summary||"").trim() && !priorities.length) throw new Error("AI tidak menghasilkan rencana yang bisa dibaca. Coba lagi ya.");
+    p.invertPlan = {summary:String(out.summary||"").trim(), priorities, generatedAt:Date.now()};
+    touch(p);
+    hideLoading(); editing = null; renderCanvas(p);
+    toast("Rencana anti-gagal tersusun. Bisa diunduh atau dicetak dari halaman ini.");
   }catch(err){
     hideLoading(); renderCanvas(p);
     toast(err.message || "Gagal menghubungi AI.", true);
@@ -1874,6 +2243,18 @@ async function nextStage(){
   const idx = list.indexOf(snapStage(p, ui.stage));
   const target = list[idx+1];
   if(target === undefined) return;
+  if(isInvert(p)){
+    if(ui.stage === 0 && !(p.failureModes||[]).length && aiReady()){
+      await runInvertFromGoal();
+      if(!(p.failureModes||[]).length) return;
+    }
+    if(ui.stage === 3 && !p.invertPlan && aiReady() && acceptedFailureModes(p).length){
+      await generateInvertPlan();
+      if(!p.invertPlan) return;
+    }
+    gotoStage(target);
+    return;
+  }
   if(target > 0 && !hasStageData(p,target) && aiReady()){
     const before = ui.stage;
     await generatePage([target], false);
@@ -2004,7 +2385,9 @@ function openMethodology(){
   <div class="modal wide" role="dialog" aria-label="Tentang metodologi">
     <h2>Tentang Metodologi</h2>
     <p class="sub">${APP_NAME} mengoperasionalkan penalaran prinsip pertama (first principles reasoning): membongkar masalah sampai ke fakta paling dasar, lalu membangun solusi dari sana — bukan meniru cara kompetitor (reasoning by analogy).</p>
-    <h3>Alur 11 tahap</h3>
+    <h3>Dua mode berpikir</h3>
+    <p>Setiap project bisa dikerjakan dengan dua mode, dipilih saat membuat project dan bisa diganti kapan pun di dalam project tanpa kehilangan data. <b>First Principles</b> membongkar masalah lewat 11 tahap. <b>Invert</b> membalik pertanyaannya lewat 5 tahap: cari cara pasti gagal, gali akarnya, pasang pagarnya. Keduanya berbagi rumusan masalah yang sama.</p>
+    <h3>Alur First Principles (11 tahap)</h3>
     <p>Problem → Asumsi → Requirement → Fakta Dasar → Hapus → Sederhanakan → Bangun Ulang → Percepat &amp; Otomasi → MVP → Eksperimen → Blueprint, satu tahap satu halaman. Urutannya disengaja: penghapusan sebelum penambahan, penyederhanaan sebelum otomasi.</p>
     <h3>Lima prinsip pegangan</h3>
     <ul>
@@ -2014,8 +2397,8 @@ function openMethodology(){
       <li>Jangan mengotomasi proses yang belum disederhanakan.</li>
       <li>Jangan meniru bentuk solusi lama — cari hasil akhir yang sebenarnya diinginkan pengguna.</li>
     </ul>
-    <h3>Lensa Invert — Cara Pasti Gagal</h3>
-    <p>Di halaman Fakta Dasar ada panel tambahan di luar 11 tahap: balik pertanyaannya menjadi “bagaimana cara proyek ini pasti gagal?”, tulis mode kegagalannya, lalu ubah jadi pagar pengaman di blueprint. Terinspirasi metode <i>inversion</i> Charlie Munger (“invert, always invert”). Mode kegagalan yang kamu terima ikut menjadi konteks tahap berikutnya, supaya solusi yang dibangun tidak melanggar pagar pengamannya sendiri.</p>
+    <h3>Alur Invert (5 tahap)</h3>
+    <p>Tujuan &amp; Masalah → Cara Pasti Gagal → Akar Penyebab → Pagar Pengaman → Rencana Anti-Gagal, satu tahap satu halaman. Balik pertanyaannya menjadi “bagaimana cara proyek ini pasti gagal?”, tulis mode kegagalannya, gali akarnya, lalu ubah jadi pagar pengaman dan rencana anti-gagal yang bisa diekspor. Terinspirasi metode <i>inversion</i> Charlie Munger (“invert, always invert”): menghindari kebodohan sering lebih menentukan daripada mengejar kejeniusan.</p>
     <h3>Skor yang dipakai</h3>
     <ul>
       <li><b>Assumption Risk Score (1–5):</b> seberapa berbahaya sebuah asumsi jika ternyata salah.</li>
