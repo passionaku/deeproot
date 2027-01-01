@@ -575,6 +575,107 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .stage-hero{margin-top:11px}
   .mode-cards{grid-template-columns:1fr}
 }
+
+/* ---------- polish popup & modal: estetik, selaras kartu hero tahap ---------- */
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-bg{background:radial-gradient(900px 480px at 50% -8%,rgba(190,220,155,.5),transparent 62%),rgba(43,60,36,.46);backdrop-filter:blur(7px) saturate(1.08);-webkit-backdrop-filter:blur(7px) saturate(1.08);animation:modalFade .22s ease both}
+.modal{border:1px solid rgba(194,210,172,.9);border-radius:24px;box-shadow:0 28px 70px rgba(35,55,28,.28),0 6px 20px rgba(35,55,28,.14),inset 0 1px 0 rgba(255,255,255,.9);animation:modalPop .28s cubic-bezier(.2,.9,.3,1.08) both}
+.modal.intake-modal{max-width:800px;border-radius:24px;background:linear-gradient(180deg,#ffffff,#fcfef8 55%)}
+.intake-head{position:sticky;top:0;z-index:3;gap:14px;padding:20px 24px 14px;border-bottom:1px solid #e4ecd6;background:radial-gradient(420px 180px at 92% -40%,rgba(190,220,155,.55),transparent 65%),linear-gradient(120deg,#eef6e1,#ffffff 72%);border-radius:24px 24px 0 0;overflow:hidden}
+.intake-head::after{content:"";position:absolute;right:-52px;top:-74px;width:168px;height:168px;border-radius:50%;background:radial-gradient(circle,rgba(124,184,78,.20),transparent 68%);pointer-events:none}
+.intake-head .grow{position:relative;z-index:1}
+.intake-head h2{font-size:1.38rem;line-height:1.18;letter-spacing:-.025em;margin:1px 0 5px}
+.intake-head .sub{font-size:.93rem;line-height:1.5;color:#52664a;max-width:620px}
+.intake-head .sub b{color:#3d6b24}
+.popup-medal{position:relative;z-index:1;flex:none;width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#6fae42,#4c8430);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(76,132,48,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.popup-medal.amber{background:linear-gradient(145deg,#e8a83a,#a86a08);box-shadow:0 8px 18px rgba(168,106,8,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.popup-medal svg{display:block}
+.intake-close{position:relative;z-index:1;width:38px;height:38px;background:rgba(255,255,255,.82);border-color:#d3e0bd;box-shadow:0 3px 10px rgba(60,85,45,.10)}
+.intake-close:hover{background:#fff;transform:rotate(90deg)}
+.intake-close:focus-visible,.mode-card:has(input:focus-visible),.ctx-opt:has(input:focus-visible){outline:3px solid rgba(217,138,18,.5);outline-offset:2px}
+.intake-body{padding:17px 24px 6px}
+.intake-body .field label{font-size:.94rem}
+.intake-body textarea{border-radius:16px;padding:13px 15px;background:linear-gradient(180deg,#ffffff,#fbfdf6);border-color:#c9d8b2;box-shadow:inset 0 1px 3px rgba(60,85,45,.05);line-height:1.55}
+.intake-body textarea::placeholder{color:#7e9073}
+.intake-body textarea:focus{border-color:#5f9e36;box-shadow:0 0 0 4px rgba(95,158,54,.16),0 8px 20px rgba(95,158,54,.10)}
+.intake-body .hint{margin-top:7px}
+.intake-error{border-radius:14px;padding:11px 14px;box-shadow:0 5px 14px rgba(201,79,56,.10)}
+.intake-foot{padding:13px 24px 16px;border-top:1px solid #e4ecd6;background:linear-gradient(0deg,rgba(247,250,240,.97),rgba(255,255,255,.9));backdrop-filter:blur(8px);border-radius:0 0 24px 24px}
+.intake-foot .btn{min-height:44px;padding:10px 24px;border-radius:999px;font-weight:700}
+.intake-foot .btn.ghost{border:1px solid #d3e0bd;background:#fff;color:#52664a}
+.intake-foot .btn.ghost:hover{border-color:#a9c48a;color:#24351c;background:#f4f8ec}
+.intake-foot .btn.primary{background:linear-gradient(135deg,#6fae42,#4c8430);border-color:#4c8430;box-shadow:0 9px 20px rgba(76,132,48,.30),inset 0 1px 0 rgba(255,255,255,.3)}
+.intake-foot .btn.primary:hover{background:linear-gradient(135deg,#5f9e36,#406f27);transform:translateY(-1px)}
+.intake-foot .btn:disabled{transform:none;box-shadow:none}
+/* kartu mode berikon */
+.mode-cards{gap:12px;margin-bottom:17px}
+.mode-card{border-radius:18px;padding:15px 16px 14px;background:linear-gradient(165deg,#ffffff,#fbfdf6);transition:transform .16s,border-color .16s,box-shadow .16s,background .16s}
+.mode-card:hover{border-color:#a9c48a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,85,45,.12)}
+.mode-card.invert:hover{border-color:#e3c078}
+.mode-card .mc-top{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.mode-card .mc-icon{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#e9f4dd,#ddefc9);border:1px solid #c9dfae;color:#4c8430;transition:all .16s}
+.mode-card.invert .mc-icon{background:linear-gradient(145deg,#fdf3d7,#fbe7b8);border-color:#ecd28f;color:#a86a08}
+.mode-card .mc-title{margin:0;font-size:1.02rem;letter-spacing:-.01em}
+.mode-card .mc-check{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#6fae42,#4c8430);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6);transition:all .16s;box-shadow:0 4px 10px rgba(76,132,48,.3)}
+.mode-card.invert .mc-check{background:linear-gradient(145deg,#e8a83a,#a86a08);box-shadow:0 4px 10px rgba(168,106,8,.3)}
+.mode-card p{font-size:.88rem;line-height:1.5}
+.mode-card:has(input:checked){border-color:#5f9e36;background:radial-gradient(320px 150px at 100% 0%,rgba(160,205,110,.28),transparent 65%),linear-gradient(150deg,#eef6e1,#ffffff 78%);box-shadow:0 12px 28px rgba(95,158,54,.18),inset 0 0 0 1px rgba(95,158,54,.25)}
+.mode-card.invert:has(input:checked){border-color:#d99a1f;background:radial-gradient(320px 150px at 100% 0%,rgba(240,190,90,.30),transparent 65%),linear-gradient(150deg,#fdf3d7,#ffffff 78%);box-shadow:0 12px 28px rgba(224,154,31,.20),inset 0 0 0 1px rgba(224,154,31,.28)}
+.mode-card:has(input:checked) .mc-icon{background:linear-gradient(145deg,#6fae42,#4c8430);border-color:#4c8430;color:#fff;box-shadow:0 6px 14px rgba(76,132,48,.28)}
+.mode-card.invert:has(input:checked) .mc-icon{background:linear-gradient(145deg,#e8a83a,#a86a08);border-color:#a86a08;color:#fff;box-shadow:0 6px 14px rgba(168,106,8,.28)}
+.mode-card:has(input:checked) .mc-check{opacity:1;transform:scale(1)}
+/* wizard pertanyaan konteks */
+.ctx-count{display:inline-flex;align-items:center;gap:7px;background:#eef6e1;border:1px solid #c9dfae;color:#4c8430;border-radius:999px;padding:3px 11px;margin-bottom:10px}
+.ctx-progress{height:10px;background:#e7efdb;box-shadow:inset 0 1px 3px rgba(60,85,45,.14);margin:0 0 18px}
+.ctx-progress i{box-shadow:0 2px 7px rgba(76,132,48,.35)}
+.ctx-progress.invert i{box-shadow:0 2px 7px rgba(168,106,8,.35)}
+.ctx-q{font-size:1.24rem;letter-spacing:-.015em;margin-bottom:15px}
+.ctx-opts{gap:10px;margin-bottom:15px}
+.ctx-opt{position:relative;align-items:center;border-radius:16px;padding:13px 42px 13px 15px;background:linear-gradient(165deg,#ffffff,#fbfdf6);transition:transform .14s,border-color .14s,box-shadow .14s,background .14s}
+.ctx-opt:hover{border-color:#a9c48a;transform:translateY(-1px);box-shadow:0 8px 20px rgba(60,85,45,.11)}
+.ctx-opt.invert:hover{border-color:#e3c078}
+.ctx-opt input{margin:0;width:19px;height:19px}
+.ctx-opt::after{content:"✓";position:absolute;right:13px;top:50%;transform:translateY(-50%) scale(.6);width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#6fae42,#4c8430);color:#fff;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:0;transition:all .15s;box-shadow:0 4px 10px rgba(76,132,48,.3)}
+.ctx-opt.invert::after{background:linear-gradient(145deg,#e8a83a,#a86a08);box-shadow:0 4px 10px rgba(168,106,8,.3)}
+.ctx-opt:has(input:checked){border-color:#5f9e36;background:radial-gradient(340px 140px at 100% 0%,rgba(160,205,110,.25),transparent 65%),linear-gradient(150deg,#eef6e1,#ffffff 80%);box-shadow:0 10px 24px rgba(95,158,54,.16),inset 0 0 0 1px rgba(95,158,54,.22)}
+.ctx-opt.invert:has(input:checked){border-color:#d99a1f;background:radial-gradient(340px 140px at 100% 0%,rgba(240,190,90,.28),transparent 65%),linear-gradient(150deg,#fdf3d7,#ffffff 80%);box-shadow:0 10px 24px rgba(224,154,31,.18),inset 0 0 0 1px rgba(224,154,31,.25)}
+.ctx-opt:has(input:checked)::after{opacity:1;transform:translateY(-50%) scale(1)}
+.ctx-loading{padding:34px 18px 26px}
+.ctx-spinner{width:52px;height:52px;border-width:5px;border-color:#e3eed2;border-top-color:#5f9e36;box-shadow:0 8px 20px rgba(95,158,54,.16)}
+/* modal Pengaturan & Tentang: bahasa visual sama */
+.modal.pretty{padding:0;max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#ffffff,#fcfef8 55%)}
+.modal.pretty.wide{max-width:800px}
+.modal.pretty .intake-body{padding-bottom:10px}
+.modal.pretty h3{color:#3d6b24;letter-spacing:-.01em}
+.modal.pretty .seg{background:#eef4e2;border-color:#c9d8b2;padding:4px;box-shadow:inset 0 1px 3px rgba(60,85,45,.08)}
+.modal.pretty .seg button{border-radius:999px;transition:all .15s}
+.modal.pretty .seg button.on{background:linear-gradient(135deg,#6fae42,#4c8430);box-shadow:0 5px 14px rgba(76,132,48,.28)}
+.modal.pretty input{border-radius:13px;padding:10px 13px;background:linear-gradient(180deg,#ffffff,#fbfdf6)}
+.modal.pretty input:focus{border-color:#5f9e36;box-shadow:0 0 0 4px rgba(95,158,54,.16)}
+.modal.pretty .test-result{display:block;margin-top:4px}
+@media(max-width:620px){
+  .modal{border-radius:20px}
+  .modal.intake-modal,.modal.pretty{border-radius:20px}
+  .intake-head{padding:16px 16px 12px;gap:11px;border-radius:20px 20px 0 0}
+  .popup-medal{width:42px;height:42px;border-radius:13px}
+  .intake-head h2{font-size:1.2rem}
+  .intake-head .sub{font-size:.89rem}
+  .intake-body{padding:14px 16px 4px}
+  .mode-cards{gap:10px;margin-bottom:14px}
+  .mode-card{padding:13px 14px}
+  .intake-foot{padding:12px 16px calc(15px + env(safe-area-inset-bottom));border-radius:0 0 20px 20px}
+  .ctx-q{font-size:1.12rem}
+  .ctx-opt{padding:12px 40px 12px 13px}
+  .ctx-foot{gap:5px}
+  .ctx-foot .btn{padding:10px 9px;font-size:.82rem}
+  .modal.pretty{max-height:calc(100dvh - 20px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .modal-bg,.modal{animation:none}
+  .mode-card,.ctx-opt,.intake-close{transition:none}
+  .mode-card:hover,.ctx-opt:hover,.intake-foot .btn.primary:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1006,6 +1107,7 @@ function newProject(){
   $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeModal()">
   <div class="modal intake-modal" role="dialog" aria-modal="true" aria-label="Buat Project Baru">
     <div class="intake-head">
+      <div class="popup-medal" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-linecap="round"><path d="M24 5v13" stroke-width="4"/><path d="M24 18c0 6-7 7-11 12M24 18c0 7 6 8 10 13M24 18v12c0 5-3 8-7 11M24 30c0 5 3 8 7 11M24 30v14" stroke-width="3.6"/></svg></div>
       <div class="grow">
         <h2>Buat Project Baru</h2>
         <p class="sub">Tulis masalahnya saja dulu. Klik <b>Jalankan</b>, AI akan mengajukan <b>10 pertanyaan pilihan ganda</b> untuk memahami konteksnya lebih dalam sebelum analisis.</p>
@@ -1017,12 +1119,14 @@ function newProject(){
       <div class="mode-cards" role="radiogroup" aria-label="Pilih mode berpikir">
         <label class="mode-card">
           <input type="radio" name="np-mode" value="fp" checked>
-          <span class="mc-title"><span class="mc-dot"></span>First Principles</span>
+          <span class="mc-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5 6 12 13.5 4"/></svg></span>
+          <span class="mc-top"><span class="mc-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="mc-title">First Principles</span></span>
           <p>Bongkar masalah sampai ke akar lewat 11 tahap: audit asumsi, fakta dasar, hapus yang tidak perlu, bangun ulang, lalu uji.</p>
         </label>
         <label class="mode-card invert">
           <input type="radio" name="np-mode" value="invert">
-          <span class="mc-title"><span class="mc-dot"></span>🔄 Invert</span>
+          <span class="mc-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5 6 12 13.5 4"/></svg></span>
+          <span class="mc-top"><span class="mc-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span><span class="mc-title">Invert</span></span>
           <p>Balik cara berpikirnya: cari cara proyek ini pasti gagal, gali akarnya, lalu pasang pagar pengamannya.</p>
         </label>
       </div>
@@ -1124,6 +1228,7 @@ function contextModalShell(p, title, sub, body, foot){
   $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeContextWizard()">
   <div class="modal intake-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
     <div class="intake-head">
+      <div class="popup-medal ${isInvert(p)?"amber":""}" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
       <div class="grow"><h2>${esc(title)}</h2><p class="sub">${sub}</p></div>
       <button type="button" class="intake-close" onclick="closeContextWizard()" aria-label="Tutup" title="Tutup">✕</button>
     </div>
@@ -1203,15 +1308,20 @@ function renderContextWizard(p){
      <button type="button" class="btn primary" onclick="${last?"finishContextQuestions()":"contextNav(1)"}">${last?"Hasilkan Analisis →":"Berikutnya →"}</button>`);
 }
 function currentContextQuestion(p){ return p.contextQA.questions[p.contextQA.index]; }
+function refreshContextCount(p){
+  const el = document.querySelector(".ctx-count"); if(!el) return;
+  const qa = p.contextQA, answered = qa.questions.filter(x=>x.answer || (x.other||"").trim()).length;
+  el.textContent = `Pertanyaan ${qa.index+1} dari ${qa.questions.length} · ${answered} terjawab`;
+}
 function setContextAnswer(v){
   const p = ctxProject(); if(!p) return;
   const q = currentContextQuestion(p);
-  q.answer = v; q.skipped = false; touch(p);
+  q.answer = v; q.skipped = false; touch(p); refreshContextCount(p);
 }
 function setContextOther(v){
   const p = ctxProject(); if(!p) return;
   const q = currentContextQuestion(p);
-  q.other = v; if(v.trim()) q.skipped = false; touch(p);
+  q.other = v; if(v.trim()) q.skipped = false; touch(p); refreshContextCount(p);
 }
 function contextNav(dir){
   const p = ctxProject(); if(!p) return;
@@ -2516,10 +2626,17 @@ function closeModal(){ $("#modalRoot").innerHTML = ""; document.body.style.overf
 document.addEventListener("keydown", e=>{ if(e.key === "Escape" && $("#modalRoot").innerHTML) closeModal(); });
 function openSettings(){
   const src = settings.source === "byok" ? "byok" : "endpoint";
-  $("#modalRoot").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
-  <div class="modal" role="dialog" aria-label="Pengaturan AI">
-    <h2>Pengaturan AI</h2>
-    <p class="sub">Pilih sumber AI-nya. <b>Endpoint DeepRoot</b> memakai server ${APP_NAME} — kamu tidak perlu API key sendiri. <b>API key sendiri</b> memakai key milikmu yang hanya disimpan di browser ini.</p>
+  $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal pretty" role="dialog" aria-modal="true" aria-label="Pengaturan AI">
+    <div class="intake-head">
+      <div class="popup-medal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+      <div class="grow">
+        <h2>Pengaturan AI</h2>
+        <p class="sub">Pilih sumber AI-nya. <b>Endpoint DeepRoot</b> memakai server ${APP_NAME} — kamu tidak perlu API key sendiri. <b>API key sendiri</b> memakai key milikmu yang hanya disimpan di browser ini.</p>
+      </div>
+      <button type="button" class="intake-close" onclick="closeModal()" aria-label="Tutup" title="Tutup">✕</button>
+    </div>
+    <div class="intake-body">
     <div class="field">
       <label>Sumber AI</label>
       <div class="seg" role="radiogroup" aria-label="Sumber AI">
@@ -2547,13 +2664,15 @@ function openSettings(){
         <div class="hint">Sesuaikan dengan penyedia endpoint-mu, mis. llama-3.3-70b-versatile untuk Groq.</div>
       </div>
     </div>
-    <div class="row">
-      <button class="btn primary" onclick="saveSettingsFromForm()">Simpan Pengaturan</button>
-      <button class="btn" onclick="testConnection()">Tes Koneksi</button>
+    <span class="test-result" id="testResult"></span>
+    </div>
+    <div class="intake-foot">
       <button class="btn ghost" onclick="closeModal()">Tutup</button>
-      <span class="test-result" id="testResult"></span>
+      <button class="btn" onclick="testConnection()">Tes Koneksi</button>
+      <button class="btn primary" onclick="saveSettingsFromForm()">Simpan Pengaturan</button>
     </div>
   </div></div>`;
+  document.body.style.overflow = "hidden";
 }
 function setAiSource(src){
   settings.source = src === "byok" ? "byok" : "endpoint";
@@ -2628,10 +2747,17 @@ async function testConnection(){
   }
 }
 function openMethodology(){
-  $("#modalRoot").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
-  <div class="modal wide" role="dialog" aria-label="Tentang metodologi">
-    <h2>Tentang Metodologi</h2>
-    <p class="sub">${APP_NAME} mengoperasionalkan penalaran prinsip pertama (first principles reasoning): membongkar masalah sampai ke fakta paling dasar, lalu membangun solusi dari sana — bukan meniru cara kompetitor (reasoning by analogy).</p>
+  $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal pretty wide" role="dialog" aria-modal="true" aria-label="Tentang metodologi">
+    <div class="intake-head">
+      <div class="popup-medal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+      <div class="grow">
+        <h2>Tentang Metodologi</h2>
+        <p class="sub">${APP_NAME} mengoperasionalkan penalaran prinsip pertama (first principles reasoning): membongkar masalah sampai ke fakta paling dasar, lalu membangun solusi dari sana — bukan meniru cara kompetitor (reasoning by analogy).</p>
+      </div>
+      <button type="button" class="intake-close" onclick="closeModal()" aria-label="Tutup" title="Tutup">✕</button>
+    </div>
+    <div class="intake-body">
     <h3>Mulai dari satu masalah, lalu 10 pertanyaan konteks</h3>
     <p>Project baru cukup dimulai dari satu kolom: masalahnya apa. Setelah itu AI mengajukan 10 pertanyaan pilihan ganda yang spesifik untuk masalahmu (boleh dilewati, ada kolom jawaban lain) untuk memahami konteksnya lebih dalam. Jawabanmu dipakai di semua tahap analisis dan bisa diubah kapan pun dari Tahap 0.</p>
     <h3>Dua mode berpikir</h3>
@@ -2656,8 +2782,10 @@ function openMethodology(){
     </ul>
     <h3>Catatan sumber</h3>
     <p>Kerangka ini diadaptasi dari rangkuman publik tentang cara berpikir prinsip pertama dan “The Algorithm” (Question Requirement → Delete → Simplify → Accelerate → Automate) yang beredar luas di sumber-sumber populer. Ini <b>bukan</b> metodologi resmi atau proprietary milik Tesla, SpaceX, atau perusahaan mana pun, dan ${APP_NAME} tidak berafiliasi dengan mereka. Keputusan akhir selalu di tanganmu: AI memberi rekomendasi beserta alasannya, kamu yang menerima, mengedit, atau menolaknya.</p>
-    <div class="row"><button class="btn primary" onclick="closeModal()">Mengerti</button></div>
+    </div>
+    <div class="intake-foot"><button class="btn primary" onclick="closeModal()">Mengerti</button></div>
   </div></div>`;
+  document.body.style.overflow = "hidden";
 }
 
 /* ---------- init ---------- */
