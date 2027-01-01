@@ -43,8 +43,7 @@ dijalankan dan diekspor (Markdown/PDF).
    Pertanyaan**.
 3. Mode **First Principles**: ikuti 11 tahap penuh, satu tahap satu halaman,
    termasuk audit syarat dan evaluasi percepatan/otomasi, diakhiri
-   **Final Blueprint** lengkap dengan First Principles Quality Score
-   (7 kriteria), bisa diunduh sebagai Markdown atau dicetak jadi PDF.
+   **Final Blueprint** yang bisa diunduh sebagai Markdown atau dicetak jadi PDF.
 4. Mode **Invert** (terinspirasi metode *inversion* Charlie Munger): 5 tahap
    satu tahap satu halaman — Tujuan & Masalah → Cara Pasti Gagal → Akar
    Penyebab → Pagar Pengaman → **Rencana Anti-Gagal** yang juga bisa diunduh
@@ -134,8 +133,8 @@ Sesuai PRD §15, MVP mencakup F1 (Problem Intake + klarifikasi), F2 (Assumption
 Extractor & Classifier, taksonomi 7 tipe + Assumption Risk Score), F4 (Fundamental
 Truths + 5 Whys + confidence), F5 (Delete Mode + Deletion Score), F6
 (Simplification before → after), F7 (Rebuild-From-Zero), F9 (MVP Distiller),
-F10 (Validation Experiments), F11 (Final Blueprint + ekspor Markdown/PDF +
-Quality Score), F12 (kartu otomatis diterima; edit/hapus di semua tahap),
+F10 (Validation Experiments), F11 (Final Blueprint + ekspor Markdown/PDF),
+F12 (kartu otomatis diterima; edit/hapus di semua tahap),
 dan F14 (manajemen project: autosave, hapus permanen).
 
 Stage 2 (Interogasi Syarat) dan Stage 7 (Acceleration & Automation)

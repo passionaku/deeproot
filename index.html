@@ -187,14 +187,6 @@ table.mvp tr:last-child td,table.mvp tr:last-child th{border-bottom:none}
 .doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
 .doc th,.doc td{border:1px solid #d5dac6;padding:8px 10px;text-align:left;vertical-align:top}
 .doc th{background:#eef0e0}
-.quality{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px;margin-bottom:16px}
-.qcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
-.qcard .qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.qcard h4{font-size:.98rem}
-.qcard p{color:var(--muted);font-size:.87rem;margin-top:6px}
-.qtotal{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#e9f4dd,#f0f4e6);border:1px solid var(--lime2);border-radius:var(--radius);padding:18px 22px;margin-bottom:16px;flex-wrap:wrap}
-.qtotal .big{font-size:2.5rem;font-weight:800;color:var(--lime2);line-height:1}
-.qtotal p{color:var(--muted);max-width:560px}
 .modal-bg{position:fixed;inset:0;background:rgba(40,55,35,.45);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:26px 14px;overflow-y:auto}
 .modal{background:var(--panel);border:1px solid var(--line2);border-radius:18px;max-width:620px;width:100%;padding:26px;box-shadow:var(--shadow)}
 .modal.wide{max-width:760px}
@@ -228,8 +220,8 @@ h1,h2,.page-head h2,.hero h1{letter-spacing:-.02em}
 .btn.primary{box-shadow:0 6px 16px rgba(95,158,54,.28)}
 .btn.amber{box-shadow:0 6px 16px rgba(224,154,31,.25)}
 .btn:hover{box-shadow:0 4px 12px rgba(60,85,45,.12)}
-.proj,.card,.qcard{border-radius:16px;transition:transform .15s,box-shadow .15s,border-color .15s}
-.proj:hover,.card:hover,.qcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,85,45,.12);border-color:var(--line2)}
+.proj,.card{border-radius:16px;transition:transform .15s,box-shadow .15s,border-color .15s}
+.proj:hover,.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(60,85,45,.12);border-color:var(--line2)}
 .panel{border-radius:18px}
 input,textarea,select{border-radius:12px;transition:border-color .15s,box-shadow .15s}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(95,158,54,.18)}
@@ -249,8 +241,6 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--lime);bo
 .reframe{background:linear-gradient(120deg,#eef6e1,#f4f8ec)}
 .callout{box-shadow:0 4px 16px rgba(224,154,31,.12)}
 .empty{background:linear-gradient(160deg,#ffffff,#f2f6e9)}
-.qcard{border-top:3px solid var(--lime)}
-.qtotal{box-shadow:0 6px 20px rgba(95,158,54,.12)}
 .doc table tbody tr:nth-child(even){background:#f7f9ef}
 .doc h2{border-bottom:2px solid #cfe0b4}
 table.mvp tr:nth-child(even){background:#f7f9ef}
@@ -386,12 +376,6 @@ table.mvp th{width:152px;font-size:.82rem}
 .doc li{margin:3px 0}
 .doc table{margin:8px 0;font-size:.88rem}
 .doc th,.doc td{padding:6px 8px}
-.quality{grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:9px;margin-bottom:12px}
-.qcard{padding:11px 12px;border-radius:13px}
-.qcard h4{font-size:.93rem}
-.qcard p{font-size:.83rem;margin-top:4px}
-.qtotal{gap:13px;border-radius:14px;padding:13px 16px;margin-bottom:12px}
-.qtotal .big{font-size:2rem}
 .modal-bg{padding:18px 12px}
 .modal{border-radius:16px;padding:19px 20px}
 .modal h2{font-size:1.15rem;margin-bottom:4px}
@@ -470,9 +454,6 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .invert-panel .card::before{background:#ecd28f}
 .invert-panel .col-head .count{background:none;border:none;padding:0;color:var(--muted);font-weight:600}
 .invert-panel .card.accepted::before{background:var(--amber)}
-.qtotal{background:linear-gradient(120deg,var(--acc-soft),#ffffff);border-color:var(--acc-line)}
-.qtotal .big{color:var(--acc)}
-.qcard{border-top:3px solid var(--acc2)}
 .doc{border-top:5px solid var(--acc2);box-shadow:0 12px 32px rgba(60,85,45,.12)}
 .doc h2{color:var(--acc);border-bottom-color:var(--acc-line)}
 /* ---------- konten lebih lebar di desktop (permintaan Aldy: sisi kosong terlalu banyak) ---------- */
@@ -480,7 +461,6 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .top-in{max-width:1340px;padding:8px 24px}
 .two-col{gap:16px}
 .cards{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
-.quality{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .stage-hero p{max-width:900px}
 .doc{padding:26px 38px}
 .doc p,.doc li{max-width:96ch}
@@ -781,7 +761,6 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   /* kartu & aksi: empat tombol sejajar sama lebar, sentuh 40px */
   .cards{grid-template-columns:1fr;gap:10px}
   .factor-grid{grid-template-columns:1fr;gap:10px}
-  .quality{grid-template-columns:1fr 1fr;gap:9px}
   .card{padding:13px 14px;border-radius:15px}
   .card .badges{gap:4px}
   .type-badge,.score{font-size:.63rem;padding:3px 7px}
@@ -805,8 +784,6 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .doc{padding:17px 15px;border-radius:16px}
   .doc h1{font-size:1.22rem}
   .doc h2{font-size:1rem;margin:16px 0 6px}
-  .qtotal{padding:13px 15px;gap:11px}
-  .qtotal .big{font-size:1.9rem}
   table.mvp th{width:104px}
   /* popup: kartu mode ringkas sebaris ikon-judul, field terlihat */
   .intake-head{padding:14px 15px 10px;gap:10px}
@@ -840,7 +817,6 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 @media(max-width:380px){
   .mode-seg button{padding:0 5px;font-size:.65rem}
   .top:has(#modeSwitch:not([hidden])) .icon-btn{width:32px;height:32px;min-height:32px}
-  .quality{grid-template-columns:1fr}
   .ctx-foot .btn{font-size:.8rem;padding:10px 6px}
 }
 /* tombol ikon saja (navigasi tahap, dokumen) */
@@ -895,17 +871,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .bp-sec table{width:100%;border-collapse:collapse;font-size:.87rem;margin:8px 0}
 .bp-sec th,.bp-sec td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.45}
 .bp-sec th{background:var(--acc-soft);font-weight:700}
-.qbar-row{display:grid;grid-template-columns:minmax(150px,240px) 1fr 44px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.qbar-row:last-child{border-bottom:none}
-.qbar-name{font-weight:700;font-size:.92rem}
-.qbar-reason{color:var(--muted);font-size:.86rem;margin-top:2px;font-weight:400}
-.qbar-track{height:10px;border-radius:99px;background:#e7edda;overflow:hidden}
-.qbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
-.qbar-score{font-weight:800;color:var(--acc);text-align:right}
-.qavg{display:flex;align-items:center;gap:16px;margin-bottom:8px}
-.qavg .big{font-size:2.3rem;font-weight:800;color:var(--acc);line-height:1}
-.qavg p{color:var(--muted)}
-@media (max-width:900px){.bp-grid{grid-template-columns:1fr}.bp-sec.wide{grid-column:auto}.doc-toolbar{top:150px}.bp-toc{top:206px}.bp-sec{scroll-margin-top:264px;padding:15px}.qbar-row{grid-template-columns:1fr 44px}.qbar-track{grid-column:1/-1;order:3}}
+@media (max-width:900px){.bp-grid{grid-template-columns:1fr}.bp-sec.wide{grid-column:auto}.doc-toolbar{top:150px}.bp-toc{top:206px}.bp-sec{scroll-margin-top:264px;padding:15px}}
 /* panah Sebelumnya/Berikutnya mengapit stepper (permintaan Aldy) */
 .stages-wrap{display:flex;align-items:center;gap:10px;margin:0 0 16px;position:sticky;top:57px;z-index:30}
 .stages-wrap .stages{flex:1 1 auto;min-width:0;margin:0;position:static}
@@ -1118,7 +1084,6 @@ const ASSUMPTION_TYPES = {
 };
 const DELETE_DECISIONS = {delete_now:"Hapus sekarang", optional:"Jadikan opsional", defer_v2:"Tunda ke versi berikutnya", keep:"Pertahankan"};
 const DANGER_LEVELS = {low:"Rendah", medium:"Sedang", high:"Tinggi"};
-const QUALITY_CRITERIA = ["Clarity","Truth","Simplicity","User Value","Speed","Testability","Differentiation"];
 
 
 /* ---------- util ---------- */
@@ -1407,15 +1372,6 @@ function exampleProject(){
     recommendation:"Bangun “mesin brief siap rekam” yang sangat ringkas: 3 kolom input, output kartu pendek berbahasa santai, tanpa login di awal dan tanpa dashboard. Keunggulan bukan di kelengkapan fitur, tapi di kecepatan dari bingung menjadi siap syuting.",
     tradeoffs:["Hasil awal sedikit lebih umum karena input dipangkas — ditukar dengan pemakaian harian yang konsisten.","Tanpa dashboard, produk terlihat “kurang lengkap” dibanding kompetitor — ditukar dengan fokus dan kecepatan rilis.","Riwayat tamu tidak tersimpan — ditukar dengan gesekan nol di percobaan pertama."],
     nextSteps:["Buat versi uji 3 kolom input → kartu brief (hook/angle/script/CTA).","Uji ke 10 kreator selama 7 hari (eksperimen 1).","Jika dipakai ≥5 hari/minggu, tambahkan simpan profil & variasi brief."],
-    quality:[
-      {criterion:"Clarity", score:5, reason:"Masalah dirumuskan ulang dengan tajam: halaman kosong, bukan kekurangan AI."},
-      {criterion:"Truth", score:4, reason:"Berbasis perilaku harian kreator; sebagian masih perlu bukti eksperimen."},
-      {criterion:"Simplicity", score:5, reason:"3 kolom input, satu alur, tanpa fitur warisan kompetitor."},
-      {criterion:"User Value", score:5, reason:"Langsung menyelesaikan momen paling menyakitkan: mulai dari mana."},
-      {criterion:"Speed", score:5, reason:"Dari bingung ke siap rekam dalam hitungan menit."},
-      {criterion:"Testability", score:4, reason:"Asumsi terberisiko punya eksperimen murah 7 hari."},
-      {criterion:"Differentiation", score:4, reason:"Berani menghapus yang kompetitor pertahankan."}
-    ],
     generatedAt: Date.now()
   };
   return p;
@@ -2283,7 +2239,7 @@ function pageInvertPlan(p){
     ${aiReady() ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
     <button class="btn icon-only" onclick="exportInvertMarkdown()" title="Unduh Markdown" aria-label="Unduh Markdown">${ICON_DOWNLOAD}</button>
     <button class="btn icon-only" onclick="exportInvertPdf()" title="Cetak / PDF" aria-label="Cetak / PDF">${ICON_PRINT}</button>`;
-  return acc.length || p.invertPlan ? docScreenHTML(invertDocHTML(p), null, actions)
+  return acc.length || p.invertPlan ? docScreenHTML(invertDocHTML(p), actions)
     : `<div class="toolbar doc-toolbar"><span class="toolbar-actions">${actions}</span></div>
   ${emptyStage("Rencana anti-gagal merangkum tujuan, cara gagal teratas, akar penyebab, pagar pengaman, dan langkah prioritas. Isi dulu cara gagal di Tahap 1, lengkapi akar dan pagarnya, lalu susun rencananya di sini.")}`;
 }
@@ -2411,7 +2367,7 @@ function pageSuntzuPlan(p){
     ${aiReady() ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
     <button class="btn icon-only" onclick="exportSuntzuMarkdown()" title="Unduh Markdown" aria-label="Unduh Markdown">${ICON_DOWNLOAD}</button>
     <button class="btn icon-only" onclick="exportSuntzuPdf()" title="Cetak / PDF" aria-label="Cetak / PDF">${ICON_PRINT}</button>`;
-  return anyData || p.suntzuPlan ? docScreenHTML(suntzuDocHTML(p), null, actions)
+  return anyData || p.suntzuPlan ? docScreenHTML(suntzuDocHTML(p), actions)
     : `<div class="toolbar doc-toolbar"><span class="toolbar-actions">${actions}</span></div>
   ${emptyStage("Rencana kemenangan merangkum tujuan, perhitungan lima faktor, lawan dan medan, posisi aman, titik lemah yang diserang, strategi, urutan manuver, biaya dan batas berhenti. Isi tahap-tahap sebelumnya, lalu susun rencananya di sini.")}`;
 }
@@ -2730,15 +2686,13 @@ function saveMvp(){
 }
 function pageBlueprint(p){
   const b = p.blueprint;
-  const quality = b && b.quality ? b.quality : [];
-  const avg = quality.length ? (quality.reduce((s,q)=>s+clampScore(q.score),0)/quality.length) : 0;
   const actions = `
     ${aiReady() ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Blueprint</button>`}
     <button class="btn icon-only" onclick="exportMarkdown()" title="Unduh Markdown" aria-label="Unduh Markdown">${ICON_DOWNLOAD}</button>
     <button class="btn icon-only" onclick="exportPdf()" title="Cetak / PDF" aria-label="Cetak / PDF">${ICON_PRINT}</button>`;
-  return b ? docScreenHTML(blueprintDocHTML(p), quality, actions)
+  return b ? docScreenHTML(blueprintDocHTML(p), actions)
   : `<div class="toolbar doc-toolbar"><span class="toolbar-actions">${actions}</span></div>
-  ${emptyStage("Blueprint merangkum seluruh tahap — masalah, asumsi, fakta dasar, delete list, solusi, MVP, eksperimen, rekomendasi akhir, dan skor kualitas — dalam satu dokumen siap ekspor. Selesaikan tahap-tahap sebelumnya, lalu susun blueprint-nya.")}`;
+  ${emptyStage("Blueprint merangkum seluruh tahap — masalah, asumsi, fakta dasar, delete list, solusi, MVP, eksperimen, rekomendasi akhir — dalam satu dokumen siap ekspor. Selesaikan tahap-tahap sebelumnya, lalu susun blueprint-nya.")}`;
 }
 
 /* ---------- kartu item generik: edit / hapus / tambah (tampil = diterima) ---------- */
@@ -2914,19 +2868,14 @@ function removeItem(coll, id){
 }
 
 /* ---------- dokumen blueprint & ekspor ---------- */
-function docScreenHTML(html, quality, actions){
+function docScreenHTML(html, actions){
   const title = (html.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1] || "";
   const sub = (html.match(/<div class="doc-sub">([\s\S]*?)<\/div>/)||[])[1] || "";
   const parts = html.split(/<h2>([\s\S]*?)<\/h2>/).slice(1);
   const secs = [];
   for(let i=0;i<parts.length;i+=2){
-    let head = parts[i].trim();
+    const head = parts[i].trim();
     let body = (parts[i+1]||"").replace(/<\/div>\s*$/,"").trim();
-    if(quality && quality.length && /Quality Score/.test(head)){
-      const avg = quality.reduce((s,q)=>s+clampScore(q.score),0)/quality.length;
-      body = `<div class="qavg"><div><div class="big">${avg.toFixed(1)}</div><div class="hint">dari 5</div></div><p>Rata-rata 7 kriteria kualitas berpikir prinsip pertama. Kriteria yang rendah menunjukkan tahap mana yang layak diperkuat.</p></div>`
-        + quality.map(q=>`<div class="qbar-row"><div><div class="qbar-name">${esc(q.criterion)}</div>${q.reason?`<div class="qbar-reason">${esc(q.reason)}</div>`:""}</div><div class="qbar-track"><div class="qbar-fill" style="width:${clampScore(q.score)*20}%"></div></div><div class="qbar-score">${clampScore(q.score)}/5</div></div>`).join("");
-    }
     secs.push({head, body, wide: body.length>1100});
   }
   // hindari seksi setengah lebar sendirian (ruang kosong di sebelahnya)
@@ -3001,10 +2950,6 @@ function blueprintDocHTML(p){
     <p>${esc(b.recommendation || "Blueprint belum disusun dengan AI. Bagian di atas adalah rangkuman tahap yang sudah terisi.")}</p>
     ${b.tradeoffs && b.tradeoffs.length ? `<p><b>Trade-off yang diambil:</b></p>${li(b.tradeoffs)}` : ""}
     ${b.nextSteps && b.nextSteps.length ? `<p><b>Langkah berikutnya:</b></p>${li(b.nextSteps)}` : ""}
-    ${b.quality && b.quality.length ? `<h2>${n++}. First Principles Quality Score</h2>
-    ${rows(b.quality, {
-      head:"<thead><tr><th>Kriteria</th><th>Skor</th><th>Alasan</th></tr></thead>",
-      row:q=>`<tr><td>${esc(q.criterion)}</td><td>${clampScore(q.score)}/5</td><td>${esc(q.reason||"")}</td></tr>`})}` : ""}
   </div>`;
 }
 function blueprintMarkdown(p){
@@ -3055,11 +3000,6 @@ function blueprintMarkdown(p){
   md += `\n## ${n++}. Rekomendasi Akhir\n\n${b.recommendation || "Blueprint belum disusun dengan AI."}\n`;
   if(b.tradeoffs && b.tradeoffs.length) md += `\n**Trade-off yang diambil:**\n\n${bullets(b.tradeoffs)}\n`;
   if(b.nextSteps && b.nextSteps.length) md += `\n**Langkah berikutnya:**\n\n${bullets(b.nextSteps)}\n`;
-  if(b.quality && b.quality.length){
-    const avg = (b.quality.reduce((s,q)=>s+clampScore(q.score),0)/b.quality.length).toFixed(1);
-    md += `\n## ${n++}. First Principles Quality Score — ${avg}/5\n\n` + table(["Kriteria","Skor","Alasan"], b.quality,
-      q=>[q.criterion, clampScore(q.score)+"/5", q.reason]) + "\n";
-  }
   return md;
 }
 function exportMarkdown(){
@@ -3216,8 +3156,7 @@ Susun 3–5 eksperimen murah untuk asumsi dengan risk score tertinggi yang tampi
 Skema JSON: {"experiments":[{"hypothesis":"...","method":"...","metric":"...","duration":"...","success":"..."}]}`,
   10: p => `TAHAP 10 — FINAL BLUEPRINT.
 Compile seluruh analisis jadi rekomendasi akhir: ringkasan keputusan dalam bahasa awam (3–6 kalimat), trade-off yang diambil (2–4 poin jujur), dan langkah berikutnya yang konkret (3–5 langkah berurutan).
-Lalu nilai First Principles Quality Score: 7 kriteria (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation), masing-masing skor 1–5 dengan alasan singkat dan jujur — jangan memberi semua skor tinggi.
-Skema JSON: {"recommendation":"...","tradeoffs":["..."],"nextSteps":["..."],"quality":[{"criterion":"Clarity","score":4,"reason":"..."},{"criterion":"Truth","score":4,"reason":"..."},{"criterion":"Simplicity","score":4,"reason":"..."},{"criterion":"User Value","score":4,"reason":"..."},{"criterion":"Speed","score":4,"reason":"..."},{"criterion":"Testability","score":4,"reason":"..."},{"criterion":"Differentiation","score":4,"reason":"..."}]}`
+Skema JSON: {"recommendation":"...","tradeoffs":["..."],"nextSteps":["..."]}`
 };
 function normalizeItems(list, coll){
   return (Array.isArray(list) ? list : []).map(raw=>{
@@ -3272,15 +3211,10 @@ async function generateStage(p, stage){
     }
     case 9: p.experiments = normalizeItems(out.experiments, "experiments"); break;
     case 10: {
-      const q = Array.isArray(out.quality) ? out.quality : [];
       p.blueprint = {
         recommendation:String(out.recommendation||""),
         tradeoffs:Array.isArray(out.tradeoffs)?out.tradeoffs.map(String):[],
         nextSteps:Array.isArray(out.nextSteps)?out.nextSteps.map(String):[],
-        quality: QUALITY_CRITERIA.map(name=>{
-          const found = q.find(x=>String(x.criterion||"").toLowerCase()===name.toLowerCase()) || {};
-          return {criterion:name, score:clampScore(found.score), reason:String(found.reason||"")};
-        }),
         generatedAt: Date.now()
       };
       p.blueprintDirty = false; p.status = "completed";
@@ -3525,11 +3459,7 @@ const PROMPT_SCHEMAS = {
     accelerate:[{item:"...", type:"accelerate", action:"..."}],
     mvp:{coreUser:"...", coreProblem:"...", corePromise:"...", coreInput:"...", coreOutput:"...", deferred:["...","..."]},
     experiments:[{hypothesis:"...", method:"...", metric:"...", duration:"...", success:"..."}],
-    blueprint:{recommendation:"...", tradeoffs:["...","..."], nextSteps:["...","..."],
-      quality:[{criterion:"Clarity",score:4,reason:"..."},{criterion:"Truth",score:4,reason:"..."},
-        {criterion:"Simplicity",score:4,reason:"..."},{criterion:"User Value",score:4,reason:"..."},
-        {criterion:"Speed",score:4,reason:"..."},{criterion:"Testability",score:4,reason:"..."},
-        {criterion:"Differentiation",score:4,reason:"..."}]}
+    blueprint:{recommendation:"...", tradeoffs:["...","..."], nextSteps:["...","..."]}
   },
   invert: {
     mode:"invert",
@@ -3563,7 +3493,7 @@ Tahap 6 rebuild: solusi baru dari nol berdasar fakta dasar: summary, coreFunctio
 Tahap 7 accelerate: 3-6 item, type "accelerate" (percepat) dulu baru "automate" (otomasi, selalu di urutan akhir; jangan mengotomasi kekacauan).
 Tahap 8 mvp: scope terkecil yang menyelesaikan masalah inti: coreUser, coreProblem, corePromise, coreInput, coreOutput, deferred (daftar yang ditunda).
 Tahap 9 experiments: 3-5 eksperimen murah untuk asumsi risk tertinggi: hypothesis yang bisa dibuktikan salah, method, metric, duration, success dengan angka jelas.
-Tahap 10 blueprint: recommendation 3-6 kalimat bahasa awam, tradeoffs 2-4 poin jujur, nextSteps 3-5 langkah berurutan, quality 7 kriteria persis seperti skema (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation), score 1-5 dengan reason singkat dan jujur, jangan semua skor tinggi.`,
+Tahap 10 blueprint: recommendation 3-6 kalimat bahasa awam, tradeoffs 2-4 poin jujur, nextSteps 3-5 langkah berurutan.`,
   invert: `Kerjakan analisis Invert (inversion) 5 tahap secara berurutan dan saling menyambung:
 Tahap 0 reframe: rumusan ulang masalah/tujuannya 1-2 kalimat yang lebih tajam.
 Tahap 1-3 failureModes: balik pertanyaannya, cari 4-6 cara proyek/solusi ini PASTI GAGAL yang spesifik untuk konteks ini (bukan kegagalan generik). Tiap item: failure (skenario gagal konkret), cause (penyebab/akarnya), guard (pagar pengaman: tindakan konkret yang dilakukan untuk menghindarinya, bisa diamati/diperiksa), danger salah satu dari: low, medium, high. Urutkan dari bahaya tertinggi.
@@ -3722,15 +3652,10 @@ function buildImportData(p, out){
     if(!d.mvp.corePromise && !d.mvp.coreProblem) throw new Error(`Field "mvp" (Tahap 8) kosong. Data lamamu tidak berubah.`);
     d.experiments = importReqArray(out, "experiments", "Tahap 9 Eksperimen");
     const b = (out.blueprint && typeof out.blueprint === "object") ? out.blueprint : out;
-    const q = Array.isArray(b.quality) ? b.quality : [];
     d.blueprint = {
       recommendation: importStr(b.recommendation),
       tradeoffs: importStrArr(b.tradeoffs),
       nextSteps: importStrArr(b.nextSteps),
-      quality: QUALITY_CRITERIA.map(name=>{
-        const found = q.find(x=>x && String(x.criterion||"").toLowerCase()===name.toLowerCase()) || {};
-        return {criterion:name, score:clampScore(found.score), reason:importStr(found.reason)};
-      }),
       generatedAt: Date.now()
     };
     if(!d.blueprint.recommendation) throw new Error(`Field "blueprint.recommendation" (rekomendasi akhir) kosong. Data lamamu tidak berubah.`);
@@ -3956,7 +3881,6 @@ function openMethodology(){
     <ul>
       <li><b>Assumption Risk Score (1–5):</b> seberapa berbahaya sebuah asumsi jika ternyata salah.</li>
       <li><b>Deletion Score (1–5):</b> 1 = jangan dihapus (nilai inti), 5 = hapus sekarang.</li>
-      <li><b>First Principles Quality Score:</b> rata-rata 7 kriteria (Clarity, Truth, Simplicity, User Value, Speed, Testability, Differentiation) di blueprint akhir.</li>
     </ul>
     <h3>Salin Prompt &amp; Impor JSON</h3>
     <p>Kurang puas dengan model AI di sini? Ikon clipboard di header menyalin prompt lengkap mode yang sedang aktif — berisi masalahmu, jawaban 10 pertanyaan konteks, dan skema JSON semua tahap — untuk ditempel ke ChatGPT atau AI lain. Tempel JSON jawabannya kembali di modal yang sama, dan semua tahap mode itu langsung terisi.</p>
