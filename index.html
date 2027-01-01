@@ -186,7 +186,7 @@ table.mvp tr:last-child td,table.mvp tr:last-child th{border-bottom:none}
 .doc .doc-sub{color:#5c6b58;margin-bottom:20px;font-size:.92rem}
 .doc h2{font-size:1.12rem;margin:24px 0 9px;padding-bottom:5px;border-bottom:2px solid #dfe3d2;color:#24351c}
 .doc p{margin:7px 0}
-.doc ul{margin:7px 0 7px 20px}
+.doc ul,.doc ol{margin:7px 0 7px 20px}
 .doc li{margin:4px 0}
 .doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
 .doc th,.doc td{border:1px solid #d5dac6;padding:8px 10px;text-align:left;vertical-align:top}
@@ -277,6 +277,7 @@ table.mvp tr:nth-child(even){background:#f7f9ef}
   header.top,.wrap,.toast,.loading,.modal-bg{display:none!important}
   #printDoc{display:block}
   #printDoc .doc{box-shadow:none;border-radius:0;padding:8px 2px}
+  #printDoc .score,#printDoc .st-status,#printDoc .badge,#printDoc .prio-list li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   @page{margin:16mm 14mm}
 }
 
@@ -851,6 +852,9 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .btn.icon-only{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;justify-content:center;flex:0 0 auto}
 .btn.icon-only svg{width:20px;height:20px;display:block}
 .toolbar .btn.icon-only{flex:0 0 auto}
+.toolbar-actions{display:flex;gap:9px;align-items:center;margin-left:auto;flex:none}
+.toolbar .toolbar-actions .btn{flex:0 0 auto}
+@media (max-width:900px){.doc-toolbar{gap:7px}.doc-toolbar .toolbar-actions{gap:7px}.doc-toolbar .toolbar-actions .btn{padding:8px 10px;font-size:.8rem}.doc-toolbar .toolbar-actions .btn.icon-only{padding:0}}
 .nav-row .btn.icon-only{flex:0 0 auto}
 /* Tahap 3: strip asumsi berisiko di atas, fakta grid dua kolom seimbang */
 .risky-strip{background:linear-gradient(120deg,#fdf6e3,#fffdf6);border:1px solid #ecd28f;border-radius:16px;padding:14px 16px;margin-bottom:18px}
@@ -876,7 +880,22 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .bp-sec.wide{grid-column:1/-1}
 .bp-sec h2{font-size:1.04rem;line-height:1.3;margin-bottom:10px;color:var(--acc)}
 .bp-sec p{font-size:.94rem;line-height:1.55;margin:6px 0;max-width:96ch}
-.bp-sec ul{margin:6px 0 6px 18px;font-size:.93rem;line-height:1.55}
+.bp-sec ul,.bp-sec ol{margin:6px 0 6px 18px;font-size:.93rem;line-height:1.55}
+.bp-sec.highlight{background:linear-gradient(120deg,var(--acc-soft),#fffdf6);border-color:var(--acc-line);border-left:5px solid var(--acc2)}
+.bp-sec.priority{border-color:var(--acc-line)}
+.bp-sec.summary p{font-size:.99rem;line-height:1.6}
+.bp-toc{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.prio-list{list-style:none;margin:8px 0 4px!important;counter-reset:prio}
+.prio-list li{counter-increment:prio;position:relative;padding:7px 0 7px 40px;margin:0!important;border-bottom:1px dashed var(--line)}
+.prio-list li:last-child{border-bottom:none}
+.prio-list li::before{content:counter(prio);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:.82rem;display:flex;align-items:center;justify-content:center}
+.dont-list{list-style:none;margin:8px 0 4px!important}
+.dont-list li{position:relative;padding:5px 0 5px 28px;margin:0!important}
+.dont-list li::before{content:"✕";position:absolute;left:2px;top:5px;color:#b03a2a;font-weight:900}
+.stop-list{list-style:none;margin:8px 0 4px!important}
+.stop-list li{position:relative;padding:5px 0 5px 28px;margin:0!important}
+.stop-list li::before{content:"■";position:absolute;left:4px;top:6px;color:var(--acc);font-size:.72rem}
+.doc-note{color:var(--muted);font-size:.88rem;font-style:italic;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .bp-sec li{margin:4px 0}
 .bp-sec table{width:100%;border-collapse:collapse;font-size:.87rem;margin:8px 0}
 .bp-sec th,.bp-sec td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.45}
@@ -1974,16 +1993,14 @@ function stageHTML(p, stage){
   }
   return "";
 }
-function genToolbar(p, stages, label){
+function genToolbar(p, stages, label, coll){
   const has = stages.some(n => hasStageData(p,n));
   const hasKey = aiReady();
   return `<div class="toolbar">
-    ${hasKey
-      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="generatePage([${stages.join(",")}], ${has})" title="${has?"Buat Ulang dengan AI":(label||"Buat dengan AI")}" aria-label="${has?"Buat Ulang dengan AI":(label||"Buat dengan AI")}">${has?ICON_REFRESH:ICON_SPARKLE}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
-         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah, atau <a href="#" onclick="openExample();return false;">lihat contoh terisi</a>.</span>`}
-    <span class="spacer"></span>
-    ${has?`<span class="hint">Kartu yang ditolak tidak dipakai di tahap berikutnya.</span>`:""}
+    ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
+         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di kanan, atau <a href="#" onclick="openExample();return false;">lihat contoh terisi</a>.</span>`}
+    <span class="toolbar-actions">${coll?addItemBtn(coll):""}${hasKey
+      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="generatePage([${stages.join(",")}], ${has})" title="${has?"Buat Ulang dengan AI":(label||"Buat dengan AI")}" aria-label="${has?"Buat Ulang dengan AI":(label||"Buat dengan AI")}">${has?ICON_REFRESH:ICON_SPARKLE}</button>` : ""}</span>
   </div>`;
 }
 function emptyStage(msg){
@@ -2086,13 +2103,13 @@ async function answerClarification(){
 }
 
 function pageAssumptions(p){
-  return `${genToolbar(p,[1],"Ekstrak Asumsi dengan AI")}
+  return `${genToolbar(p,[1],"Ekstrak Asumsi dengan AI","assumptions")}
   ${p.assumptions.length ? `<div class="cards">${p.assumptions.map(a=>itemCard("assumptions",a)).join("")}</div>`
     : emptyStage("AI akan mengekstrak asumsi eksplisit dan tersembunyi dari rumusan masalahmu, lengkap dengan tipe dan skor risikonya.")}
   ${addItemBar("assumptions")}`;
 }
 function pageRequirements(p){
-  return `${genToolbar(p,[2],"Audit Syarat dengan AI")}
+  return `${genToolbar(p,[2],"Audit Syarat dengan AI","requirements")}
   ${p.requirements.length ? `<div class="cards">${p.requirements.map(r=>itemCard("requirements",r)).join("")}</div>`
     : emptyStage("Belum ada syarat yang diaudit. AI akan mengumpulkan semua hal yang diklaim wajib ada, lalu mempertanyakan pemilik, tujuan, dan buktinya satu per satu.")}
   ${addItemBar("requirements")}`;
@@ -2100,7 +2117,7 @@ function pageRequirements(p){
 function pageTruths(p){
   const risky = liveItems(p.assumptions).filter(a=>a.risk>=4 || a.type==="analogy" || a.type==="industry_habit")
                                         .sort((a,b)=>b.risk-a.risk).slice(0,6);
-  return `${genToolbar(p,[3],"Temukan Fakta Dasar dengan AI")}
+  return `${genToolbar(p,[3],"Temukan Fakta Dasar dengan AI","truths")}
   <section class="risky-strip">
     <div class="col-head"><h3>⚠ Asumsi Paling Berisiko</h3><span class="count">dari Tahap 1 · yang harus dijawab fakta di bawah</span></div>
     ${risky.length ? `<div class="risky-grid">${risky.map(a=>`
@@ -2124,14 +2141,13 @@ const DANGER_RANK = {high:3, medium:2, low:1};
 function sortedAcceptedFailures(p){
   return acceptedFailureModes(p).slice().sort((a,b)=>(DANGER_RANK[b.danger]||2)-(DANGER_RANK[a.danger]||2));
 }
-function invertToolbar(p, label, fn, has){
+function invertToolbar(p, label, fn, has, coll){
+  const hasKey = aiReady();
   return `<div class="toolbar">
-    ${aiReady()
-      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="${fn}" title="${has?"Buat Ulang dengan AI":label}" aria-label="${has?"Buat Ulang dengan AI":label}">${has?ICON_REFRESH:ICON_SPARKLE}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
-         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah.</span>`}
-    <span class="spacer"></span>
-    ${has?`<span class="hint">Kartu yang ditolak tidak dipakai di tahap berikutnya.</span>`:""}
+    ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
+         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di kanan.</span>`}
+    <span class="toolbar-actions">${coll?addItemBtn(coll):""}${hasKey
+      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="${fn}" title="${has?"Buat Ulang dengan AI":label}" aria-label="${has?"Buat Ulang dengan AI":label}">${has?ICON_REFRESH:ICON_SPARKLE}</button>` : ""}</span>
   </div>`;
 }
 function pageInvertGoal(p){
@@ -2161,7 +2177,7 @@ function failureCard(it){
 function pageInvertFailures(p){
   const modes = p.failureModes || [];
   const accepted = acceptedFailureModes(p).length;
-  return `${invertToolbar(p, "Hasilkan Cara Pasti Gagal", "generateInvert()", modes.length > 0)}
+  return `${invertToolbar(p, "Hasilkan Cara Pasti Gagal", "generateInvert()", modes.length > 0, "failureModes")}
   <div class="col-head"><h3>⚠ Cara Pasti Gagal</h3><span class="count">${accepted} diterima${modes.length ? ` dari ${modes.length} cara gagal` : ""}</span></div>
   ${modes.length ? `<div class="cards">${modes.map(failureCard).join("")}</div>`
     : emptyStage("Balik pertanyaannya: bayangkan proyek ini gagal total, lalu tulis semua caranya. Hasilkan dengan AI dari tujuan dan masalahmu, atau tambah manual.")}
@@ -2202,12 +2218,13 @@ function pageInvertPlan(p){
   const acc = sortedAcceptedFailures(p);
   return `
   <div class="toolbar doc-toolbar">
-    ${aiReady()
-      ? `<button class="btn icon-only ${p.invertPlan?"":"primary"}" onclick="generateInvertPlan()" title="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}" aria-label="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}">${p.invertPlan?ICON_REFRESH:ICON_SPARKLE}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
-    <span class="spacer"></span>
+    ${aiReady() ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
+    <span class="toolbar-actions">
     <button class="btn" onclick="exportInvertMarkdown()">⬇ Unduh Markdown</button>
     <button class="btn" onclick="exportInvertPdf()">🖨 Cetak / PDF</button>
+    ${aiReady()
+      ? `<button class="btn icon-only ${p.invertPlan?"":"primary"}" onclick="generateInvertPlan()" title="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}" aria-label="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}">${p.invertPlan?ICON_REFRESH:ICON_SPARKLE}</button>` : ""}
+    </span>
   </div>
   ${acc.length || p.invertPlan ? docScreenHTML(invertDocHTML(p))
     : emptyStage("Rencana anti-gagal merangkum tujuan, cara gagal teratas, akar penyebab, pagar pengaman, dan langkah prioritas. Terima dulu cara gagal di Tahap 1, lengkapi akar dan pagarnya, lalu susun rencananya di sini.")}`;
@@ -2215,12 +2232,12 @@ function pageInvertPlan(p){
 function invertDocHTML(p){
   const acc = sortedAcceptedFailures(p);
   const plan = p.invertPlan || {};
-  const li = arr => arr && arr.length ? `<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
+  const li = arr => arr && arr.length ? `<ol class="prio-list">${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>` : "<p>—</p>";
   const rows = acc.length
     ? `<table><thead><tr><th>Cara Pasti Gagal</th><th>Akar Penyebab</th><th>Pagar Pengaman</th><th>Bahaya</th></tr></thead><tbody>${
-        acc.map(m=>`<tr><td>${esc(m.failure)}</td><td>${esc(m.cause||"—")}</td><td>${esc(m.guard||"—")}</td><td>${DANGER_LEVELS[m.danger]||"Sedang"}</td></tr>`).join("")}</tbody></table>`
+        acc.map(m=>`<tr><td>${esc(m.failure)}</td><td>${esc(m.cause||"—")}</td><td>${esc(m.guard||"—")}</td><td><span class="score ${m.danger==="high"?"s5":m.danger==="low"?"s1":"s3"}">${DANGER_LEVELS[m.danger]||"Sedang"}</span></td></tr>`).join("")}</tbody></table>`
     : "<p>—</p>";
-  return `<div class="doc" id="invertDoc">
+  return `<div class="doc" id="invertDoc" style="--acc:#a86a08">
     <h1>Rencana Anti-Gagal — ${esc(p.title.replace(/^Contoh:\s*/,""))}</h1>
     <div class="doc-sub">Mode Invert · disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}</div>
     <h2>1. Tujuan &amp; Masalah</h2>
@@ -2272,14 +2289,13 @@ function exportInvertPdf(){
   setTimeout(()=>window.print(), 60);
 }
 /* ---------- halaman mode Sun Tzu (8 tahap) ---------- */
-function suntzuToolbar(p, label, fn, has){
+function suntzuToolbar(p, label, fn, has, coll){
+  const hasKey = aiReady();
   return `<div class="toolbar">
-    ${aiReady()
-      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="${fn}" title="${has?"Buat Ulang dengan AI":label}" aria-label="${has?"Buat Ulang dengan AI":label}">${has?ICON_REFRESH:ICON_SPARKLE}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
-         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah.</span>`}
-    <span class="spacer"></span>
-    ${has?`<span class="hint">Kartu yang ditolak tidak dipakai di tahap berikutnya.</span>`:""}
+    ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
+         <span class="hint">atau isi manual lewat tombol “＋ Tambah” di kanan.</span>`}
+    <span class="toolbar-actions">${coll?addItemBtn(coll):""}${hasKey
+      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="${fn}" title="${has?"Buat Ulang dengan AI":label}" aria-label="${has?"Buat Ulang dengan AI":label}">${has?ICON_REFRESH:ICON_SPARKLE}</button>` : ""}</span>
   </div>`;
 }
 function pageSuntzuGoal(p){
@@ -2331,7 +2347,7 @@ function pageSuntzuCards(p, coll, title, label, emptyMsg){
   const items = p[coll] || [];
   const stage = {stRivals:2, stDefenses:3, stWeak:4, stStratagems:5, stManeuvers:6}[coll];
   const accepted = items.filter(i=>i.status==="accepted").length;
-  return `${suntzuToolbar(p, label, `generateSuntzuStage(${stage})`, items.length > 0)}
+  return `${suntzuToolbar(p, label, `generateSuntzuStage(${stage})`, items.length > 0, coll)}
   <div class="col-head"><h3>${title}</h3><span class="count">${accepted} diterima${items.length ? ` dari ${items.length} kartu` : ""}</span></div>
   ${items.length ? `<div class="cards">${items.map(it=>itemCard(coll,it)).join("")}</div>` : emptyStage(emptyMsg)}
   ${addItemBar(coll)}`;
@@ -2340,23 +2356,24 @@ function pageSuntzuPlan(p){
   const anyData = [2,3,4,5,6].some(n=>hasStageData(p,n));
   return `
   <div class="toolbar doc-toolbar">
-    ${aiReady()
-      ? `<button class="btn icon-only ${p.suntzuPlan?"":"primary"}" onclick="generateSuntzuPlan()" title="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}" aria-label="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}">${p.suntzuPlan?ICON_REFRESH:ICON_SPARKLE}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
-    <span class="spacer"></span>
+    ${aiReady() ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
+    <span class="toolbar-actions">
     <button class="btn" onclick="exportSuntzuMarkdown()">⬇ Unduh Markdown</button>
     <button class="btn" onclick="exportSuntzuPdf()">🖨 Cetak / PDF</button>
+    ${aiReady()
+      ? `<button class="btn icon-only ${p.suntzuPlan?"":"primary"}" onclick="generateSuntzuPlan()" title="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}" aria-label="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}">${p.suntzuPlan?ICON_REFRESH:ICON_SPARKLE}</button>` : ""}
+    </span>
   </div>
   ${anyData || p.suntzuPlan ? docScreenHTML(suntzuDocHTML(p))
     : emptyStage("Rencana kemenangan merangkum tujuan, perhitungan lima faktor, lawan dan medan, posisi aman, titik lemah yang diserang, strategi, urutan manuver, biaya dan batas berhenti. Isi tahap-tahap sebelumnya, lalu susun rencananya di sini.")}`;
 }
 function suntzuDocHTML(p){
   const plan = p.suntzuPlan || {};
-  const li = arr => arr && arr.length ? `<ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
+  const li = (arr, cls) => arr && arr.length ? `<${cls==="prio-list"?"ol":"ul"} class="${cls||""}">${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${cls==="prio-list"?"ol":"ul"}>` : "<p>—</p>";
   const rows = (list, cells) => list.length
     ? `<table>${cells.head}<tbody>${list.map(cells.row).join("")}</tbody></table>` : "<p>—</p>";
   const factors = ST_FACTORS.map(f=>({f, v:factorOf(p,f.key)})).filter(x=>(x.v.assessment||"").trim());
-  return `<div class="doc" id="suntzuDoc">
+  return `<div class="doc" id="suntzuDoc" style="--acc:#a8432a">
     <h1>Rencana Kemenangan — ${esc(p.title.replace(/^Contoh:\s*/,""))}</h1>
     <div class="doc-sub">Mode Sun Tzu · disusun dengan ${APP_NAME} · ${fmtDate(Date.now())}</div>
     <h2>1. Tujuan &amp; Masalah</h2>
@@ -2364,32 +2381,32 @@ function suntzuDocHTML(p){
     ${p.reframe && p.intake.problem ? `<p><i>Rumusan awal:</i> ${esc(p.intake.problem)}</p>` : ""}
     <h2>2. Perhitungan Awal — Lima Faktor</h2>
     ${rows(factors, {head:"<thead><tr><th>Faktor</th><th>Status</th><th>Penilaian</th></tr></thead>",
-      row:x=>`<tr><td><b>${x.f.label}</b><br><i>${x.f.sub}</i></td><td>${x.v.status||"cukup"}</td><td>${esc(x.v.assessment)}</td></tr>`})}
+      row:x=>`<tr><td><b>${x.f.label}</b><br><i>${x.f.sub}</i></td><td><span class="st-status ${x.v.status||"cukup"}">${x.v.status||"cukup"}</span></td><td>${esc(x.v.assessment)}</td></tr>`})}
     <h2>3. Lawan &amp; Medan</h2>
     ${rows(liveItems(p.stRivals), {head:"<thead><tr><th>Lawan</th><th>Kekuatan</th><th>Kelemahan</th><th>Medan/Posisi</th></tr></thead>",
       row:r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.strength||"—")}</td><td>${esc(r.weakness||"—")}</td><td>${esc(r.terrain||"—")}</td></tr>`})}
     <h2>4. Posisi Tak Terkalahkan</h2>
     ${rows(liveItems(p.stDefenses), {head:"<thead><tr><th>Fondasi</th><th>Keadaan</th><th>Tindakan Mengamankan</th></tr></thead>",
-      row:d=>`<tr><td>${esc(d.item)}</td><td>${({secure:"Sudah aman",partial:"Sebagian",exposed:"Terbuka"})[d.level]||"Sebagian"}</td><td>${esc(d.action||"—")}</td></tr>`})}
+      row:d=>`<tr><td>${esc(d.item)}</td><td><span class="st-status ${d.level==="secure"?"kuat":d.level==="exposed"?"lemah":"cukup"}">${({secure:"Sudah aman",partial:"Sebagian",exposed:"Terbuka"})[d.level]||"Sebagian"}</span></td><td>${esc(d.action||"—")}</td></tr>`})}
     <h2>5. Titik Lemah yang Diserang</h2>
     ${rows(liveItems(p.stWeak), {head:"<thead><tr><th>Celah</th><th>Peluang</th><th>Risiko</th><th>Hindari</th></tr></thead>",
       row:w=>`<tr><td>${esc(w.target)}</td><td>${esc(w.opportunity||"—")}</td><td>${esc(w.risk||"—")}</td><td>${esc(w.avoid||"—")}</td></tr>`})}
     <h2>6. Menang Tanpa Bertarung</h2>
     ${rows(liveItems(p.stStratagems), {head:"<thead><tr><th>Langkah</th><th>Jenis</th><th>Cara</th><th>Efek</th></tr></thead>",
-      row:s=>`<tr><td>${esc(s.move)}</td><td>${s.type==="direct"?"Langsung (zheng)":"Tak langsung (qi)"}</td><td>${esc(s.how||"—")}</td><td>${esc(s.effect||"—")}</td></tr>`})}
+      row:s=>`<tr><td>${esc(s.move)}</td><td><span class="badge ${s.type==="direct"?"":"mode-suntzu"}">${s.type==="direct"?"Langsung (zheng)":"Tak langsung (qi)"}</span></td><td>${esc(s.how||"—")}</td><td>${esc(s.effect||"—")}</td></tr>`})}
     <h2>7. Urutan Manuver &amp; Momentum</h2>
     ${rows(liveItems(p.stManeuvers), {head:"<thead><tr><th>Gerakan</th><th>Timing</th><th>Tanda</th><th>Umpan Dihindari</th></tr></thead>",
       row:m=>`<tr><td>${esc(m.step)}</td><td>${esc(m.timing||"—")}</td><td>${esc(m.signal||"—")}</td><td>${esc(m.trap||"—")}</td></tr>`})}
     <h2>8. Ringkasan Strategi</h2>
     <p>${esc(plan.summary || "Rencana belum disusun dengan AI. Tabel di atas adalah rangkuman tahap yang sudah terisi.")}</p>
     <h2>9. Langkah Prioritas</h2>
-    ${li(plan.priorities)}
+    ${li(plan.priorities, "prio-list")}
     <h2>10. Biaya &amp; Batas Berhenti</h2>
     <p>${esc(plan.costLimit || "—")}</p>
-    ${li(plan.stopRules)}
+    ${li(plan.stopRules, "stop-list")}
     <h2>11. Yang Tidak Boleh Dilakukan</h2>
-    ${li(plan.donts)}
-    <p><i>Terinspirasi The Art of War karya Sun Tzu — adaptasi kerangka strategi, bukan terjemahan resmi. “Lawan” di sini bisa berupa kompetitor, kebiasaan pasar, atau hambatan; tujuannya menang dengan cerdik, bukan menjatuhkan orang.</i></p>
+    ${li(plan.donts, "dont-list")}
+    <p class="doc-note">Terinspirasi The Art of War karya Sun Tzu — adaptasi kerangka strategi, bukan terjemahan resmi. “Lawan” di sini bisa berupa kompetitor, kebiasaan pasar, atau hambatan; tujuannya menang dengan cerdik, bukan menjatuhkan orang.</p>
   </div>`;
 }
 function suntzuMarkdown(p){
@@ -2565,14 +2582,14 @@ async function generateSuntzuPlan(){
 }
 
 function pageDelete(p){
-  return `${genToolbar(p,[4],"Buat Delete List dengan AI")}
+  return `${genToolbar(p,[4],"Buat Delete List dengan AI","deletions")}
   <div class="col-head"><h3>🗑 Delete List</h3><span class="count">skor 5 = hapus sekarang · skor 1 = jangan dihapus</span></div>
   ${p.deletions.length ? `<div class="cards">${p.deletions.map(d=>itemCard("deletions",d)).join("")}</div>`
     : emptyStage("AI mengusulkan bagian yang sebaiknya dihapus, dijadikan opsional, ditunda, atau dipertahankan — lengkap dengan alasan dan risikonya.")}
   ${addItemBar("deletions")}`;
 }
 function pageSimplify(p){
-  return `${genToolbar(p,[5],"Sederhanakan dengan AI")}
+  return `${genToolbar(p,[5],"Sederhanakan dengan AI","simplifications")}
   <div class="col-head"><h3>✂ Penyederhanaan</h3><span class="count">sebelum → sesudah</span></div>
   ${p.simplifications.length ? `<div class="cards">${p.simplifications.map(s=>itemCard("simplifications",s)).join("")}</div>`
     : emptyStage("Untuk semua yang tidak dihapus di Tahap 4, AI mengusulkan versi yang lebih ringkas: langkah lebih sedikit, bahasa lebih jelas.")}
@@ -2593,7 +2610,7 @@ function pageRebuild(p){
     : emptyStage("Berbekal fakta dasar dan delete list, AI menyusun solusi baru tanpa terikat pola lama — lengkap dengan alasan kenapa berbeda.")}`;
 }
 function pageAccelerate(p){
-  return `${genToolbar(p,[7],"Evaluasi Percepatan & Otomasi")}
+  return `${genToolbar(p,[7],"Evaluasi Percepatan & Otomasi","accelerate")}
   <div class="col-head"><h3>⚡ Percepat, Lalu Otomasi</h3><span class="count">otomasi selalu paling akhir</span></div>
   ${p.accelerate.length ? `<div class="cards">${p.accelerate.map(a=>itemCard("accelerate",a)).join("")}</div>`
     : emptyStage("Setelah solusi sederhana, baru dievaluasi cara mempercepat siklusnya — dan terakhir, mana yang layak diotomasi. Jangan mengotomasi kekacauan.")}
@@ -2640,7 +2657,7 @@ function pageMvp(p){
   </section>`;
 }
 function pageExperiments(p){
-  return `${genToolbar(p,[9],"Susun Eksperimen dengan AI")}
+  return `${genToolbar(p,[9],"Susun Eksperimen dengan AI","experiments")}
   <div class="col-head"><h3>🧪 Eksperimen Validasi</h3><span class="count">diurutkan dari asumsi paling berisiko</span></div>
   ${p.experiments.length ? `<div class="cards">${p.experiments.map(e=>itemCard("experiments",e)).join("")}</div>`
     : emptyStage("Rencana uji murah untuk asumsi paling berisiko: hipotesis, cara uji, metrik, dan durasi.")}
@@ -2675,12 +2692,13 @@ function pageBlueprint(p){
   ${p.blueprintDirty && b ? `<div class="callout"><h3>Ada perubahan di tahap sebelumnya</h3>
     <p>Blueprint di bawah belum mencerminkan perubahan terakhirmu. Buat ulang supaya rekomendasi dan skornya mengikuti data terbaru.</p></div>` : ""}
   <div class="toolbar doc-toolbar">
-    ${aiReady()
-      ? `<button class="btn icon-only ${b?"":"primary"}" onclick="generatePage([10], ${!!b})" title="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}" aria-label="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}">${b?ICON_REFRESH:ICON_SPARKLE}</button>`
-      : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Blueprint</button>`}
-    <span class="spacer"></span>
+    ${aiReady() ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Blueprint</button>`}
+    <span class="toolbar-actions">
     <button class="btn" onclick="exportMarkdown()">⬇ Unduh Markdown</button>
     <button class="btn" onclick="exportPdf()">🖨 Cetak / PDF</button>
+    ${aiReady()
+      ? `<button class="btn icon-only ${b?"":"primary"}" onclick="generatePage([10], ${!!b})" title="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}" aria-label="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}">${b?ICON_REFRESH:ICON_SPARKLE}</button>` : ""}
+    </span>
   </div>
   ${b ? docScreenHTML(blueprintDocHTML(p), quality)
   : emptyStage("Blueprint merangkum seluruh tahap — masalah, asumsi, fakta dasar, delete list, solusi, MVP, eksperimen, rekomendasi akhir, dan skor kualitas — dalam satu dokumen siap ekspor. Selesaikan tahap-tahap sebelumnya, lalu susun blueprint-nya.")}
@@ -2823,10 +2841,13 @@ function itemCard(coll, it){
     </div>
   </article>`;
 }
+function addItemBtn(coll){
+  return `<button class="btn icon-only" onclick="startEdit('${coll}','new')" title="Tambah ${COLLECTIONS[coll].label} manual" aria-label="Tambah ${COLLECTIONS[coll].label} manual">${ICON_PLUS}</button>`;
+}
 function addItemBar(coll){
   if(editing && editing.collection===coll && editing.id==="new")
-    return `<div class="cards" style="margin-top:13px">${editCard(coll, blankItem(coll))}</div>`;
-  return `<div style="margin-top:13px"><button class="btn icon-only" onclick="startEdit('${coll}','new')" title="Tambah ${COLLECTIONS[coll].label} manual" aria-label="Tambah ${COLLECTIONS[coll].label} manual">${ICON_PLUS}</button></div>`;
+    return `<div class="cards add-item-form" style="margin-top:13px">${editCard(coll, blankItem(coll))}</div>`;
+  return "";
 }
 function blankItem(coll){
   const base = {id:"new", status:"accepted", source:"manual"};
@@ -2852,7 +2873,13 @@ function editCard(coll, it){
       <button class="btn small" onclick="cancelEdit()">Batal</button>
     </div></div></article>`;
 }
-function startEdit(coll, id){ editing = {collection:coll, id}; renderCanvas(cur()); }
+function startEdit(coll, id){
+  editing = {collection:coll, id}; renderCanvas(cur());
+  if(id==="new"){
+    const f = document.querySelector(".add-item-form textarea, .add-item-form input, .add-item-form select");
+    if(f){ f.scrollIntoView({block:"center", behavior:"smooth"}); setTimeout(()=>f.focus({preventScroll:true}), 350); }
+  }
+}
 function cancelEdit(){ editing = null; renderCanvas(cur()); }
 function saveEdit(coll, id){
   const p = cur(); if(!p) return;
@@ -2902,10 +2929,18 @@ function docScreenHTML(html, quality){
     }
     secs.push({head, body, wide: body.length>1100});
   }
+  // hindari seksi setengah lebar sendirian (ruang kosong di sebelahnya)
+  let col = 0;
+  secs.forEach((x,i)=>{
+    if(x.wide){ col = 0; return; }
+    const next = secs[i+1];
+    if(col===0 && (!next || next.wide)) x.wide = true;
+    else col = col===0 ? 1 : 0;
+  });
   const chip = h => h.replace(/<[^>]+>/g,"").replace(/^\d+\.\s*/,"");
   return `<div class="bp-title"><h1>${title}</h1><div class="doc-sub">${sub}</div></div>
   <nav class="bp-toc" aria-label="Daftar isi dokumen">${secs.map((x,i)=>`<a class="bp-chip" href="#bp-sec-${i}">${chip(x.head)}</a>`).join("")}</nav>
-  <div class="bp-grid">${secs.map((x,i)=>`<section class="bp-sec ${x.wide?"wide":""}" id="bp-sec-${i}"><h2>${x.head}</h2>${x.body}</section>`).join("")}</div>`;
+  <div class="bp-grid">${secs.map((x,i)=>`<section class="bp-sec ${x.wide?"wide":""} ${/Biaya &amp; Batas|Tidak Boleh Dilakukan/.test(x.head)?"highlight":""} ${/Langkah Prioritas/.test(x.head)?"priority":""} ${/Ringkasan/.test(x.head)?"summary":""}" id="bp-sec-${i}"><h2>${x.head}</h2>${x.body}</section>`).join("")}</div>`;
 }
 function blueprintDocHTML(p){
   const b = p.blueprint || {};
