@@ -862,6 +862,36 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .truths-grid{grid-template-columns:repeat(2,1fr);align-items:stretch}
 .truths-grid .card{height:100%}
 @media (max-width:900px){.truths-grid{grid-template-columns:1fr}.risky-grid{grid-template-columns:1fr}.risky-strip{padding:12px}}
+/* Blueprint layar: daftar isi chip lengket + seksi kartu grid */
+.doc-toolbar{position:sticky;top:134px;z-index:24;background:rgba(246,248,240,.94);backdrop-filter:blur(8px);padding:8px 0;border-radius:12px}
+.bp-title{background:linear-gradient(120deg,var(--acc-soft),#ffffff);border:1px solid var(--acc-line);border-radius:16px;padding:18px 22px;margin-bottom:12px}
+.bp-title h1{font-size:1.35rem;line-height:1.25;letter-spacing:-.01em}
+.bp-title .doc-sub{color:var(--muted);font-size:.88rem;margin-top:4px}
+.bp-toc{position:sticky;top:190px;z-index:23;display:flex;gap:7px;overflow-x:auto;padding:8px 2px;margin-bottom:14px;background:rgba(246,248,240,.94);backdrop-filter:blur(8px);scrollbar-width:none}
+.bp-toc::-webkit-scrollbar{display:none}
+.bp-chip{flex:0 0 auto;border:1px solid var(--line2);background:#fff;color:var(--text);border-radius:999px;padding:7px 13px;font-size:.84rem;font-weight:650;text-decoration:none}
+.bp-chip:hover{border-color:var(--acc2);color:var(--acc)}
+.bp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start}
+.bp-sec{background:#fffdf6;border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:0 3px 14px rgba(60,85,45,.06);scroll-margin-top:248px;min-width:0}
+.bp-sec.wide{grid-column:1/-1}
+.bp-sec h2{font-size:1.04rem;line-height:1.3;margin-bottom:10px;color:var(--acc)}
+.bp-sec p{font-size:.94rem;line-height:1.55;margin:6px 0;max-width:96ch}
+.bp-sec ul{margin:6px 0 6px 18px;font-size:.93rem;line-height:1.55}
+.bp-sec li{margin:4px 0}
+.bp-sec table{width:100%;border-collapse:collapse;font-size:.87rem;margin:8px 0}
+.bp-sec th,.bp-sec td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.45}
+.bp-sec th{background:var(--acc-soft);font-weight:700}
+.qbar-row{display:grid;grid-template-columns:minmax(150px,240px) 1fr 44px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.qbar-row:last-child{border-bottom:none}
+.qbar-name{font-weight:700;font-size:.92rem}
+.qbar-reason{color:var(--muted);font-size:.86rem;margin-top:2px;font-weight:400}
+.qbar-track{height:10px;border-radius:99px;background:#e7edda;overflow:hidden}
+.qbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.qbar-score{font-weight:800;color:var(--acc);text-align:right}
+.qavg{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.qavg .big{font-size:2.3rem;font-weight:800;color:var(--acc);line-height:1}
+.qavg p{color:var(--muted)}
+@media (max-width:900px){.bp-grid{grid-template-columns:1fr}.bp-sec.wide{grid-column:auto}.doc-toolbar{top:150px}.bp-toc{top:206px}.bp-sec{scroll-margin-top:264px;padding:15px}.qbar-row{grid-template-columns:1fr 44px}.qbar-track{grid-column:1/-1;order:3}}
 </style>
 </head>
 <body>
@@ -2171,7 +2201,7 @@ function pageInvertGuards(p){
 function pageInvertPlan(p){
   const acc = sortedAcceptedFailures(p);
   return `
-  <div class="toolbar">
+  <div class="toolbar doc-toolbar">
     ${aiReady()
       ? `<button class="btn icon-only ${p.invertPlan?"":"primary"}" onclick="generateInvertPlan()" title="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}" aria-label="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}">${p.invertPlan?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
@@ -2179,7 +2209,7 @@ function pageInvertPlan(p){
     <button class="btn" onclick="exportInvertMarkdown()">⬇ Unduh Markdown</button>
     <button class="btn" onclick="exportInvertPdf()">🖨 Cetak / PDF</button>
   </div>
-  ${acc.length || p.invertPlan ? invertDocHTML(p)
+  ${acc.length || p.invertPlan ? docScreenHTML(invertDocHTML(p))
     : emptyStage("Rencana anti-gagal merangkum tujuan, cara gagal teratas, akar penyebab, pagar pengaman, dan langkah prioritas. Terima dulu cara gagal di Tahap 1, lengkapi akar dan pagarnya, lalu susun rencananya di sini.")}`;
 }
 function invertDocHTML(p){
@@ -2309,7 +2339,7 @@ function pageSuntzuCards(p, coll, title, label, emptyMsg){
 function pageSuntzuPlan(p){
   const anyData = [2,3,4,5,6].some(n=>hasStageData(p,n));
   return `
-  <div class="toolbar">
+  <div class="toolbar doc-toolbar">
     ${aiReady()
       ? `<button class="btn icon-only ${p.suntzuPlan?"":"primary"}" onclick="generateSuntzuPlan()" title="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}" aria-label="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}">${p.suntzuPlan?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
@@ -2317,7 +2347,7 @@ function pageSuntzuPlan(p){
     <button class="btn" onclick="exportSuntzuMarkdown()">⬇ Unduh Markdown</button>
     <button class="btn" onclick="exportSuntzuPdf()">🖨 Cetak / PDF</button>
   </div>
-  ${anyData || p.suntzuPlan ? suntzuDocHTML(p)
+  ${anyData || p.suntzuPlan ? docScreenHTML(suntzuDocHTML(p))
     : emptyStage("Rencana kemenangan merangkum tujuan, perhitungan lima faktor, lawan dan medan, posisi aman, titik lemah yang diserang, strategi, urutan manuver, biaya dan batas berhenti. Isi tahap-tahap sebelumnya, lalu susun rencananya di sini.")}`;
 }
 function suntzuDocHTML(p){
@@ -2644,7 +2674,7 @@ function pageBlueprint(p){
   return `
   ${p.blueprintDirty && b ? `<div class="callout"><h3>Ada perubahan di tahap sebelumnya</h3>
     <p>Blueprint di bawah belum mencerminkan perubahan terakhirmu. Buat ulang supaya rekomendasi dan skornya mengikuti data terbaru.</p></div>` : ""}
-  <div class="toolbar">
+  <div class="toolbar doc-toolbar">
     ${aiReady()
       ? `<button class="btn icon-only ${b?"":"primary"}" onclick="generatePage([10], ${!!b})" title="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}" aria-label="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}">${b?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Blueprint</button>`}
@@ -2652,15 +2682,7 @@ function pageBlueprint(p){
     <button class="btn" onclick="exportMarkdown()">⬇ Unduh Markdown</button>
     <button class="btn" onclick="exportPdf()">🖨 Cetak / PDF</button>
   </div>
-  ${b ? `
-  <div class="qtotal">
-    <div><div class="big">${avg.toFixed(1)}</div><div class="hint">dari 5 · First Principles Quality Score</div></div>
-    <p>Skor rata-rata 7 kriteria kualitas berpikir prinsip pertama. Ini cermin untuk menilai seberapa dalam analisisnya — bukan nilai ujian. Kriteria yang rendah menunjukkan tahap mana yang layak diperkuat.</p>
-  </div>
-  <div class="quality">${quality.map(q=>`
-    <div class="qcard"><div class="qtop"><h4>${esc(q.criterion)}</h4><span class="score s${6-clampScore(q.score)}">${clampScore(q.score)}/5</span></div>
-    <p>${esc(q.reason||"")}</p></div>`).join("")}</div>
-  ${blueprintDocHTML(p)}`
+  ${b ? docScreenHTML(blueprintDocHTML(p), quality)
   : emptyStage("Blueprint merangkum seluruh tahap — masalah, asumsi, fakta dasar, delete list, solusi, MVP, eksperimen, rekomendasi akhir, dan skor kualitas — dalam satu dokumen siap ekspor. Selesaikan tahap-tahap sebelumnya, lalu susun blueprint-nya.")}
   `;
 }
@@ -2865,6 +2887,26 @@ function removeItem(coll, id){
 }
 
 /* ---------- dokumen blueprint & ekspor ---------- */
+function docScreenHTML(html, quality){
+  const title = (html.match(/<h1>([\s\S]*?)<\/h1>/)||[])[1] || "";
+  const sub = (html.match(/<div class="doc-sub">([\s\S]*?)<\/div>/)||[])[1] || "";
+  const parts = html.split(/<h2>([\s\S]*?)<\/h2>/).slice(1);
+  const secs = [];
+  for(let i=0;i<parts.length;i+=2){
+    let head = parts[i].trim();
+    let body = (parts[i+1]||"").replace(/<\/div>\s*$/,"").trim();
+    if(quality && quality.length && /Quality Score/.test(head)){
+      const avg = quality.reduce((s,q)=>s+clampScore(q.score),0)/quality.length;
+      body = `<div class="qavg"><div><div class="big">${avg.toFixed(1)}</div><div class="hint">dari 5</div></div><p>Rata-rata 7 kriteria kualitas berpikir prinsip pertama. Kriteria yang rendah menunjukkan tahap mana yang layak diperkuat.</p></div>`
+        + quality.map(q=>`<div class="qbar-row"><div><div class="qbar-name">${esc(q.criterion)}</div>${q.reason?`<div class="qbar-reason">${esc(q.reason)}</div>`:""}</div><div class="qbar-track"><div class="qbar-fill" style="width:${clampScore(q.score)*20}%"></div></div><div class="qbar-score">${clampScore(q.score)}/5</div></div>`).join("");
+    }
+    secs.push({head, body, wide: body.length>1100});
+  }
+  const chip = h => h.replace(/<[^>]+>/g,"").replace(/^\d+\.\s*/,"");
+  return `<div class="bp-title"><h1>${title}</h1><div class="doc-sub">${sub}</div></div>
+  <nav class="bp-toc" aria-label="Daftar isi dokumen">${secs.map((x,i)=>`<a class="bp-chip" href="#bp-sec-${i}">${chip(x.head)}</a>`).join("")}</nav>
+  <div class="bp-grid">${secs.map((x,i)=>`<section class="bp-sec ${x.wide?"wide":""}" id="bp-sec-${i}"><h2>${x.head}</h2>${x.body}</section>`).join("")}</div>`;
+}
 function blueprintDocHTML(p){
   const b = p.blueprint || {};
   let n = 5;
