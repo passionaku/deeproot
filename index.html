@@ -847,6 +847,21 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .quality{grid-template-columns:1fr}
   .ctx-foot .btn{font-size:.8rem;padding:10px 6px}
 }
+/* tombol ikon saja (navigasi tahap, AI toolbar, tambah manual) */
+.btn.icon-only{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;justify-content:center;flex:0 0 auto}
+.btn.icon-only svg{width:20px;height:20px;display:block}
+.toolbar .btn.icon-only{flex:0 0 auto}
+.nav-row .btn.icon-only{flex:0 0 auto}
+/* Tahap 3: strip asumsi berisiko di atas, fakta grid dua kolom seimbang */
+.risky-strip{background:linear-gradient(120deg,#fdf6e3,#fffdf6);border:1px solid #ecd28f;border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.risky-strip .col-head{margin-bottom:10px}
+.risky-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.risky-card{padding:12px 14px;gap:6px}
+.risky-card .stmt{font-size:.95rem}
+.risky-card .detail{font-size:.86rem}
+.truths-grid{grid-template-columns:repeat(2,1fr);align-items:stretch}
+.truths-grid .card{height:100%}
+@media (max-width:900px){.truths-grid{grid-template-columns:1fr}.risky-grid{grid-template-columns:1fr}.risky-strip{padding:12px}}
 </style>
 </head>
 <body>
@@ -884,6 +899,11 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
    Nama produk mudah diganti: ubah APP_NAME di bawah ini.
    (PRD memakai working title "RootLogic"; nama tampil dipilih "DeepRoot".) */
 const APP_NAME = "DeepRoot";
+const ICON_ARROW_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
+const ICON_ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+const ICON_REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+const ICON_SPARKLE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2z"/><path d="M19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z"/></svg>';
+const ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const LS_PROJECTS = "deeproot.projects.v1";
 const LS_SETTINGS = "deeproot.settings.v1";
 const LS_UI = "deeproot.ui.v1";
@@ -1818,6 +1838,8 @@ function renderCanvas(p){
   const prev = idx > 0 ? inMode[idx-1] : null;
   const next = idx < inMode.length-1 ? inMode[idx+1] : null;
   $("#app").dataset.group = p.mode === "fp" ? STAGE_GROUPS[stage].id : p.mode;
+  const nextLbl = next !== null ? nextLabel(p, stage, next) : "";
+  const nextIconOnly = nextLbl.startsWith("Berikutnya");
   $("#app").innerHTML = `
   <div class="page-head stage-hero" data-num="${stage}">
     <div class="stage-medal">${stageIcon(stage, p.mode)}</div>
@@ -1842,9 +1864,11 @@ function renderCanvas(p){
   </nav>
   <div id="pageBody">${stageHTML(p, stage)}</div>
   <div class="nav-row ${stage===0?"center-main":""}">
-    ${prev !== null?`<button class="btn" onclick="gotoStage(${prev})">← Sebelumnya: ${stageList[prev].name}</button>`:""}
+    ${prev !== null?`<button class="btn icon-only" onclick="gotoStage(${prev})" title="Sebelumnya: ${stageList[prev].name}" aria-label="Sebelumnya: ${stageList[prev].name}">${ICON_ARROW_L}</button>`:""}
     <span class="spacer"></span>
-    ${next !== null?`<button class="btn primary" id="nextBtn" onclick="nextStage()">${nextLabel(p,stage,next)} →</button>`
+    ${next !== null?(nextIconOnly
+      ? `<button class="btn primary icon-only" id="nextBtn" onclick="nextStage()" title="${nextLbl}" aria-label="${nextLbl}">${ICON_ARROW_R}</button>`
+      : `<button class="btn primary" id="nextBtn" onclick="nextStage()">${nextLbl} →</button>`)
             :`<button class="btn" onclick="goHome()">Selesai — ke Daftar Project</button>`}
   </div>`;
   const track = document.querySelector(".stages-track");
@@ -1925,7 +1949,7 @@ function genToolbar(p, stages, label){
   const hasKey = aiReady();
   return `<div class="toolbar">
     ${hasKey
-      ? `<button class="btn ${has?"":"primary"}" onclick="generatePage([${stages.join(",")}], ${has})">${has?"↻ Buat Ulang dengan AI":"✦ "+(label||"Buat dengan AI")}</button>`
+      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="generatePage([${stages.join(",")}], ${has})" title="${has?"Buat Ulang dengan AI":(label||"Buat dengan AI")}" aria-label="${has?"Buat Ulang dengan AI":(label||"Buat dengan AI")}">${has?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
          <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah, atau <a href="#" onclick="openExample();return false;">lihat contoh terisi</a>.</span>`}
     <span class="spacer"></span>
@@ -2047,25 +2071,23 @@ function pageTruths(p){
   const risky = liveItems(p.assumptions).filter(a=>a.risk>=4 || a.type==="analogy" || a.type==="industry_habit")
                                         .sort((a,b)=>b.risk-a.risk).slice(0,6);
   return `${genToolbar(p,[3],"Temukan Fakta Dasar dengan AI")}
-  <div class="two-col">
-    <section>
-      <div class="col-head"><h3>🪨 Fakta Dasar</h3><span class="count">${liveItems(p.truths).length} fakta</span></div>
-      ${p.truths.length ? `<div class="stack">${p.truths.map(t=>itemCard("truths",t)).join("")}</div>`
-        : emptyStage("Fakta dasar adalah hal yang benar-benar pasti, bukan karena “biasanya begitu”. Setiap fakta wajib disertai bukti dan tingkat keyakinan.")}
-      ${addItemBar("truths")}
-    </section>
-    <section>
-      <div class="col-head"><h3>⚠ Asumsi Paling Berisiko</h3><span class="count">dari Tahap 1</span></div>
-      ${risky.length ? `<div class="stack">${risky.map(a=>`
-        <div class="card">
-          <div class="badges"><span class="type-badge tb-${a.type}">${ASSUMPTION_TYPES[a.type]||a.type}</span>
-          <span class="score s${a.risk}">Risiko ${a.risk}/5</span></div>
-          <div class="stmt">${esc(a.statement)}</div>
-          ${a.riskReason?`<div class="detail">${esc(a.riskReason)}</div>`:""}
-        </div>`).join("")}</div>`
-        : emptyStage("Belum ada asumsi berisiko tinggi. Asumsi dengan skor risiko 4–5 dari Tahap 1 akan muncul di sini.")}
-    </section>
-  </div>`;
+  <section class="risky-strip">
+    <div class="col-head"><h3>⚠ Asumsi Paling Berisiko</h3><span class="count">dari Tahap 1 · yang harus dijawab fakta di bawah</span></div>
+    ${risky.length ? `<div class="risky-grid">${risky.map(a=>`
+      <div class="card risky-card">
+        <div class="badges"><span class="type-badge tb-${a.type}">${ASSUMPTION_TYPES[a.type]||a.type}</span>
+        <span class="score s${a.risk}">Risiko ${a.risk}/5</span></div>
+        <div class="stmt">${esc(a.statement)}</div>
+        ${a.riskReason?`<div class="detail">${esc(a.riskReason)}</div>`:""}
+      </div>`).join("")}</div>`
+      : emptyStage("Belum ada asumsi berisiko tinggi. Asumsi dengan skor risiko 4–5 dari Tahap 1 akan muncul di sini.")}
+  </section>
+  <section>
+    <div class="col-head"><h3>🪨 Fakta Dasar</h3><span class="count">${liveItems(p.truths).length} fakta</span></div>
+    ${p.truths.length ? `<div class="cards truths-grid">${p.truths.map(t=>itemCard("truths",t)).join("")}</div>`
+      : emptyStage("Fakta dasar adalah hal yang benar-benar pasti, bukan karena “biasanya begitu”. Setiap fakta wajib disertai bukti dan tingkat keyakinan.")}
+    ${addItemBar("truths")}
+  </section>`;
 }
 /* ---------- halaman mode Invert (5 tahap) ---------- */
 const DANGER_RANK = {high:3, medium:2, low:1};
@@ -2075,7 +2097,7 @@ function sortedAcceptedFailures(p){
 function invertToolbar(p, label, fn, has){
   return `<div class="toolbar">
     ${aiReady()
-      ? `<button class="btn ${has?"":"primary"}" onclick="${fn}">${has?"↻ Buat Ulang dengan AI":"✦ "+label}</button>`
+      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="${fn}" title="${has?"Buat Ulang dengan AI":label}" aria-label="${has?"Buat Ulang dengan AI":label}">${has?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
          <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah.</span>`}
     <span class="spacer"></span>
@@ -2151,7 +2173,7 @@ function pageInvertPlan(p){
   return `
   <div class="toolbar">
     ${aiReady()
-      ? `<button class="btn ${p.invertPlan?"":"primary"}" onclick="generateInvertPlan()">${p.invertPlan?"↻ Buat Ulang Rencana Anti-Gagal":"✦ Susun Rencana Anti-Gagal dengan AI"}</button>`
+      ? `<button class="btn icon-only ${p.invertPlan?"":"primary"}" onclick="generateInvertPlan()" title="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}" aria-label="${p.invertPlan?"Buat Ulang Rencana Anti-Gagal":"Susun Rencana Anti-Gagal dengan AI"}">${p.invertPlan?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
     <span class="spacer"></span>
     <button class="btn" onclick="exportInvertMarkdown()">⬇ Unduh Markdown</button>
@@ -2223,7 +2245,7 @@ function exportInvertPdf(){
 function suntzuToolbar(p, label, fn, has){
   return `<div class="toolbar">
     ${aiReady()
-      ? `<button class="btn ${has?"":"primary"}" onclick="${fn}">${has?"↻ Buat Ulang dengan AI":"✦ "+label}</button>`
+      ? `<button class="btn icon-only ${has?"":"primary"}" onclick="${fn}" title="${has?"Buat Ulang dengan AI":label}" aria-label="${has?"Buat Ulang dengan AI":label}">${has?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Membuat dengan AI</button>
          <span class="hint">atau isi manual lewat tombol “＋ Tambah” di bawah.</span>`}
     <span class="spacer"></span>
@@ -2289,7 +2311,7 @@ function pageSuntzuPlan(p){
   return `
   <div class="toolbar">
     ${aiReady()
-      ? `<button class="btn ${p.suntzuPlan?"":"primary"}" onclick="generateSuntzuPlan()">${p.suntzuPlan?"↻ Buat Ulang Rencana Kemenangan":"✦ Susun Rencana Kemenangan dengan AI"}</button>`
+      ? `<button class="btn icon-only ${p.suntzuPlan?"":"primary"}" onclick="generateSuntzuPlan()" title="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}" aria-label="${p.suntzuPlan?"Buat Ulang Rencana Kemenangan":"Susun Rencana Kemenangan dengan AI"}">${p.suntzuPlan?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Rencana</button>`}
     <span class="spacer"></span>
     <button class="btn" onclick="exportSuntzuMarkdown()">⬇ Unduh Markdown</button>
@@ -2624,7 +2646,7 @@ function pageBlueprint(p){
     <p>Blueprint di bawah belum mencerminkan perubahan terakhirmu. Buat ulang supaya rekomendasi dan skornya mengikuti data terbaru.</p></div>` : ""}
   <div class="toolbar">
     ${aiReady()
-      ? `<button class="btn ${b?"":"primary"}" onclick="generatePage([10], ${!!b})">${b?"↻ Buat Ulang Blueprint":"✦ Susun Blueprint dengan AI"}</button>`
+      ? `<button class="btn icon-only ${b?"":"primary"}" onclick="generatePage([10], ${!!b})" title="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}" aria-label="${b?"Buat Ulang Blueprint":"Susun Blueprint dengan AI"}">${b?ICON_REFRESH:ICON_SPARKLE}</button>`
       : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI untuk Menyusun Blueprint</button>`}
     <span class="spacer"></span>
     <button class="btn" onclick="exportMarkdown()">⬇ Unduh Markdown</button>
@@ -2782,7 +2804,7 @@ function itemCard(coll, it){
 function addItemBar(coll){
   if(editing && editing.collection===coll && editing.id==="new")
     return `<div class="cards" style="margin-top:13px">${editCard(coll, blankItem(coll))}</div>`;
-  return `<div style="margin-top:13px"><button class="btn small" onclick="startEdit('${coll}','new')">＋ Tambah ${COLLECTIONS[coll].label} manual</button></div>`;
+  return `<div style="margin-top:13px"><button class="btn icon-only" onclick="startEdit('${coll}','new')" title="Tambah ${COLLECTIONS[coll].label} manual" aria-label="Tambah ${COLLECTIONS[coll].label} manual">${ICON_PLUS}</button></div>`;
 }
 function blankItem(coll){
   const base = {id:"new", status:"accepted", source:"manual"};
