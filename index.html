@@ -421,6 +421,10 @@ table.mvp th{width:152px;font-size:.82rem}
 .stage-dot.now .dot{background:linear-gradient(145deg,var(--acc2),var(--acc));border-color:var(--acc);color:#fff;transform:scale(1.14);box-shadow:0 0 0 4px var(--acc-soft),0 5px 12px rgba(60,85,45,.22)}
 .stage-dot.now .nm{color:var(--acc);font-weight:800}
 .stage-dot.done .nm{color:var(--muted)}
+/* tahap selesai: angka tetap tampil, centang jadi badge kecil di pojok lingkaran */
+.stage-dot .dot{position:relative;margin-bottom:5px}
+.stage-dot .dot .chk{position:absolute;right:-6px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:#fff;border:1.5px solid #4c8430;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(60,85,45,.28)}
+.stage-dot .dot .chk svg{width:9px;height:9px;display:block}
 #app .progress i{background:linear-gradient(90deg,var(--acc2),var(--acc))}
 .toolbar .btn.primary{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:var(--acc);box-shadow:0 6px 16px rgba(60,85,45,.22)}
 .card{position:relative}
@@ -857,7 +861,7 @@ function renderCanvas(p){
         const now = n === stage;
         return `<button class="stage-dot ${done?"done":""} ${now?"now":""}"
           onclick="gotoStage(${n})" title="Tahap ${n}: ${s.name}" ${now?'aria-current="step"':""}>
-          <span class="dot">${done && !now ? "✓" : n}</span><span class="nm">${s.name}</span></button>`;
+          <span class="dot">${n}${done && !now ? `<span class="chk" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#4c8430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5 6 12 13.5 4"/></svg></span>` : ""}</span><span class="nm">${s.name}</span></button>`;
       }).join("")}
     </div>
     <div class="progress" style="margin-top:8px"><i style="width:${progressPct(p)}%"></i></div>
