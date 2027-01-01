@@ -587,6 +587,16 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 .ctx-summary .ctx-item .q{font-weight:700;font-size:.93rem}
 .ctx-summary .ctx-item .a{color:var(--muted);font-size:.93rem;margin-top:2px}
 .ctx-summary .ctx-item .a.skipped{font-style:italic;color:var(--faint)}
+.ctx-summary .col-head{margin-bottom:0;flex-wrap:wrap}
+.ctx-toggle{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:none;padding:4px 0;text-align:left;color:var(--text)}
+.ctx-toggle h3{margin:0}
+.ctx-chevron{flex:0 0 auto;width:26px;height:26px;border:1px solid var(--line2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--lime2);transition:transform .25s ease;background:var(--panel2)}
+.ctx-summary.open .ctx-chevron{transform:rotate(180deg)}
+.ctx-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.ctx-summary.open .ctx-body{grid-template-rows:1fr}
+.ctx-body-in{overflow:hidden;min-height:0}
+.ctx-summary.open .ctx-body-in{padding-top:8px}
+@media (prefers-reduced-motion:reduce){.ctx-body,.ctx-chevron{transition:none}}
 @media(max-width:620px){.ctx-q{font-size:1.06rem}.ctx-opt{padding:12px}
 .ctx-foot{gap:6px}.ctx-foot .btn{flex:0 1 auto;padding:10px 11px;font-size:.85rem;white-space:nowrap}
 .ctx-foot span{display:none}.ctx-foot .btn.primary{margin-left:auto}}
@@ -1404,6 +1414,11 @@ function contextQABlock(p){
 ${lines.join("\n")}
 `;
 }
+function toggleCtxSummary(btn){
+  const panel = btn.closest(".ctx-summary"); if(!panel) return;
+  const open = panel.classList.toggle("open");
+  btn.setAttribute("aria-expanded", String(open));
+}
 function contextSummaryHTML(p){
   const qa = p.contextQA;
   if(!qa) return "";
@@ -1417,36 +1432,52 @@ function contextSummaryHTML(p){
   const answered = qa.questions.filter(q=>contextAnswerText(q)).length;
   const done = qa.status === "done";
   return `<div class="panel ctx-summary">
-    <div class="col-head"><h3>🧭 Konteks dari 10 Pertanyaan</h3><span class="count">${answered} dari ${qa.questions.length} terjawab</span>
-      <span style="flex:1"></span>
+    <div class="col-head">
+      <button type="button" class="ctx-toggle" aria-expanded="false" onclick="toggleCtxSummary(this)">
+        <h3>🧭 Konteks dari 10 Pertanyaan</h3><span class="count">${answered} dari ${qa.questions.length} terjawab</span>
+        <span class="ctx-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></span>
+      </button>
       <button class="btn small" onclick="openContextWizard(${done})">${done ? "Ubah Jawaban Konteks" : "Lanjutkan Pertanyaan Konteks"}</button></div>
+    <div class="ctx-body"><div class="ctx-body-in">
     ${qa.questions.map((q,i)=>{ const a = contextAnswerText(q); return `<div class="ctx-item">
       <div class="q">${i+1}. ${esc(q.question)}</div>
       <div class="a ${a?"":"skipped"}">${a ? esc(a) : "Belum dijawab (dilewati)"}</div></div>`; }).join("")}
+    </div></div>
   </div>`;
+}
+async function ensureReframe(p, attempts, force){
+  // Rumusan ulang wajib terisi otomatis setelah Jalankan + 10 pertanyaan:
+  // coba panggilan khusus rumusan beberapa kali tanpa menunggu klik pengguna.
+  let lastErr = null;
+  for(let i=0;i<(attempts||2);i++){
+    if(p.reframe && !force) return p.reframe;
+    try{ return await generateReframeOnly(p); }
+    catch(err){ lastErr = err; }
+  }
+  throw lastErr || new Error("AI belum menghasilkan rumusan ulang yang bisa dibaca. Coba lagi ya.");
 }
 async function runInitialAnalysis(p){
   analysisError = null;
   reframeLoadingId = p.id;
   if(ui.view === "canvas" && ui.projectId === p.id) renderCanvas(p);
+  let stageErr = null, result = null;
   try{
     if(isInvert(p)){
       showLoading("Mode Invert: Cara Pasti Gagal", "AI sedang merumuskan ulang masalahnya dan mencari cara proyek ini pasti gagal. Sebentar ya…");
-      await generateInvertInitial(p);
-      if(!p.reframe) await generateReframeOnly(p);
-      hideLoading();
-      reframeLoadingId = null;
-      renderCanvas(p);
-      toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
-      return;
+      try{ await generateInvertInitial(p); }catch(err){ stageErr = err; }
+    }else{
+      showLoading("Menganalisis masalahmu", "AI sedang merumuskan ulang masalahnya dan mengekstrak asumsi Tahap 1. Sebentar ya…");
+      try{ result = await generateStage(p, 1); }catch(err){ stageErr = err; }
     }
-    showLoading("Menganalisis masalahmu", "AI sedang merumuskan ulang masalahnya dan mengekstrak asumsi Tahap 1. Sebentar ya…");
-    const result = await generateStage(p, 1);
-    if(result !== "clarification" && !p.reframe) await generateReframeOnly(p);
+    // Apa pun hasil analisis tahapnya (tanpa rumusan, klarifikasi, atau gagal),
+    // rumusan ulang tetap dihasilkan otomatis di sini juga.
+    if(!p.reframe) await ensureReframe(p, 2);
     hideLoading();
     reframeLoadingId = null;
     renderCanvas(p);
-    if(result === "clarification") toast("AI butuh klarifikasi singkat dulu sebelum lanjut.");
+    if(stageErr) toast("Rumusan ulang siap. Analisis tahap berikutnya belum berhasil ("+(stageErr.message||"AI gagal")+") — coba lagi dari tahapnya ya.", true);
+    else if(result === "clarification") toast("Rumusan ulang siap. AI butuh klarifikasi singkat dulu sebelum lanjut.");
+    else if(isInvert(p)) toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
     else toast("Rumusan ulang siap. Periksa inputanmu, lalu lanjut ke Tahap Asumsi bila sudah pas.");
   }catch(err){
     hideLoading();
@@ -1476,7 +1507,7 @@ async function generateReframe(){
   reframeLoadingId = p.id;
   renderCanvas(p);
   try{
-    await generateReframeOnly(p);
+    await ensureReframe(p, 2, true);
     reframeLoadingId = null;
     renderCanvas(p);
     toast("Rumusan ulang masalahnya siap.");
@@ -2616,10 +2647,12 @@ async function runInvertFromGoal(){
   reframeLoadingId = p.id; renderCanvas(p);
   try{
     showLoading("Mode Invert: Cara Pasti Gagal", "Membalik pertanyaannya — mencari cara proyek ini pasti gagal, supaya bisa dihindari.");
-    await generateInvertInitial(p);
-    if(!p.reframe) await generateReframeOnly(p);
+    let invErr = null;
+    try{ await generateInvertInitial(p); }catch(err){ invErr = err; }
+    if(!p.reframe) await ensureReframe(p, 2);
     hideLoading(); reframeLoadingId = null; editing = null; renderCanvas(p);
-    toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
+    if(invErr) toast("Rumusan ulang siap. Cara pasti gagal belum berhasil ("+(invErr.message||"AI gagal")+") — coba lagi ya.", true);
+    else toast("Rumusan ulang dan cara pasti gagal siap. Lanjut ke Tahap 1 untuk menerima yang relevan.");
   }catch(err){
     hideLoading(); reframeLoadingId = null;
     analysisError = {projectId:p.id, message:err.message || "Gagal menghubungi AI."};
