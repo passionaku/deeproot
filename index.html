@@ -476,6 +476,40 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .stage-dot{min-width:58px}
   .nav-row .btn{flex:1 1 auto;justify-content:center;text-align:center}
 }
+
+/* ---------- konten diperlebar lagi (permintaan Aldy: sisi masih kosong) ---------- */
+.wrap{max-width:1680px;padding:0 32px 36px}
+.top-in{max-width:1680px;padding:8px 32px}
+@media(min-width:1500px){.proj-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{padding:0 16px 36px}.top-in{padding:8px 16px}}
+
+/* ---------- popup buat project baru: field intake dulu, analisis setelah Jalankan ---------- */
+.modal-bg.intake-bg{align-items:center;padding:18px 14px}
+.modal.intake-modal{max-width:780px;padding:0;max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
+.intake-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:12px;padding:18px 22px 8px;background:linear-gradient(180deg,#ffffff 78%,rgba(255,255,255,.92));border-radius:20px 20px 0 0}
+.intake-head .grow{flex:1;min-width:0}
+.intake-head h2{margin-bottom:3px}
+.intake-head .sub{margin-bottom:0}
+.intake-close{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .13s}
+.intake-close:hover{color:var(--text);border-color:var(--lime2)}
+.intake-body{padding:8px 22px 4px}
+.intake-body .field{margin-bottom:0}
+.intake-error{display:none;border:1px solid #e3b7ab;background:#fdf0ec;color:#8c3a26;border-radius:12px;padding:10px 13px;margin-bottom:13px;font-size:.9rem;font-weight:600}
+.intake-error.show{display:block}
+.intake-foot{position:sticky;bottom:0;z-index:2;display:flex;gap:9px;justify-content:flex-end;align-items:center;padding:13px 22px 18px;background:linear-gradient(0deg,#ffffff 80%,rgba(255,255,255,.9));border-top:1px solid var(--line);border-radius:0 0 20px 20px}
+.intake-foot .btn{padding:10px 22px;font-size:.95rem}
+.intake-foot .btn.primary{background:linear-gradient(135deg,#5f9e36,#4c8430);border-color:#4c8430}
+.analysis-error{border-color:#e3b7ab;background:#fdf3ef}
+.analysis-error h3{color:#8c3a26}
+.analysis-error .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+@media(max-width:620px){
+  .modal-bg.intake-bg{padding:10px}
+  .modal.intake-modal{max-height:calc(100dvh - 20px)}
+  .intake-head{padding:15px 16px 6px}
+  .intake-body{padding:6px 16px 2px}
+  .intake-foot{padding:11px 16px calc(14px + env(safe-area-inset-bottom))}
+  .intake-foot .btn{flex:1 1 0;justify-content:center;text-align:center;padding:11px 10px}
+}
 </style>
 </head>
 <body>
@@ -592,6 +626,7 @@ if(ui.stage === undefined){ // migrasi posisi halaman lama P1–P7 ke tahap seta
   delete ui.page; saveUI();
 }
 let editing = null; // {collection, id} or {collection:'new'}
+let analysisError = null; // {projectId, message} kegagalan analisis awal dari popup project baru
 
 function loadJSON(key, fallback){
   try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -817,9 +852,90 @@ function projCard(p){
   </article>`;
 }
 function newProject(){
+  $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal intake-modal" role="dialog" aria-modal="true" aria-label="Buat Project Baru">
+    <div class="intake-head">
+      <div class="grow">
+        <h2>Buat Project Baru</h2>
+        <p class="sub">Ceritakan masalahnya dulu. Klik <b>Jalankan</b>, AI langsung merumuskan ulang masalahnya di Tahap Problem.</p>
+      </div>
+      <button type="button" class="intake-close" onclick="closeModal()" aria-label="Tutup" title="Tutup">✕</button>
+    </div>
+    <div class="intake-body">
+      <div class="intake-error" id="np-error" role="alert"></div>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="np-problem">Masalahnya apa? <span style="color:var(--amber)">*wajib</span></label>
+          <textarea id="np-problem" rows="3" placeholder="Contoh: Penjualan toko online stagnan 6 bulan padahal iklan jalan terus, saya tidak tahu bagian mana yang sebenarnya bermasalah." oninput="hideNewProjectError()"></textarea>
+          <div class="hint">Tulis apa adanya, tidak perlu rapi. Semakin konkret, semakin tajam analisisnya.</div>
+        </div>
+        <div class="field">
+          <label for="np-target">Siapa yang mengalami masalah ini? <span class="hint">(opsional)</span></label>
+          <textarea id="np-target" rows="2" placeholder="Contoh: pemilik UMKM kuliner di kota kecil"></textarea>
+        </div>
+        <div class="field">
+          <label for="np-outcome">Hasil yang diinginkan seperti apa? <span class="hint">(opsional)</span></label>
+          <textarea id="np-outcome" rows="2" placeholder="Contoh: tahu penyebab utama dan punya rencana uji 2 minggu"></textarea>
+        </div>
+        <div class="field">
+          <label for="np-current">Selama ini dicoba dengan cara apa? <span class="hint">(opsional)</span></label>
+          <textarea id="np-current" rows="2" placeholder="Contoh: ikut cara kompetitor, tambah budget iklan"></textarea>
+        </div>
+        <div class="field">
+          <label for="np-constraints">Batasan yang tidak bisa diubah? <span class="hint">(opsional)</span></label>
+          <textarea id="np-constraints" rows="2" placeholder="Contoh: budget terbatas, tim hanya 2 orang, harus jalan bulan ini"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="intake-foot">
+      <button type="button" class="btn ghost" onclick="closeModal()">Batal</button>
+      <button type="button" class="btn primary" id="np-run" onclick="runNewProject()">Jalankan →</button>
+    </div>
+  </div></div>`;
+  document.body.style.overflow = "hidden";
+  setTimeout(()=>{ const el = $("#np-problem"); if(el) el.focus(); }, 60);
+}
+function hideNewProjectError(){ const e = $("#np-error"); if(e){ e.classList.remove("show"); e.textContent = ""; } }
+async function runNewProject(){
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  const problem = val("np-problem");
+  if(!problem){
+    const e = $("#np-error");
+    if(e){ e.textContent = "Kolom “Masalahnya apa?” wajib diisi dulu ya, baru klik Jalankan."; e.classList.add("show"); }
+    const el = $("#np-problem"); if(el) el.focus();
+    return;
+  }
+  const runBtn = $("#np-run"); if(runBtn) runBtn.disabled = true;
   const p = blankProject();
-  projects.unshift(p); saveProjects(); openProject(p.id, 0);
-  setTimeout(()=>{ const el = $("#intake-problem"); if(el) el.focus(); }, 60);
+  p.intake = {problem, targetUser:val("np-target"), desiredOutcome:val("np-outcome"),
+              currentSolution:val("np-current"), constraints:val("np-constraints")};
+  p.title = problem.slice(0, 60).replace(/\s+\S*$/, "") + (problem.length > 60 ? "…" : "");
+  projects.unshift(p); saveProjects();
+  closeModal();
+  openProject(p.id, 0);
+  await runInitialAnalysis(p);
+}
+async function runInitialAnalysis(p){
+  analysisError = null;
+  try{
+    showLoading("Menganalisis masalahmu", "AI sedang merumuskan ulang masalahnya dan mengekstrak asumsi Tahap 1. Sebentar ya…");
+    const result = await generateStage(p, 1);
+    hideLoading();
+    renderCanvas(p);
+    if(result === "clarification") toast("AI butuh klarifikasi singkat dulu sebelum lanjut.");
+    else toast("Rumusan ulang siap. Periksa inputanmu, lalu lanjut ke Tahap Asumsi bila sudah pas.");
+  }catch(err){
+    hideLoading();
+    analysisError = {projectId:p.id, message:err.message || "Gagal menghubungi AI."};
+    renderCanvas(p);
+    toast(analysisError.message, true);
+  }
+}
+async function retryInitialAnalysis(){
+  const p = cur(); if(!p) return;
+  syncIntake(p);
+  if(!p.intake.problem.trim()){ toast("Kolom masalah wajib diisi dulu ya.", true); const el = $("#intake-problem"); if(el) el.focus(); return; }
+  await runInitialAnalysis(p);
 }
 function openExample(){
   let ex = projects.find(p => p.isExample);
@@ -878,7 +994,7 @@ function renderCanvas(p){
   if(track && nowDot) track.scrollLeft = Math.max(0, nowDot.offsetLeft - track.clientWidth/2 + nowDot.clientWidth/2);
 }
 function nextLabel(p, stage, next){
-  if(stage===0) return "Mulai Analisis";
+  if(stage===0) return hasStageData(p,1) ? `Berikutnya: ${STAGES[next].name}` : "Mulai Analisis";
   const needGen = next > 0 && !hasStageData(p,next);
   return needGen && aiReady() ? `Berikutnya & Buat ${STAGES[next].name} dengan AI` : `Berikutnya: ${STAGES[next].name}`;
 }
@@ -932,6 +1048,16 @@ function emptyStage(msg){
 function pageProblem(p){
   const i = p.intake;
   return `
+  ${analysisError && analysisError.projectId === p.id ? `
+  <div class="callout analysis-error" role="alert">
+    <h3>Analisis belum berhasil jalan</h3>
+    <p>${esc(analysisError.message)}</p>
+    <p>Inputanmu di bawah tetap tersimpan utuh. Perbaiki sumber AI-nya bila perlu, lalu coba lagi.</p>
+    <div class="row">
+      <button class="btn primary" onclick="retryInitialAnalysis()">Mulai Analisis</button>
+      <button class="btn" onclick="openSettings()">Atur Sumber AI</button>
+    </div>
+  </div>` : ""}
   ${p.clarification && !p.clarification.answer ? `
   <div class="callout">
     <h3>AI butuh sedikit klarifikasi dulu</h3>
@@ -1758,7 +1884,8 @@ async function nextStage(){
 }
 
 /* ---------- modal: pengaturan AI & metodologi ---------- */
-function closeModal(){ $("#modalRoot").innerHTML = ""; }
+function closeModal(){ $("#modalRoot").innerHTML = ""; document.body.style.overflow = ""; }
+document.addEventListener("keydown", e=>{ if(e.key === "Escape" && $("#modalRoot").innerHTML) closeModal(); });
 function openSettings(){
   const src = settings.source === "byok" ? "byok" : "endpoint";
   $("#modalRoot").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()">
