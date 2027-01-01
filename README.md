@@ -30,9 +30,17 @@ dijalankan dan diekspor (Markdown/PDF).
 1. Buka https://deeproot.vercel.app — ada satu **project contoh terisi penuh**
    (studi kasus kreator konten affiliate) yang bisa langsung dibuka, diedit,
    dan diekspor tanpa API key.
-2. Klik tombol **+**, pilih mode (**First Principles** atau **Invert**), tulis
-   masalahnya di popup (hanya kolom masalah yang wajib), lalu klik **Jalankan** —
-   analisis awal mode terpilih langsung berjalan dan hasilnya tampil di Tahap 0.
+2. Klik tombol **+**, pilih mode (**First Principles** atau **Invert**), lalu
+   tulis masalahnya — popup hanya berisi **satu kolom** itu. Klik **Jalankan**,
+   AI mengajukan **10 pertanyaan pilihan ganda** yang spesifik untuk masalahmu
+   (boleh dilewati, ada kolom jawaban lain bila jawabanmu tidak ada di opsi)
+   untuk memahami konteksnya lebih dalam. Selesai menjawab, klik **Hasilkan
+   Analisis**: analisis awal mode terpilih berjalan memakai masalah + jawaban
+   konteksmu, dan ringkasan pertanyaan-jawabannya tampil di Tahap 0 (bisa
+   diubah kapan pun lewat tombol **Ubah Jawaban Konteks**). Jawaban tersimpan
+   otomatis; menutup wizard di tengah tidak menghilangkan jawaban. Bila AI
+   gagal menyusun pertanyaan, ada pilihan **Coba Lagi** atau **Lanjut Tanpa
+   Pertanyaan**.
 3. Mode **First Principles**: ikuti 11 tahap penuh, satu tahap satu halaman,
    termasuk audit requirement dan evaluasi percepatan/otomasi, diakhiri
    **Final Blueprint** lengkap dengan First Principles Quality Score
