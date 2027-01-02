@@ -81,21 +81,21 @@ Contoh tidak disinkron. Status sinkron terlihat di halaman utama
 **Pengaturan → Database Cloud → Sinkron Sekarang**.
 
 Datanya tersimpan rapi per field dalam 22 tabel relasional, bukan satu kolom
-JSON: `deeproot_projects` (judul, mode, posisi tahap, intake, rumusan ulang,
-klarifikasi, konteks), `deeproot_context_questions`,
-`deeproot_assumptions`, `deeproot_requirements`, `deeproot_truths`,
-`deeproot_deletions`, `deeproot_simplifications`, `deeproot_accelerate`,
-`deeproot_experiments`, `deeproot_failure_modes`, `deeproot_rebuild`,
-`deeproot_mvp`, `deeproot_blueprint`, `deeproot_invert_plan`,
-`deeproot_suntzu_factors`, `deeproot_suntzu_rivals`,
-`deeproot_suntzu_defenses`, `deeproot_suntzu_weak_points`,
-`deeproot_suntzu_stratagems`, `deeproot_suntzu_maneuvers`,
-`deeproot_suntzu_plan`, dan `deeproot_settings`. Tabel anak terhubung ke
+JSON: `projects` (judul, mode, posisi tahap, intake, rumusan ulang,
+klarifikasi, konteks), `context_questions`,
+`assumptions`, `requirements`, `truths`,
+`deletions`, `simplifications`, `accelerate`,
+`experiments`, `failure_modes`, `rebuild`,
+`mvp`, `blueprint`, `invert_plan`,
+`suntzu_factors`, `suntzu_rivals`,
+`suntzu_defenses`, `suntzu_weak_points`,
+`suntzu_stratagems`, `suntzu_maneuvers`,
+`suntzu_plan`, dan `settings`. Tabel anak terhubung ke
 project-nya dan ikut terhapus otomatis bila project dihapus. Hanya UI state
 (posisi halaman terakhir) yang tetap di browser masing-masing.
 
 Setting AI — sumber, endpoint, **API key**, dan model — ikut tersimpan di
-`deeproot_settings` (satu baris bersama) atas keputusan pemilik setelah
+`settings` (satu baris bersama) atas keputusan pemilik setelah
 diperingatkan risikonya, supaya semua perangkat memakai setting yang sama
 tanpa mengisi ulang. Bila setting lokal dan cloud berbeda, yang paling baru
 diubah yang menang.
@@ -114,7 +114,7 @@ Klik **⚙ Pengaturan AI**, pilih salah satu:
    `POST /api/chat` di server DeepRoot; pengguna tidak perlu API key sendiri.
 2. **API key sendiri (BYOK)** — memakai endpoint, API key, dan model milik
    pengguna. Key ditampilkan apa adanya, tersimpan di browser ini dan ikut
-   tersinkron ke `deeproot_settings` di database bersama (lihat catatan
+   tersinkron ke `settings` di database bersama (lihat catatan
    database terbuka di atas).
 
 Tombol **Tes Koneksi** memeriksa pilihan yang aktif: untuk endpoint DeepRoot ia

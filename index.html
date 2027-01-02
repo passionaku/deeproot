@@ -4187,30 +4187,30 @@ function runCloudSync(full){
   return cloudSyncPromise;
 }
 /* Skema relasional Supabase: tiap field DeepRoot punya kolomnya sendiri.
-   Setting AI termasuk API key ikut ke deeproot_settings atas keputusan Aldy;
+   Setting AI termasuk API key ikut ke settings atas keputusan Aldy;
    UI state tetap di localStorage browser masing-masing. */
 const CLOUD_COLLECTIONS = [
-  {key:"assumptions", table:"deeproot_assumptions", fields:{statement:"statement", type:"type", risk:"risk", riskReason:"risk_reason", evidence:"evidence"}, ints:["risk"]},
-  {key:"requirements", table:"deeproot_requirements", fields:{statement:"statement", owner:"owner", purpose:"purpose", evidence:"evidence", riskIfDeleted:"risk_if_deleted"}},
-  {key:"truths", table:"deeproot_truths", fields:{statement:"statement", evidence:"evidence", confidence:"confidence", whys:"whys"}, ints:["confidence"], jsons:["whys"]},
-  {key:"deletions", table:"deeproot_deletions", fields:{item:"item", reason:"reason", risk:"risk", score:"score", scoreReason:"score_reason", decision:"decision"}, ints:["score"]},
-  {key:"simplifications", table:"deeproot_simplifications", fields:{before:"before_text", after:"after_text", rationale:"rationale"}},
-  {key:"accelerate", table:"deeproot_accelerate", fields:{item:"item", type:"type", action:"action"}},
-  {key:"experiments", table:"deeproot_experiments", fields:{hypothesis:"hypothesis", method:"method", metric:"metric", duration:"duration", success:"success"}},
-  {key:"failureModes", table:"deeproot_failure_modes", fields:{failure:"failure", cause:"cause", guard:"guard", danger:"danger"}},
-  {key:"stFactors", table:"deeproot_suntzu_factors", fields:{key:"factor_key", assessment:"assessment", status:"status"}, plain:true},
-  {key:"stRivals", table:"deeproot_suntzu_rivals", fields:{name:"name", kind:"kind", strength:"strength", weakness:"weakness", terrain:"terrain", signal:"signal", intelGap:"intel_gap"}},
-  {key:"stDefenses", table:"deeproot_suntzu_defenses", fields:{item:"item", level:"level", why:"why", action:"action"}},
-  {key:"stWeak", table:"deeproot_suntzu_weak_points", fields:{target:"target", opportunity:"opportunity", risk:"risk", avoid:"avoid"}},
-  {key:"stStratagems", table:"deeproot_suntzu_stratagems", fields:{move:"move", type:"type", how:"how", effect:"effect"}},
-  {key:"stManeuvers", table:"deeproot_suntzu_maneuvers", fields:{step:"step", timing:"timing", signal:"signal", trap:"trap", exit:"exit_text"}}
+  {key:"assumptions", table:"assumptions", fields:{statement:"statement", type:"type", risk:"risk", riskReason:"risk_reason", evidence:"evidence"}, ints:["risk"]},
+  {key:"requirements", table:"requirements", fields:{statement:"statement", owner:"owner", purpose:"purpose", evidence:"evidence", riskIfDeleted:"risk_if_deleted"}},
+  {key:"truths", table:"truths", fields:{statement:"statement", evidence:"evidence", confidence:"confidence", whys:"whys"}, ints:["confidence"], jsons:["whys"]},
+  {key:"deletions", table:"deletions", fields:{item:"item", reason:"reason", risk:"risk", score:"score", scoreReason:"score_reason", decision:"decision"}, ints:["score"]},
+  {key:"simplifications", table:"simplifications", fields:{before:"before_text", after:"after_text", rationale:"rationale"}},
+  {key:"accelerate", table:"accelerate", fields:{item:"item", type:"type", action:"action"}},
+  {key:"experiments", table:"experiments", fields:{hypothesis:"hypothesis", method:"method", metric:"metric", duration:"duration", success:"success"}},
+  {key:"failureModes", table:"failure_modes", fields:{failure:"failure", cause:"cause", guard:"guard", danger:"danger"}},
+  {key:"stFactors", table:"suntzu_factors", fields:{key:"factor_key", assessment:"assessment", status:"status"}, plain:true},
+  {key:"stRivals", table:"suntzu_rivals", fields:{name:"name", kind:"kind", strength:"strength", weakness:"weakness", terrain:"terrain", signal:"signal", intelGap:"intel_gap"}},
+  {key:"stDefenses", table:"suntzu_defenses", fields:{item:"item", level:"level", why:"why", action:"action"}},
+  {key:"stWeak", table:"suntzu_weak_points", fields:{target:"target", opportunity:"opportunity", risk:"risk", avoid:"avoid"}},
+  {key:"stStratagems", table:"suntzu_stratagems", fields:{move:"move", type:"type", how:"how", effect:"effect"}},
+  {key:"stManeuvers", table:"suntzu_maneuvers", fields:{step:"step", timing:"timing", signal:"signal", trap:"trap", exit:"exit_text"}}
 ];
 const CLOUD_DOCS = [
-  {key:"rebuild", table:"deeproot_rebuild", fields:{summary:"summary", coreFunction:"core_function", flow:"flow", difference:"difference", principles:"principles"}, jsons:["flow","principles"]},
-  {key:"mvp", table:"deeproot_mvp", fields:{coreUser:"core_user", coreProblem:"core_problem", corePromise:"core_promise", coreInput:"core_input", coreOutput:"core_output", deferred:"deferred"}, jsons:["deferred"]},
-  {key:"blueprint", table:"deeproot_blueprint", fields:{recommendation:"recommendation", tradeoffs:"tradeoffs", nextSteps:"next_steps"}, jsons:["tradeoffs","nextSteps"]},
-  {key:"invertPlan", table:"deeproot_invert_plan", fields:{summary:"summary", priorities:"priorities"}, jsons:["priorities"]},
-  {key:"suntzuPlan", table:"deeproot_suntzu_plan", fields:{summary:"summary", priorities:"priorities", costLimit:"cost_limit", stopRules:"stop_rules", donts:"donts"}, jsons:["priorities","stopRules","donts"]}
+  {key:"rebuild", table:"rebuild", fields:{summary:"summary", coreFunction:"core_function", flow:"flow", difference:"difference", principles:"principles"}, jsons:["flow","principles"]},
+  {key:"mvp", table:"mvp", fields:{coreUser:"core_user", coreProblem:"core_problem", corePromise:"core_promise", coreInput:"core_input", coreOutput:"core_output", deferred:"deferred"}, jsons:["deferred"]},
+  {key:"blueprint", table:"blueprint", fields:{recommendation:"recommendation", tradeoffs:"tradeoffs", nextSteps:"next_steps"}, jsons:["tradeoffs","nextSteps"]},
+  {key:"invertPlan", table:"invert_plan", fields:{summary:"summary", priorities:"priorities"}, jsons:["priorities"]},
+  {key:"suntzuPlan", table:"suntzu_plan", fields:{summary:"summary", priorities:"priorities", costLimit:"cost_limit", stopRules:"stop_rules", donts:"donts"}, jsons:["priorities","stopRules","donts"]}
 ];
 const cloudSyncedSnapshot = new Map(); // id -> JSON project yang sudah sama dengan cloud, supaya push hanya yang berubah
 const cloudTxt = v => v === null || v === undefined ? "" : String(v);
@@ -4262,12 +4262,12 @@ async function replaceCloudChildren(table, projectId, rows){
       {method:"POST", body: rows, headers:{"Prefer":"return=minimal"}});
 }
 async function pushCloudProject(p){
-  await sbRest("/rest/v1/deeproot_projects?on_conflict=id", {
+  await sbRest("/rest/v1/projects?on_conflict=id", {
     method:"POST", body:[projectToCloudRow(p)],
     headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}
   });
   const questions = (p.contextQA && Array.isArray(p.contextQA.questions)) ? p.contextQA.questions : [];
-  await replaceCloudChildren("deeproot_context_questions", p.id, questions.map((q, i) => ({
+  await replaceCloudChildren("context_questions", p.id, questions.map((q, i) => ({
     project_id: p.id, position: i, question: cloudTxt(q.question),
     options: cloudArr(q.options), answer: cloudTxt(q.answer), other: cloudTxt(q.other)
   })));
@@ -4305,7 +4305,7 @@ async function pushCloudProjects(){
 async function applyCloudTombstones(){
   const applicable = [...cloudDeleted];
   for(const t of applicable){
-    await sbRest("/rest/v1/deeproot_projects?id=eq." + encodeURIComponent(t.id), {
+    await sbRest("/rest/v1/projects?id=eq." + encodeURIComponent(t.id), {
       method:"DELETE", headers:{"Prefer":"return=minimal"}
     });
     cloudSyncedSnapshot.delete(t.id);
@@ -4317,17 +4317,17 @@ async function applyCloudTombstones(){
   }
 }
 async function fetchCloudProjects(){
-  const tables = ["deeproot_projects", "deeproot_context_questions",
+  const tables = ["projects", "context_questions",
     ...CLOUD_COLLECTIONS.map(c => c.table), ...CLOUD_DOCS.map(c => c.table)];
   const results = await Promise.all(tables.map(t =>
     sbRest("/rest/v1/" + t + "?select=*&limit=10000" +
-      (t === "deeproot_projects" || CLOUD_DOCS.some(c => c.table === t) ? "" : "&order=project_id,position"))));
+      (t === "projects" || CLOUD_DOCS.some(c => c.table === t) ? "" : "&order=project_id,position"))));
   const byTable = {};
   tables.forEach((t, i) => { byTable[t] = Array.isArray(results[i]) ? results[i] : []; });
   const childrenOf = (table, projectId) =>
     byTable[table].filter(r => r.project_id === projectId)
       .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0));
-  return byTable.deeproot_projects.map(row => {
+  return byTable.projects.map(row => {
     const updatedAt = cloudEpoch(row.updated_at) || Date.now();
     const p = blankProject();
     p.id = row.id; p.isExample = false;
@@ -4342,7 +4342,7 @@ async function fetchCloudProjects(){
     p.clarification = (row.clarification_question !== null && row.clarification_question !== undefined) ||
       (row.clarification_answer !== null && row.clarification_answer !== undefined)
       ? {question: cloudTxt(row.clarification_question), answer: cloudTxt(row.clarification_answer)} : null;
-    const qRows = childrenOf("deeproot_context_questions", row.id);
+    const qRows = childrenOf("context_questions", row.id);
     const ctxStatus = cloudTxt(row.context_status);
     const ctxIndex = cloudInt(row.context_index) || 0;
     p.contextQA = (!ctxStatus && !qRows.length) ? null : {
@@ -4380,7 +4380,7 @@ async function fetchCloudProjects(){
     return p;
   });
 }
-/* Setting AI bersama di deeproot_settings (satu baris id=1), termasuk API key,
+/* Setting AI bersama di settings (satu baris id=1), termasuk API key,
    atas keputusan Aldy setelah diperingatkan risiko database terbuka. */
 const LS_SETTINGS_UPDATED = "deeproot.settingsUpdatedAt.v1";
 const SETTINGS_DEFAULTS = {source:"endpoint", endpoint:"https://api.openai.com/v1", apiKey:"", model:"gpt-4o-mini"};
@@ -4412,7 +4412,7 @@ function applyCloudSettings(row){
 }
 async function pushCloudSettings(){
   const ts = localSettingsUpdatedAt() || Date.now();
-  await sbRest("/rest/v1/deeproot_settings?on_conflict=id", {
+  await sbRest("/rest/v1/settings?on_conflict=id", {
     method:"POST",
     body:[{id:1, source:cloudTxt(settings.source || "endpoint"), endpoint:cloudTxt(settings.endpoint),
       api_key:cloudTxt(settings.apiKey), model:cloudTxt(settings.model), updated_at:cloudISO(ts)}],
@@ -4426,7 +4426,7 @@ async function syncCloudSettings(full){
       await pushCloudSettings();
     return;
   }
-  const rows = await sbRest("/rest/v1/deeproot_settings?select=*&id=eq.1");
+  const rows = await sbRest("/rest/v1/settings?select=*&id=eq.1");
   const row = Array.isArray(rows) && rows.length ? rows[0] : null;
   if(!row || !cloudSettingsHasContent(row)){
     if(settingsHasContent(settings)) await pushCloudSettings();
