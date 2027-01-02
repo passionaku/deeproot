@@ -72,14 +72,18 @@ dijalankan dan diekspor (Markdown/PDF).
    mengubah data lama.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser sebagai cache
-offline. Klik **Masuk · Simpan di Cloud** di halaman utama untuk daftar/masuk
-dengan email + password (Supabase Auth): setelah masuk, project non-contoh
-tersinkron ke tabel `deeproot_projects` di Supabase dengan Row Level Security
-(tiap akun hanya mengakses project-nya sendiri) dan bisa dibuka dari perangkat
-lain dengan akun yang sama. Project yang sudah ada di browser ikut naik saat
-pertama masuk. Keluar menghapus project lokal non-contoh dari perangkat itu
-setelah sinkron berhasil. Isi tahap yang sedang dibuat AI juga dikirim ke
-sumber AI pilihan pengguna (endpoint DeepRoot atau endpoint API key sendiri).
+offline, dan tersinkron ke **satu database bersama** di Supabase (tabel
+`deeproot_projects`) **tanpa login**: semua perangkat yang membuka DeepRoot
+melihat project yang sama, dan perubahan di satu perangkat muncul di perangkat
+lain setelah sinkron. Project non-contoh yang sudah ada di browser ikut naik
+saat pertama dibuka; project Contoh tidak disinkron. Status sinkron terlihat
+di halaman utama (**Tersinkron** / **Gagal sinkron**) dan bisa dipicu manual
+dari chip itu atau **Pengaturan → Database Cloud → Sinkron Sekarang**.
+
+Catatan: database ini terbuka. Siapa pun yang membuka situs DeepRoot bisa
+melihat, mengubah, dan menghapus project yang sama — tidak ada pemisah per
+pengguna. Isi tahap yang sedang dibuat AI juga dikirim ke sumber AI pilihan
+pengguna (endpoint DeepRoot atau endpoint API key sendiri).
 
 ## Sumber AI: Endpoint DeepRoot atau API key sendiri
 
@@ -159,7 +163,8 @@ termasuk dalam 11 tahap penuh; ekspor audit syarat terpisah adalah V2.
   Scoring Engine dengan rationale terstruktur (F16 — rationale singkat per skor
   sudah ada di MVP).
 - **Fase 3:** kolaborasi tim/multi-user, integrasi (Notion/Slack), API,
-  dashboard tim. (Login email & sinkronisasi cloud via Supabase sudah ada.)
+  dashboard tim. (Sinkronisasi satu database bersama via Supabase, tanpa
+  login, sudah ada.)
 
 ## Catatan metodologi
 
@@ -181,8 +186,8 @@ DeepRoot adalah Progressive Web App: ada `manifest.webmanifest`, ikon
 worker `sw.js` yang meng-cache app shell (index, manifest, ikon) supaya
 aplikasi tetap terbuka offline. Panggilan AI (`/api/chat` dan endpoint BYOK)
 selalu lewat network dan tidak pernah di-cache; analisis AI tetap butuh
-koneksi. Project tersimpan di localStorage sebagai cache; bila masuk akun,
-project juga tersinkron ke Supabase.
+koneksi. Project tersimpan di localStorage sebagai cache dan tersinkron ke
+satu database Supabase bersama tanpa login.
 
 Cara instal: buka https://deeproot.vercel.app di Chrome/Edge lalu pilih
 "Instal aplikasi" / "Tambahkan ke layar utama" (Android: menu ⋮ → Instal
