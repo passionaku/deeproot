@@ -72,18 +72,39 @@ dijalankan dan diekspor (Markdown/PDF).
    mengubah data lama.
 
 Project tersimpan otomatis (autosave) di `localStorage` browser sebagai cache
-offline, dan tersinkron ke **satu database bersama** di Supabase (tabel
-`deeproot_projects`) **tanpa login**: semua perangkat yang membuka DeepRoot
-melihat project yang sama, dan perubahan di satu perangkat muncul di perangkat
-lain setelah sinkron. Project non-contoh yang sudah ada di browser ikut naik
-saat pertama dibuka; project Contoh tidak disinkron. Status sinkron terlihat
-di halaman utama (**Tersinkron** / **Gagal sinkron**) dan bisa dipicu manual
-dari chip itu atau **Pengaturan → Database Cloud → Sinkron Sekarang**.
+offline, dan tersinkron ke **satu database bersama** di Supabase **tanpa
+login**: semua perangkat yang membuka DeepRoot melihat project yang sama, dan
+perubahan di satu perangkat muncul di perangkat lain setelah sinkron. Project
+non-contoh yang sudah ada di browser ikut naik saat pertama dibuka; project
+Contoh tidak disinkron. Status sinkron terlihat di halaman utama
+(**Tersinkron** / **Gagal sinkron**) dan bisa dipicu manual dari chip itu atau
+**Pengaturan → Database Cloud → Sinkron Sekarang**.
+
+Datanya tersimpan rapi per field dalam 22 tabel relasional, bukan satu kolom
+JSON: `deeproot_projects` (judul, mode, posisi tahap, intake, rumusan ulang,
+klarifikasi, konteks), `deeproot_context_questions`,
+`deeproot_assumptions`, `deeproot_requirements`, `deeproot_truths`,
+`deeproot_deletions`, `deeproot_simplifications`, `deeproot_accelerate`,
+`deeproot_experiments`, `deeproot_failure_modes`, `deeproot_rebuild`,
+`deeproot_mvp`, `deeproot_blueprint`, `deeproot_invert_plan`,
+`deeproot_suntzu_factors`, `deeproot_suntzu_rivals`,
+`deeproot_suntzu_defenses`, `deeproot_suntzu_weak_points`,
+`deeproot_suntzu_stratagems`, `deeproot_suntzu_maneuvers`,
+`deeproot_suntzu_plan`, dan `deeproot_settings`. Tabel anak terhubung ke
+project-nya dan ikut terhapus otomatis bila project dihapus. Hanya UI state
+(posisi halaman terakhir) yang tetap di browser masing-masing.
+
+Setting AI — sumber, endpoint, **API key**, dan model — ikut tersimpan di
+`deeproot_settings` (satu baris bersama) atas keputusan pemilik setelah
+diperingatkan risikonya, supaya semua perangkat memakai setting yang sama
+tanpa mengisi ulang. Bila setting lokal dan cloud berbeda, yang paling baru
+diubah yang menang.
 
 Catatan: database ini terbuka. Siapa pun yang membuka situs DeepRoot bisa
-melihat, mengubah, dan menghapus project yang sama — tidak ada pemisah per
-pengguna. Isi tahap yang sedang dibuat AI juga dikirim ke sumber AI pilihan
-pengguna (endpoint DeepRoot atau endpoint API key sendiri).
+melihat, mengubah, dan menghapus project yang sama — termasuk membaca setting
+AI dan API key yang tersimpan di sana. Tidak ada pemisah per pengguna. Isi
+tahap yang sedang dibuat AI juga dikirim ke sumber AI pilihan pengguna
+(endpoint DeepRoot atau endpoint API key sendiri).
 
 ## Sumber AI: Endpoint DeepRoot atau API key sendiri
 
@@ -92,7 +113,9 @@ Klik **⚙ Pengaturan AI**, pilih salah satu:
 1. **Endpoint DeepRoot (tanpa key)** — pilihan bawaan. Aplikasi memanggil
    `POST /api/chat` di server DeepRoot; pengguna tidak perlu API key sendiri.
 2. **API key sendiri (BYOK)** — memakai endpoint, API key, dan model milik
-   pengguna. Key ditampilkan apa adanya dan hanya disimpan di browser ini.
+   pengguna. Key ditampilkan apa adanya, tersimpan di browser ini dan ikut
+   tersinkron ke `deeproot_settings` di database bersama (lihat catatan
+   database terbuka di atas).
 
 Tombol **Tes Koneksi** memeriksa pilihan yang aktif: untuk endpoint DeepRoot ia
 melaporkan apakah endpoint sudah aktif di server; untuk BYOK ia memastikan key

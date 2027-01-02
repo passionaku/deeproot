@@ -1158,7 +1158,15 @@ function loadJSON(key, fallback){
   try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
   catch(e){ return fallback; }
 }
-function saveSettings(){ localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }
+function saveSettings(){
+  const raw = JSON.stringify(settings);
+  const changed = localStorage.getItem(LS_SETTINGS) !== raw;
+  localStorage.setItem(LS_SETTINGS, raw);
+  if(changed){
+    localStorage.setItem("deeproot.settingsUpdatedAt.v1", String(Date.now()));
+    if(typeof scheduleCloudSync === "function") scheduleCloudSync();
+  }
+}
 function saveProjectsLocal(){ localStorage.setItem(LS_PROJECTS, JSON.stringify(projects)); }
 function saveProjects(){ saveProjectsLocal(); scheduleCloudSync(); }
 function saveUI(){ localStorage.setItem(LS_UI, JSON.stringify(ui)); }
@@ -3940,7 +3948,7 @@ function openSettings(){
       <div class="popup-medal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="grow">
         <h2>Pengaturan AI</h2>
-        <p class="sub">Pilih sumber AI-nya. <b>Endpoint DeepRoot</b> memakai server ${APP_NAME} — kamu tidak perlu API key sendiri. <b>API key sendiri</b> memakai key milikmu yang hanya disimpan di browser ini.</p>
+        <p class="sub">Pilih sumber AI-nya. <b>Endpoint DeepRoot</b> memakai server ${APP_NAME} — kamu tidak perlu API key sendiri. <b>API key sendiri</b> memakai key milikmu yang tersimpan di database bersama DeepRoot, jadi semua perangkatmu memakai setting yang sama.</p>
       </div>
       <button type="button" class="intake-close" onclick="closeModal()" aria-label="Tutup" title="Tutup">✕</button>
     </div>
@@ -3953,7 +3961,7 @@ function openSettings(){
       </div>
       <div class="hint" id="src-hint">${src==="endpoint"
         ? "Permintaan dikirim ke /api/chat di server DeepRoot; API key pemilik tersimpan aman di server dan tidak pernah sampai ke browsermu."
-        : "Key hanya disimpan di browser ini dan hanya dikirim ke endpoint pilihanmu."}</div>
+        : "Key tersimpan di database bersama DeepRoot (tanpa login) dan dikirim ke endpoint pilihanmu saat analisis berjalan."}</div>
     </div>
     <div id="byokFields" style="display:${src==="byok"?"block":"none"}">
       <div class="field">
@@ -3994,7 +4002,7 @@ function setAiSource(src){
   if(f) f.style.display = settings.source === "byok" ? "block" : "none";
   if(h) h.textContent = settings.source === "endpoint"
     ? "Permintaan dikirim ke /api/chat di server DeepRoot; API key pemilik tersimpan aman di server dan tidak pernah sampai ke browsermu."
-    : "Key hanya disimpan di browser ini dan hanya dikirim ke endpoint pilihanmu.";
+    : "Key tersimpan di database bersama DeepRoot (tanpa login) dan dikirim ke endpoint pilihanmu saat analisis berjalan.";
   const out = $("#testResult"); if(out){ out.textContent = ""; out.className = "test-result"; }
 }
 function readSettingsForm(){
@@ -4178,36 +4186,274 @@ function runCloudSync(full){
   })().finally(()=>{ cloudSyncPromise = null; });
   return cloudSyncPromise;
 }
-async function pushCloudProjects(){
-  const list = projects.filter(p => !p.isExample);
-  if(!list.length) return;
-  const rows = list.map(p => ({
-    id: p.id, data: p,
-    updated_at: new Date(p.updatedAt || Date.now()).toISOString()
-  }));
+/* Skema relasional Supabase: tiap field DeepRoot punya kolomnya sendiri.
+   Setting AI termasuk API key ikut ke deeproot_settings atas keputusan Aldy;
+   UI state tetap di localStorage browser masing-masing. */
+const CLOUD_COLLECTIONS = [
+  {key:"assumptions", table:"deeproot_assumptions", fields:{statement:"statement", type:"type", risk:"risk", riskReason:"risk_reason", evidence:"evidence"}, ints:["risk"]},
+  {key:"requirements", table:"deeproot_requirements", fields:{statement:"statement", owner:"owner", purpose:"purpose", evidence:"evidence", riskIfDeleted:"risk_if_deleted"}},
+  {key:"truths", table:"deeproot_truths", fields:{statement:"statement", evidence:"evidence", confidence:"confidence", whys:"whys"}, ints:["confidence"], jsons:["whys"]},
+  {key:"deletions", table:"deeproot_deletions", fields:{item:"item", reason:"reason", risk:"risk", score:"score", scoreReason:"score_reason", decision:"decision"}, ints:["score"]},
+  {key:"simplifications", table:"deeproot_simplifications", fields:{before:"before_text", after:"after_text", rationale:"rationale"}},
+  {key:"accelerate", table:"deeproot_accelerate", fields:{item:"item", type:"type", action:"action"}},
+  {key:"experiments", table:"deeproot_experiments", fields:{hypothesis:"hypothesis", method:"method", metric:"metric", duration:"duration", success:"success"}},
+  {key:"failureModes", table:"deeproot_failure_modes", fields:{failure:"failure", cause:"cause", guard:"guard", danger:"danger"}},
+  {key:"stFactors", table:"deeproot_suntzu_factors", fields:{key:"factor_key", assessment:"assessment", status:"status"}, plain:true},
+  {key:"stRivals", table:"deeproot_suntzu_rivals", fields:{name:"name", kind:"kind", strength:"strength", weakness:"weakness", terrain:"terrain", signal:"signal", intelGap:"intel_gap"}},
+  {key:"stDefenses", table:"deeproot_suntzu_defenses", fields:{item:"item", level:"level", why:"why", action:"action"}},
+  {key:"stWeak", table:"deeproot_suntzu_weak_points", fields:{target:"target", opportunity:"opportunity", risk:"risk", avoid:"avoid"}},
+  {key:"stStratagems", table:"deeproot_suntzu_stratagems", fields:{move:"move", type:"type", how:"how", effect:"effect"}},
+  {key:"stManeuvers", table:"deeproot_suntzu_maneuvers", fields:{step:"step", timing:"timing", signal:"signal", trap:"trap", exit:"exit_text"}}
+];
+const CLOUD_DOCS = [
+  {key:"rebuild", table:"deeproot_rebuild", fields:{summary:"summary", coreFunction:"core_function", flow:"flow", difference:"difference", principles:"principles"}, jsons:["flow","principles"]},
+  {key:"mvp", table:"deeproot_mvp", fields:{coreUser:"core_user", coreProblem:"core_problem", corePromise:"core_promise", coreInput:"core_input", coreOutput:"core_output", deferred:"deferred"}, jsons:["deferred"]},
+  {key:"blueprint", table:"deeproot_blueprint", fields:{recommendation:"recommendation", tradeoffs:"tradeoffs", nextSteps:"next_steps"}, jsons:["tradeoffs","nextSteps"]},
+  {key:"invertPlan", table:"deeproot_invert_plan", fields:{summary:"summary", priorities:"priorities"}, jsons:["priorities"]},
+  {key:"suntzuPlan", table:"deeproot_suntzu_plan", fields:{summary:"summary", priorities:"priorities", costLimit:"cost_limit", stopRules:"stop_rules", donts:"donts"}, jsons:["priorities","stopRules","donts"]}
+];
+const cloudSyncedSnapshot = new Map(); // id -> JSON project yang sudah sama dengan cloud, supaya push hanya yang berubah
+const cloudTxt = v => v === null || v === undefined ? "" : String(v);
+const cloudInt = v => { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : null; };
+const cloudArr = v => Array.isArray(v) ? v.map(x => cloudTxt(x)) : [];
+const cloudISO = ts => ts ? new Date(ts).toISOString() : null;
+const cloudEpoch = v => { const n = v ? Date.parse(v) : NaN; return Number.isFinite(n) ? n : null; };
+
+function projectToCloudRow(p){
+  const qa = p.contextQA || null;
+  return {
+    id: p.id, title: cloudTxt(p.title), status: cloudTxt(p.status), mode: cloudTxt(p.mode || "fp"),
+    stage_fp: cloudInt(p.stageByMode && p.stageByMode.fp) || 0,
+    stage_invert: cloudInt(p.stageByMode && p.stageByMode.invert) || 0,
+    stage_suntzu: cloudInt(p.stageByMode && p.stageByMode.suntzu) || 0,
+    problem: cloudTxt(p.intake && p.intake.problem),
+    target_user: cloudTxt(p.intake && p.intake.targetUser),
+    desired_outcome: cloudTxt(p.intake && p.intake.desiredOutcome),
+    current_solution: cloudTxt(p.intake && p.intake.currentSolution),
+    constraints_text: cloudTxt(p.intake && p.intake.constraints),
+    reframe: cloudTxt(p.reframe),
+    clarification_question: p.clarification ? cloudTxt(p.clarification.question) : null,
+    clarification_answer: p.clarification ? cloudTxt(p.clarification.answer) : null,
+    context_status: qa ? cloudTxt(qa.status) : null,
+    context_mode: qa ? cloudTxt(qa.mode) : null,
+    context_index: qa ? (cloudInt(qa.index) || 0) : null,
+    context_generated_at: qa ? cloudISO(qa.generatedAt) : null,
+    context_completed_at: qa ? cloudISO(qa.completedAt) : null,
+    blueprint_dirty: !!p.blueprintDirty,
+    created_at: cloudISO(p.createdAt || p.updatedAt || Date.now()),
+    updated_at: cloudISO(p.updatedAt || Date.now())
+  };
+}
+function cloudFieldValue(cfg, localKey, v){
+  if(cfg.jsons && cfg.jsons.includes(localKey)) return cloudArr(v);
+  if(cfg.ints && cfg.ints.includes(localKey)) return cloudInt(v);
+  return cloudTxt(v);
+}
+function localFieldValue(cfg, localKey, v){
+  if(cfg.jsons && cfg.jsons.includes(localKey)) return cloudArr(v);
+  if(cfg.ints && cfg.ints.includes(localKey)) return cloudInt(v);
+  return cloudTxt(v);
+}
+async function replaceCloudChildren(table, projectId, rows){
+  await sbRest("/rest/v1/" + table + "?project_id=eq." + encodeURIComponent(projectId),
+    {method:"DELETE", headers:{"Prefer":"return=minimal"}});
+  if(rows.length)
+    await sbRest("/rest/v1/" + table,
+      {method:"POST", body: rows, headers:{"Prefer":"return=minimal"}});
+}
+async function pushCloudProject(p){
   await sbRest("/rest/v1/deeproot_projects?on_conflict=id", {
-    method:"POST", body: rows,
+    method:"POST", body:[projectToCloudRow(p)],
     headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}
   });
+  const questions = (p.contextQA && Array.isArray(p.contextQA.questions)) ? p.contextQA.questions : [];
+  await replaceCloudChildren("deeproot_context_questions", p.id, questions.map((q, i) => ({
+    project_id: p.id, position: i, question: cloudTxt(q.question),
+    options: cloudArr(q.options), answer: cloudTxt(q.answer), other: cloudTxt(q.other)
+  })));
+  for(const cfg of CLOUD_COLLECTIONS){
+    const items = Array.isArray(p[cfg.key]) ? p[cfg.key] : [];
+    await replaceCloudChildren(cfg.table, p.id, items.map((it, i) => {
+      const row = {project_id: p.id, position: i};
+      for(const localKey in cfg.fields) row[cfg.fields[localKey]] = cloudFieldValue(cfg, localKey, it ? it[localKey] : null);
+      return row;
+    }));
+  }
+  for(const cfg of CLOUD_DOCS){
+    const doc = p[cfg.key];
+    if(doc){
+      const row = {project_id: p.id};
+      for(const localKey in cfg.fields) row[cfg.fields[localKey]] = cloudFieldValue(cfg, localKey, doc[localKey]);
+      await sbRest("/rest/v1/" + cfg.table + "?on_conflict=project_id", {
+        method:"POST", body:[row],
+        headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}
+      });
+    } else {
+      await sbRest("/rest/v1/" + cfg.table + "?project_id=eq." + encodeURIComponent(p.id),
+        {method:"DELETE", headers:{"Prefer":"return=minimal"}});
+    }
+  }
+}
+async function pushCloudProjects(){
+  for(const p of projects.filter(x => !x.isExample)){
+    const snapshot = JSON.stringify(p);
+    if(cloudSyncedSnapshot.get(p.id) === snapshot) continue; // sudah sama dengan cloud
+    await pushCloudProject(p);
+    cloudSyncedSnapshot.set(p.id, snapshot);
+  }
 }
 async function applyCloudTombstones(){
   const applicable = [...cloudDeleted];
-  for(const t of applicable)
+  for(const t of applicable){
     await sbRest("/rest/v1/deeproot_projects?id=eq." + encodeURIComponent(t.id), {
       method:"DELETE", headers:{"Prefer":"return=minimal"}
     });
+    cloudSyncedSnapshot.delete(t.id);
+  }
   if(applicable.length){
     const done = new Set(applicable.map(t => t.id + "|" + t.deletedAt));
     cloudDeleted = cloudDeleted.filter(t => !done.has(t.id + "|" + t.deletedAt));
     saveCloudDeleted();
   }
 }
+async function fetchCloudProjects(){
+  const tables = ["deeproot_projects", "deeproot_context_questions",
+    ...CLOUD_COLLECTIONS.map(c => c.table), ...CLOUD_DOCS.map(c => c.table)];
+  const results = await Promise.all(tables.map(t =>
+    sbRest("/rest/v1/" + t + "?select=*&limit=10000" +
+      (t === "deeproot_projects" || CLOUD_DOCS.some(c => c.table === t) ? "" : "&order=project_id,position"))));
+  const byTable = {};
+  tables.forEach((t, i) => { byTable[t] = Array.isArray(results[i]) ? results[i] : []; });
+  const childrenOf = (table, projectId) =>
+    byTable[table].filter(r => r.project_id === projectId)
+      .sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0));
+  return byTable.deeproot_projects.map(row => {
+    const updatedAt = cloudEpoch(row.updated_at) || Date.now();
+    const p = blankProject();
+    p.id = row.id; p.isExample = false;
+    p.title = cloudTxt(row.title) || "Project baru";
+    p.status = cloudTxt(row.status) || "draft";
+    p.mode = ["fp","invert","suntzu"].includes(row.mode) ? row.mode : "fp";
+    p.stageByMode = {fp: cloudInt(row.stage_fp) || 0, invert: cloudInt(row.stage_invert) || 0, suntzu: cloudInt(row.stage_suntzu) || 0};
+    p.intake = {problem: cloudTxt(row.problem), targetUser: cloudTxt(row.target_user),
+      desiredOutcome: cloudTxt(row.desired_outcome), currentSolution: cloudTxt(row.current_solution),
+      constraints: cloudTxt(row.constraints_text)};
+    p.reframe = cloudTxt(row.reframe);
+    p.clarification = (row.clarification_question !== null && row.clarification_question !== undefined) ||
+      (row.clarification_answer !== null && row.clarification_answer !== undefined)
+      ? {question: cloudTxt(row.clarification_question), answer: cloudTxt(row.clarification_answer)} : null;
+    const qRows = childrenOf("deeproot_context_questions", row.id);
+    const ctxStatus = cloudTxt(row.context_status);
+    const ctxIndex = cloudInt(row.context_index) || 0;
+    p.contextQA = (!ctxStatus && !qRows.length) ? null : {
+      status: ctxStatus || "pending", mode: cloudTxt(row.context_mode) || p.mode,
+      index: ctxIndex,
+      generatedAt: cloudEpoch(row.context_generated_at),
+      completedAt: cloudEpoch(row.context_completed_at),
+      questions: qRows.map((q, i) => {
+        const answer = cloudTxt(q.answer), other = cloudTxt(q.other);
+        return {id: uid(), topic: "", question: cloudTxt(q.question), options: cloudArr(q.options),
+          answer, other,
+          skipped: !answer && !other.trim() && (ctxStatus === "done" || ctxStatus === "skipped" || i < ctxIndex)};
+      })
+    };
+    for(const cfg of CLOUD_COLLECTIONS){
+      p[cfg.key] = childrenOf(cfg.table, row.id).map(r => {
+        const it = cfg.plain ? {} : {id: uid(), status: "accepted", source: "ai"};
+        for(const localKey in cfg.fields) it[localKey] = localFieldValue(cfg, localKey, r[cfg.fields[localKey]]);
+        return it;
+      });
+    }
+    for(const cfg of CLOUD_DOCS){
+      const docRow = byTable[cfg.table].find(r => r.project_id === row.id);
+      if(docRow){
+        const doc = {};
+        for(const localKey in cfg.fields) doc[localKey] = localFieldValue(cfg, localKey, docRow[cfg.fields[localKey]]);
+        doc.generatedAt = updatedAt;
+        p[cfg.key] = doc;
+      } else p[cfg.key] = null;
+    }
+    p.blueprintDirty = !!row.blueprint_dirty;
+    p.createdAt = cloudEpoch(row.created_at) || updatedAt;
+    p.updatedAt = updatedAt;
+    ensureProject(p);
+    return p;
+  });
+}
+/* Setting AI bersama di deeproot_settings (satu baris id=1), termasuk API key,
+   atas keputusan Aldy setelah diperingatkan risiko database terbuka. */
+const LS_SETTINGS_UPDATED = "deeproot.settingsUpdatedAt.v1";
+const SETTINGS_DEFAULTS = {source:"endpoint", endpoint:"https://api.openai.com/v1", apiKey:"", model:"gpt-4o-mini"};
+let cloudSettingsPushedAt = 0;
+function localSettingsUpdatedAt(){ return Number(localStorage.getItem(LS_SETTINGS_UPDATED)) || 0; }
+function settingsHasContent(s){
+  return !!(s && ((s.apiKey || "").trim() ||
+    (s.endpoint || "").trim() !== SETTINGS_DEFAULTS.endpoint ||
+    (s.model || "").trim() !== SETTINGS_DEFAULTS.model ||
+    s.source === "byok"));
+}
+function cloudSettingsHasContent(row){
+  return !!(row && ((row.api_key || "").trim() ||
+    (row.endpoint || "").trim() !== SETTINGS_DEFAULTS.endpoint ||
+    (row.model || "").trim() !== SETTINGS_DEFAULTS.model ||
+    row.source === "byok"));
+}
+function applyCloudSettings(row){
+  settings = {
+    source: row.source === "byok" ? "byok" : "endpoint",
+    endpoint: cloudTxt(row.endpoint) || SETTINGS_DEFAULTS.endpoint,
+    apiKey: cloudTxt(row.api_key),
+    model: cloudTxt(row.model) || SETTINGS_DEFAULTS.model
+  };
+  localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+  const ts = cloudEpoch(row.updated_at) || Date.now();
+  localStorage.setItem(LS_SETTINGS_UPDATED, String(ts));
+  cloudSettingsPushedAt = ts;
+}
+async function pushCloudSettings(){
+  const ts = localSettingsUpdatedAt() || Date.now();
+  await sbRest("/rest/v1/deeproot_settings?on_conflict=id", {
+    method:"POST",
+    body:[{id:1, source:cloudTxt(settings.source || "endpoint"), endpoint:cloudTxt(settings.endpoint),
+      api_key:cloudTxt(settings.apiKey), model:cloudTxt(settings.model), updated_at:cloudISO(ts)}],
+    headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}
+  });
+  cloudSettingsPushedAt = ts;
+}
+async function syncCloudSettings(full){
+  if(!full){
+    if(localSettingsUpdatedAt() > cloudSettingsPushedAt && settingsHasContent(settings))
+      await pushCloudSettings();
+    return;
+  }
+  const rows = await sbRest("/rest/v1/deeproot_settings?select=*&id=eq.1");
+  const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+  if(!row || !cloudSettingsHasContent(row)){
+    if(settingsHasContent(settings)) await pushCloudSettings();
+    return;
+  }
+  if(!settingsHasContent(settings)){ applyCloudSettings(row); return; }
+  const same = cloudTxt(row.source || "endpoint") === cloudTxt(settings.source || "endpoint") &&
+    cloudTxt(row.endpoint) === cloudTxt(settings.endpoint) &&
+    cloudTxt(row.api_key) === cloudTxt(settings.apiKey) &&
+    cloudTxt(row.model) === cloudTxt(settings.model);
+  const cloudTs = cloudEpoch(row.updated_at) || 0;
+  if(same){
+    const ts = Math.max(cloudTs, localSettingsUpdatedAt());
+    localStorage.setItem(LS_SETTINGS_UPDATED, String(ts));
+    cloudSettingsPushedAt = ts;
+    return;
+  }
+  if(cloudTs > localSettingsUpdatedAt()) applyCloudSettings(row);
+  else await pushCloudSettings();
+}
 async function doCloudSync(full){
   setCloudStatus("syncing");
   try{
+    await syncCloudSettings(full);
     if(full){
-      const rows = await sbRest("/rest/v1/deeproot_projects?select=id,data,updated_at");
-      mergeCloudRows(Array.isArray(rows) ? rows : []);
+      const cloudProjects = await fetchCloudProjects();
+      mergeCloudProjects(cloudProjects);
     }
     await applyCloudTombstones();
     await pushCloudProjects();
@@ -4221,39 +4467,41 @@ async function doCloudSync(full){
     return false;
   }
 }
-function mergeCloudRows(rows){
+function mergeCloudProjects(cloudProjects){
   const tomb = new Map();
   cloudDeleted.forEach(t => { if(!tomb.has(t.id) || tomb.get(t.id) < t.deletedAt) tomb.set(t.id, t.deletedAt); });
   const localById = new Map(projects.filter(p => !p.isExample).map(p => [p.id, p]));
   const cloudIds = new Set();
-  for(const row of rows){
-    if(!row || !row.data || typeof row.data !== "object" || row.data.isExample) continue;
-    cloudIds.add(row.id);
-    const cloudUpdated = Number(row.data.updatedAt) || Date.parse(row.updated_at) || 0;
-    const deletedAt = tomb.get(row.id);
+  for(const cloud of cloudProjects){
+    if(!cloud || !cloud.id || cloud.isExample) continue;
+    cloudIds.add(cloud.id);
+    const cloudUpdated = Number(cloud.updatedAt) || 0;
+    const deletedAt = tomb.get(cloud.id);
     if(deletedAt && deletedAt >= cloudUpdated) continue; // tombstone menang, row dihapus saat push
     if(deletedAt && deletedAt < cloudUpdated){
       // cloud lebih baru dari penghapusan: tombstone gugur, project hidup lagi
-      cloudDeleted = cloudDeleted.filter(t => !(t.id === row.id && t.deletedAt === deletedAt));
-      saveCloudDeleted(); tomb.delete(row.id);
+      cloudDeleted = cloudDeleted.filter(t => !(t.id === cloud.id && t.deletedAt === deletedAt));
+      saveCloudDeleted(); tomb.delete(cloud.id);
     }
-    const local = localById.get(row.id);
+    const local = localById.get(cloud.id);
     if(local){
       if(cloudUpdated > (Number(local.updatedAt) || 0)){
-        const copy = JSON.parse(JSON.stringify(row.data));
-        copy.id = row.id; copy.isExample = false;
-        ensureProject(copy);
         Object.keys(local).forEach(k => delete local[k]);
-        Object.assign(local, copy);
+        Object.assign(local, cloud);
+        cloudSyncedSnapshot.set(cloud.id, JSON.stringify(local));
+      } else if(cloudUpdated === (Number(local.updatedAt) || 0)){
+        cloudSyncedSnapshot.set(cloud.id, JSON.stringify(local));
+      } else {
+        cloudSyncedSnapshot.delete(cloud.id); // lokal lebih baru, wajib di-push
       }
     } else {
-      const copy = JSON.parse(JSON.stringify(row.data));
-      copy.id = row.id; copy.isExample = false;
-      ensureProject(copy);
-      projects.push(copy);
-      localById.set(row.id, copy);
+      projects.push(cloud);
+      localById.set(cloud.id, cloud);
+      cloudSyncedSnapshot.set(cloud.id, JSON.stringify(cloud));
     }
   }
+  // project lokal yang tidak ada di cloud wajib naik pada push berikutnya
+  projects.forEach(p => { if(!p.isExample && !cloudIds.has(p.id)) cloudSyncedSnapshot.delete(p.id); });
   // project lokal yang tombstone-nya lebih baru ikut dibuang (mis. hapus saat offline)
   projects = projects.filter(p => p.isExample || !(tomb.has(p.id) && tomb.get(p.id) >= (Number(p.updatedAt) || 0) && !cloudIds.has(p.id)));
   saveProjectsLocal();
