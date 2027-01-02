@@ -926,23 +926,12 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
 }
 
 /* sinkron database cloud (Supabase, tanpa login) */
-.cloud-area{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
-.cloud-chip{min-height:38px;max-width:min(460px,100%)}
-.cloud-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#a9b79b;box-shadow:0 0 0 3px rgba(95,158,54,.14)}
-.cloud-dot.syncing{background:var(--amber);animation:cloudPulse 1s ease-in-out infinite}
-.cloud-dot.synced{background:var(--lime)}
-.cloud-dot.error{background:var(--red);box-shadow:0 0 0 3px rgba(201,79,56,.15)}
-@keyframes cloudPulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){.cloud-dot.syncing{animation:none}}
 .cloud-box{border:1px solid #cfe0b4;background:linear-gradient(150deg,#f2f8e7,#ffffff 78%);border-radius:16px;padding:14px 15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .cloud-box .grow{flex:1 1 220px;min-width:0}
 .cloud-box .cloud-box-title{font-weight:750}
 .cloud-box .cloud-box-status{color:var(--muted);font-size:.9rem}
 .cloud-box .btn{min-height:40px}
 @media(max-width:620px){
-  .section-head .cloud-area{order:3;flex-basis:100%}
-  .cloud-chip{flex:1 1 auto;justify-content:center;min-height:42px;padding:8px 12px}
-  .cloud-area .btn.small{min-height:42px}
   .cloud-box .btn{flex:1 1 130px;justify-content:center}
 }
 </style>
@@ -1494,7 +1483,6 @@ function renderHome(){
   <div class="section-head">
     <h2>Project Saya</h2>
     <div class="spacer"></div>
-    <div class="cloud-area" id="cloudArea">${cloudAreaHTML()}</div>
     ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI</button>`}
   </div>
   ${list.length ? `<div class="proj-grid">${list.map(projCard).join("")}</div>` : `
@@ -4119,12 +4107,6 @@ function cloudStatusText(){
     : cloudStatus === "error" ? "Gagal sinkron — klik untuk coba lagi"
     : "Klik untuk sinkron";
 }
-const ICON_CLOUD = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19z"/></svg>';
-function cloudAreaHTML(){
-  return `<button type="button" class="btn small cloud-chip" onclick="manualCloudSync()" title="Satu database bersama — klik untuk sinkron sekarang">
-      ${ICON_CLOUD}<span class="cloud-dot ${cloudStatus}"></span><span>${cloudStatusText()}</span>
-    </button>`;
-}
 function cloudSettingsHTML(){
   return `<div class="cloud-box"><div class="grow">
       <div class="cloud-box-title">Satu database bersama, tanpa login</div>
@@ -4133,7 +4115,6 @@ function cloudSettingsHTML(){
     <button type="button" class="btn" onclick="manualCloudSync()">Sinkron Sekarang</button></div>`;
 }
 function updateCloudUI(){
-  const area = $("#cloudArea"); if(area) area.innerHTML = cloudAreaHTML();
   const set = $("#settingsCloud");
   if(set) set.innerHTML = `<label>Database Cloud</label>` + cloudSettingsHTML();
 }
