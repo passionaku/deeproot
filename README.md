@@ -71,11 +71,15 @@ dijalankan dan diekspor (Markdown/PDF).
    sudah ada. JSON mode lain atau JSON rusak ditolak dengan pesan jelas tanpa
    mengubah data lama.
 
-Project tersimpan otomatis (autosave) di `localStorage` browser: daftar project,
-hapus permanen tersedia dari halaman utama. Tidak ada login.
-Data project tidak meninggalkan browser kecuali isi tahap yang sedang dibuat AI,
-yang dikirim ke sumber AI pilihan pengguna (endpoint DeepRoot atau endpoint
-API key sendiri).
+Project tersimpan otomatis (autosave) di `localStorage` browser sebagai cache
+offline. Klik **Masuk · Simpan di Cloud** di halaman utama untuk daftar/masuk
+dengan email + password (Supabase Auth): setelah masuk, project non-contoh
+tersinkron ke tabel `deeproot_projects` di Supabase dengan Row Level Security
+(tiap akun hanya mengakses project-nya sendiri) dan bisa dibuka dari perangkat
+lain dengan akun yang sama. Project yang sudah ada di browser ikut naik saat
+pertama masuk. Keluar menghapus project lokal non-contoh dari perangkat itu
+setelah sinkron berhasil. Isi tahap yang sedang dibuat AI juga dikirim ke
+sumber AI pilihan pengguna (endpoint DeepRoot atau endpoint API key sendiri).
 
 ## Sumber AI: Endpoint DeepRoot atau API key sendiri
 
@@ -155,7 +159,7 @@ termasuk dalam 11 tahap penuh; ekspor audit syarat terpisah adalah V2.
   Scoring Engine dengan rationale terstruktur (F16 — rationale singkat per skor
   sudah ada di MVP).
 - **Fase 3:** kolaborasi tim/multi-user, integrasi (Notion/Slack), API,
-  dashboard tim, login & sinkronisasi cloud.
+  dashboard tim. (Login email & sinkronisasi cloud via Supabase sudah ada.)
 
 ## Catatan metodologi
 
@@ -177,7 +181,8 @@ DeepRoot adalah Progressive Web App: ada `manifest.webmanifest`, ikon
 worker `sw.js` yang meng-cache app shell (index, manifest, ikon) supaya
 aplikasi tetap terbuka offline. Panggilan AI (`/api/chat` dan endpoint BYOK)
 selalu lewat network dan tidak pernah di-cache; analisis AI tetap butuh
-koneksi. Project tersimpan di localStorage perangkat masing-masing.
+koneksi. Project tersimpan di localStorage sebagai cache; bila masuk akun,
+project juga tersinkron ke Supabase.
 
 Cara instal: buka https://deeproot.vercel.app di Chrome/Edge lalu pilih
 "Instal aplikasi" / "Tambahkan ke layar utama" (Android: menu ⋮ → Instal

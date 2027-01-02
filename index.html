@@ -924,6 +924,33 @@ textarea:focus,input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 
   .mode-seg button{padding:0 4px;font-size:.6rem}
   .top-in{padding:7px 9px;gap:5px}
 }
+
+/* akun & sinkron cloud (Supabase) */
+.cloud-area{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.cloud-chip{min-height:38px;max-width:min(460px,100%)}
+.cloud-chip .cloud-email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+.cloud-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#a9b79b;box-shadow:0 0 0 3px rgba(95,158,54,.14)}
+.cloud-dot.syncing{background:var(--amber);animation:cloudPulse 1s ease-in-out infinite}
+.cloud-dot.synced{background:var(--lime)}
+.cloud-dot.error{background:var(--red);box-shadow:0 0 0 3px rgba(201,79,56,.15)}
+@keyframes cloudPulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.cloud-dot.syncing{animation:none}}
+.modal.auth-modal{max-width:520px}
+.auth-seg{display:flex;width:100%}
+.auth-seg button{flex:1 1 0;min-height:44px}
+.auth-form .field input{min-height:47px;font-size:1rem}
+.account-box{border:1px solid #cfe0b4;background:linear-gradient(150deg,#f2f8e7,#ffffff 78%);border-radius:16px;padding:14px 15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.account-box .grow{flex:1 1 220px;min-width:0}
+.account-box .acc-email{font-weight:750;overflow-wrap:anywhere}
+.account-box .acc-status{color:var(--muted);font-size:.9rem}
+.account-box .btn{min-height:40px}
+@media(max-width:620px){
+  .section-head .cloud-area{order:3;flex-basis:100%}
+  .cloud-chip{flex:1 1 auto;justify-content:center;min-height:42px;padding:8px 12px}
+  .cloud-chip .cloud-email{max-width:150px}
+  .cloud-area .btn.small{min-height:42px}
+  .account-box .btn{flex:1 1 130px;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -972,6 +999,22 @@ const ICON_PRINT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const LS_PROJECTS = "deeproot.projects.v1";
 const LS_SETTINGS = "deeproot.settings.v1";
 const LS_UI = "deeproot.ui.v1";
+/* Supabase: publishable key memang publik dan aman di frontend;
+   keamanan data dijaga Row Level Security per pengguna. */
+const SUPABASE_URL = "https://lzsqvmyvayywkgxwgxih.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-P9zZq1gFAudIGWCPry5Rg_fVO1Hinj";
+const LS_SUPABASE_SESSION = "deeproot.supabase.session.v1";
+const LS_DELETED = "deeproot.deleted.v1";
+let cloudSession = (()=>{ try{ const v = JSON.parse(localStorage.getItem(LS_SUPABASE_SESSION) || "null"); return v && v.access_token && v.user ? v : null; }catch(e){ return null; } })();
+let cloudDeleted = (()=>{ try{ const v = JSON.parse(localStorage.getItem(LS_DELETED) || "[]"); return Array.isArray(v) ? v : []; }catch(e){ return []; } })();
+let cloudStatus = cloudSession ? "idle" : "offline"; // offline | idle | syncing | synced | error
+let cloudLastSyncAt = null;
+let cloudError = "";
+let cloudReady = false; // push otomatis aktif setelah sinkron penuh pertama (login/init)
+let cloudSyncTimer = null;
+let cloudSyncPromise = null;
+let cloudQueuedFull = null;
+let authMode = "masuk";
 
 const STAGES = [
   {n:0, name:"Problem",        desc:"Rumuskan masalahnya dulu, jangan langsung lompat ke solusi."},
@@ -1122,7 +1165,8 @@ function loadJSON(key, fallback){
   catch(e){ return fallback; }
 }
 function saveSettings(){ localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }
-function saveProjects(){ localStorage.setItem(LS_PROJECTS, JSON.stringify(projects)); }
+function saveProjectsLocal(){ localStorage.setItem(LS_PROJECTS, JSON.stringify(projects)); }
+function saveProjects(){ saveProjectsLocal(); scheduleCloudSync(); }
 function saveUI(){ localStorage.setItem(LS_UI, JSON.stringify(ui)); }
 function cur(){ return projects.find(p => p.id === ui.projectId) || null; }
 function touch(p){ p.updatedAt = Date.now(); saveProjects(); }
@@ -1448,6 +1492,7 @@ function renderHome(){
   <div class="section-head">
     <h2>Project Saya</h2>
     <div class="spacer"></div>
+    <div class="cloud-area" id="accountArea">${accountAreaHTML()}</div>
     ${hasKey ? "" : `<button class="btn amber" onclick="openSettings()">Atur Sumber AI</button>`}
   </div>
   ${list.length ? `<div class="proj-grid">${list.map(projCard).join("")}</div>` : `
@@ -1896,7 +1941,15 @@ function openExample(){
 function deleteProject(id){
   const p = projects.find(x=>x.id===id); if(!p) return;
   if(!confirm(`Hapus permanen project “${p.title}”? Tindakan ini tidak bisa dibatalkan.`)) return;
-  projects = projects.filter(x=>x.id!==id); saveProjects(); renderHome(); toast("Project dihapus permanen.");
+  const wasExample = !!p.isExample;
+  projects = projects.filter(x=>x.id!==id);
+  if(!wasExample){
+    cloudDeleted = cloudDeleted.filter(t => t.id !== id);
+    cloudDeleted.push({id, deletedAt: Date.now(), userId: cloudSession ? cloudSession.user.id : null});
+    saveCloudDeleted();
+  }
+  saveProjects(); renderHome(); toast("Project dihapus permanen.");
+  if(!wasExample && cloudSession) void runCloudSync(false);
 }
 
 /* ---------- render: canvas ---------- */
@@ -3926,6 +3979,10 @@ function openSettings(){
       </div>
     </div>
     <span class="test-result" id="testResult"></span>
+    <div class="field" style="margin-top:18px" id="settingsAccount">
+      <label>Akun &amp; Cloud</label>
+      ${accountSettingsHTML()}
+    </div>
     </div>
     <div class="intake-foot">
       <button class="btn ghost" onclick="closeModal()">Tutup</button>
@@ -4052,6 +4109,340 @@ function openMethodology(){
   document.body.style.overflow = "hidden";
 }
 
+/* ---------- akun & sinkron cloud (Supabase Auth + REST, tanpa library) ---------- */
+function saveCloudDeleted(){ localStorage.setItem(LS_DELETED, JSON.stringify(cloudDeleted)); }
+function cloudStatusText(){
+  return cloudStatus === "syncing" ? "Menyinkronkan…"
+    : cloudStatus === "synced" ? "Tersinkron"
+    : cloudStatus === "error" ? "Gagal sinkron — klik untuk coba lagi"
+    : "Klik untuk sinkron";
+}
+const ICON_CLOUD = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19z"/></svg>';
+function accountAreaHTML(){
+  if(!cloudSession)
+    return `<button type="button" class="btn small cloud-chip" onclick="openAuth('masuk')">${ICON_CLOUD} Masuk · Simpan di Cloud</button>`;
+  return `<button type="button" class="btn small cloud-chip" onclick="manualCloudSync()" title="Klik untuk sinkron sekarang">
+      <span class="cloud-dot ${cloudStatus}"></span><span class="cloud-email">${esc(cloudSession.user.email || "")}</span><span>· ${cloudStatusText()}</span>
+    </button>
+    <button type="button" class="btn small ghost" onclick="logoutCloud()">Keluar</button>`;
+}
+function accountSettingsHTML(){
+  if(!cloudSession)
+    return `<div class="account-box"><div class="grow">
+        <div class="acc-email">Belum masuk</div>
+        <div class="acc-status">Masuk supaya project tersimpan di cloud dan bisa dibuka di perangkat lain. Tanpa masuk, project hanya ada di browser ini.</div>
+      </div><button type="button" class="btn primary" onclick="openAuth('masuk')">Masuk / Daftar</button></div>`;
+  return `<div class="account-box"><div class="grow">
+      <div class="acc-email">${esc(cloudSession.user.email || "")}</div>
+      <div class="acc-status">${cloudStatusText()}${cloudLastSyncAt ? " · terakhir " + new Date(cloudLastSyncAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) : ""}</div>
+    </div>
+    <button type="button" class="btn" onclick="manualCloudSync()">Sinkronkan Sekarang</button>
+    <button type="button" class="btn ghost" onclick="logoutCloud()">Keluar</button></div>`;
+}
+function updateAccountUI(){
+  const area = $("#accountArea"); if(area) area.innerHTML = accountAreaHTML();
+  const set = $("#settingsAccount");
+  if(set) set.innerHTML = `<label>Akun &amp; Cloud</label>` + accountSettingsHTML();
+}
+function setCloudStatus(status, error){
+  cloudStatus = status; cloudError = error || "";
+  updateAccountUI();
+}
+function storeCloudSession(data){
+  if(!data || !data.access_token) return false;
+  cloudSession = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token || (cloudSession && cloudSession.refresh_token) || "",
+    expires_at: data.expires_at || Math.floor(Date.now()/1000) + (Number(data.expires_in) || 3600),
+    user: {id: (data.user && data.user.id) || (cloudSession && cloudSession.user.id), email: (data.user && data.user.email) || (cloudSession && cloudSession.user.email) || ""}
+  };
+  localStorage.setItem(LS_SUPABASE_SESSION, JSON.stringify(cloudSession));
+  return true;
+}
+function clearCloudSession(){
+  cloudSession = null; cloudReady = false; cloudLastSyncAt = null;
+  localStorage.removeItem(LS_SUPABASE_SESSION);
+  setCloudStatus("offline");
+}
+async function sbFetch(path, opts){
+  opts = opts || {};
+  const headers = Object.assign({
+    "apikey": SUPABASE_PUBLISHABLE_KEY,
+    "Authorization": "Bearer " + (opts.token || SUPABASE_PUBLISHABLE_KEY)
+  }, opts.headers || {});
+  if(opts.body !== undefined) headers["Content-Type"] = "application/json";
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 20000);
+  try{
+    const res = await fetch(SUPABASE_URL + path, {
+      method: opts.method || "GET", headers, signal: ctrl.signal,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+    });
+    const text = await res.text();
+    let data = null; try{ data = text ? JSON.parse(text) : null; }catch(e){}
+    return {res, data};
+  } finally { clearTimeout(timer); }
+}
+function authErrorMessage(data, status){
+  const raw = String((data && (data.msg || data.message || data.error_description || data.error)) || "").toLowerCase();
+  if(raw.includes("invalid login credentials")) return "Email atau password salah. Periksa lagi, atau daftar dulu kalau belum punya akun.";
+  if(raw.includes("already registered") || raw.includes("already exists") || raw.includes("user_already_exists")) return "Email ini sudah terdaftar. Coba masuk dengan password-mu.";
+  if(raw.includes("password") && (raw.includes("at least") || raw.includes("weak") || raw.includes("6"))) return "Password minimal 6 karakter. Buat yang lebih panjang ya.";
+  if(raw.includes("invalid email") || raw.includes("unable to validate email") || raw.includes("email_address_invalid")) return "Format email tidak valid. Periksa alamat emailmu.";
+  if(raw.includes("email not confirmed")) return "Email belum terkonfirmasi. Periksa kotak masukmu untuk tautan konfirmasi.";
+  if(raw.includes("rate limit") || raw.includes("too many") || status === 429) return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+  if(raw.includes("signup") && raw.includes("disabled")) return "Pendaftaran sedang ditutup. Coba lagi nanti.";
+  return "Tidak berhasil (HTTP " + status + "). Coba lagi sebentar lagi.";
+}
+async function refreshCloudSession(){
+  if(!cloudSession || !cloudSession.refresh_token) return false;
+  const {res, data} = await sbFetch("/auth/v1/token?grant_type=refresh_token", {
+    method:"POST", body:{refresh_token: cloudSession.refresh_token}
+  });
+  if(res.ok && data && data.access_token){ storeCloudSession(data); return true; }
+  if(res.status === 400 || res.status === 401){ clearCloudSession(); }
+  return false;
+}
+async function ensureFreshSession(){
+  if(!cloudSession) return false;
+  if(cloudSession.expires_at * 1000 > Date.now() + 60000) return true;
+  return refreshCloudSession();
+}
+/* REST terautentikasi; sekali coba refresh bila token ditolak (401). */
+async function sbRest(path, opts){
+  opts = opts || {};
+  if(!(await ensureFreshSession())) throw new Error("Sesi berakhir. Masuk lagi ya.");
+  let out = await sbFetch(path, Object.assign({}, opts, {token: cloudSession.access_token}));
+  if(out.res.status === 401 && cloudSession && await refreshCloudSession())
+    out = await sbFetch(path, Object.assign({}, opts, {token: cloudSession.access_token}));
+  if(!out.res.ok){
+    const msg = out.data && (out.data.message || out.data.msg || out.data.error);
+    throw new Error(msg || ("Cloud menolak permintaan (HTTP " + out.res.status + ")."));
+  }
+  return out.data;
+}
+function scheduleCloudSync(){
+  if(!cloudSession || !cloudReady) return;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(()=>{ void runCloudSync(false); }, 1200);
+}
+function manualCloudSync(){ if(cloudSession) void runCloudSync(true); }
+function runCloudSync(full){
+  if(!cloudSession) return Promise.resolve(false);
+  if(cloudSyncPromise){ cloudQueuedFull = !!(cloudQueuedFull || full); return cloudSyncPromise; }
+  cloudSyncPromise = (async()=>{
+    let result = false, doFull = full;
+    do{
+      cloudQueuedFull = null;
+      result = await doCloudSync(doFull);
+      if(doFull) cloudReady = true;
+      doFull = cloudQueuedFull;
+    }while(doFull !== null && cloudSession);
+    return result;
+  })().finally(()=>{ cloudSyncPromise = null; });
+  return cloudSyncPromise;
+}
+async function pushCloudProjects(){
+  const list = projects.filter(p => !p.isExample);
+  if(!list.length) return;
+  const rows = list.map(p => ({
+    user_id: cloudSession.user.id, id: p.id, data: p,
+    updated_at: new Date(p.updatedAt || Date.now()).toISOString()
+  }));
+  await sbRest("/rest/v1/deeproot_projects?on_conflict=user_id,id", {
+    method:"POST", body: rows,
+    headers:{"Prefer":"resolution=merge-duplicates,return=minimal"}
+  });
+}
+async function applyCloudTombstones(){
+  const uidNow = cloudSession.user.id;
+  const applicable = cloudDeleted.filter(t => !t.userId || t.userId === uidNow);
+  for(const t of applicable)
+    await sbRest("/rest/v1/deeproot_projects?id=eq." + encodeURIComponent(t.id), {
+      method:"DELETE", headers:{"Prefer":"return=minimal"}
+    });
+  if(applicable.length){
+    const done = new Set(applicable.map(t => t.id + "|" + t.deletedAt));
+    cloudDeleted = cloudDeleted.filter(t => !done.has(t.id + "|" + t.deletedAt));
+    saveCloudDeleted();
+  }
+}
+async function doCloudSync(full){
+  if(!cloudSession) return false;
+  setCloudStatus("syncing");
+  try{
+    if(full){
+      const rows = await sbRest("/rest/v1/deeproot_projects?select=id,data,updated_at");
+      mergeCloudRows(Array.isArray(rows) ? rows : []);
+    }
+    await applyCloudTombstones();
+    await pushCloudProjects();
+    cloudLastSyncAt = Date.now();
+    setCloudStatus("synced");
+    if(full && ui.view !== "canvas" && !$("#modalRoot").innerHTML) renderHome();
+    return true;
+  }catch(e){
+    const offline = e && (e.name === "AbortError" || e instanceof TypeError);
+    setCloudStatus("error", offline ? "Jaringan tidak terjangkau." : String(e && e.message || e));
+    return false;
+  }
+}
+function mergeCloudRows(rows){
+  const uidNow = cloudSession.user.id;
+  const tomb = new Map();
+  cloudDeleted.filter(t => !t.userId || t.userId === uidNow)
+    .forEach(t => { if(!tomb.has(t.id) || tomb.get(t.id) < t.deletedAt) tomb.set(t.id, t.deletedAt); });
+  const localById = new Map(projects.filter(p => !p.isExample).map(p => [p.id, p]));
+  const cloudIds = new Set();
+  for(const row of rows){
+    if(!row || !row.data || typeof row.data !== "object" || row.data.isExample) continue;
+    cloudIds.add(row.id);
+    const cloudUpdated = Number(row.data.updatedAt) || Date.parse(row.updated_at) || 0;
+    const deletedAt = tomb.get(row.id);
+    if(deletedAt && deletedAt >= cloudUpdated) continue; // tombstone menang, row dihapus saat push
+    if(deletedAt && deletedAt < cloudUpdated){
+      // cloud lebih baru dari penghapusan: tombstone gugur, project hidup lagi
+      cloudDeleted = cloudDeleted.filter(t => !(t.id === row.id && t.deletedAt === deletedAt));
+      saveCloudDeleted(); tomb.delete(row.id);
+    }
+    const local = localById.get(row.id);
+    if(local){
+      if(cloudUpdated > (Number(local.updatedAt) || 0)){
+        const copy = JSON.parse(JSON.stringify(row.data));
+        copy.id = row.id; copy.isExample = false;
+        ensureProject(copy);
+        Object.keys(local).forEach(k => delete local[k]);
+        Object.assign(local, copy);
+      }
+    } else {
+      const copy = JSON.parse(JSON.stringify(row.data));
+      copy.id = row.id; copy.isExample = false;
+      ensureProject(copy);
+      projects.push(copy);
+      localById.set(row.id, copy);
+    }
+  }
+  // project lokal yang tombstone-nya lebih baru ikut dibuang (mis. hapus saat offline)
+  projects = projects.filter(p => p.isExample || !(tomb.has(p.id) && tomb.get(p.id) >= (Number(p.updatedAt) || 0) && !cloudIds.has(p.id)));
+  saveProjectsLocal();
+}
+/* ---------- modal masuk / daftar ---------- */
+function openAuth(mode){
+  authMode = mode === "daftar" ? "daftar" : "masuk";
+  const prevEmail = ($("#auth-email") || {}).value || "";
+  $("#modalRoot").innerHTML = `<div class="modal-bg intake-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal pretty auth-modal" role="dialog" aria-modal="true" aria-label="${authMode === "daftar" ? "Daftar" : "Masuk"} DeepRoot">
+    <div class="intake-head">
+      <div class="popup-medal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .42-8.98 6 6 0 0 0-11.7 1.62A4 4 0 0 0 7 19z"/></svg></div>
+      <div class="grow">
+        <h2>${authMode === "daftar" ? "Daftar DeepRoot" : "Masuk DeepRoot"}</h2>
+        <p class="sub">Project-mu tersimpan di cloud dan bisa dibuka di HP atau laptop lain. Project yang sudah ada di browser ini ikut tersimpan setelah masuk.</p>
+      </div>
+      <button type="button" class="intake-close" onclick="closeModal()" aria-label="Tutup" title="Tutup">✕</button>
+    </div>
+    <form class="auth-form" onsubmit="return submitAuth(event)">
+    <div class="intake-body">
+      <div class="field">
+        <div class="seg auth-seg" role="tablist" aria-label="Masuk atau daftar">
+          <button type="button" class="${authMode === "masuk" ? "on" : ""}" onclick="openAuth('masuk')">Masuk</button>
+          <button type="button" class="${authMode === "daftar" ? "on" : ""}" onclick="openAuth('daftar')">Daftar</button>
+        </div>
+      </div>
+      <div class="intake-error" id="auth-error" role="alert"></div>
+      <div class="field">
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="email" required value="${esc(prevEmail)}" placeholder="nama@email.com">
+      </div>
+      <div class="field">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="${authMode === "daftar" ? "new-password" : "current-password"}" required placeholder="${authMode === "daftar" ? "Minimal 6 karakter" : "Password-mu"}">
+        ${authMode === "daftar" ? `<div class="hint">Minimal 6 karakter. Pakai password yang tidak dipakai di tempat lain.</div>` : ""}
+      </div>
+    </div>
+    <div class="intake-foot">
+      <button type="button" class="btn ghost" onclick="closeModal()">Tutup</button>
+      <button type="submit" class="btn primary" id="authSubmit">${authMode === "daftar" ? "Daftar & Simpan di Cloud" : "Masuk"}</button>
+    </div>
+    </form>
+  </div></div>`;
+  document.body.style.overflow = "hidden";
+  const em = $("#auth-email"); if(em && !prevEmail) em.focus();
+  else { const pw = $("#auth-password"); if(pw) pw.focus(); }
+}
+function showAuthError(msg){
+  const el = $("#auth-error");
+  if(el){ el.textContent = msg; el.classList.add("show"); }
+}
+async function submitAuth(ev){
+  ev.preventDefault();
+  const email = $("#auth-email").value.trim().toLowerCase();
+  const password = $("#auth-password").value;
+  const btn = $("#authSubmit");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showAuthError("Format email tidak valid. Periksa alamat emailmu."); return false; }
+  if(password.length < 6){ showAuthError("Password minimal 6 karakter."); return false; }
+  btn.disabled = true; btn.textContent = "Memproses…";
+  try{
+    let out;
+    if(authMode === "daftar"){
+      out = await sbFetch("/auth/v1/signup", {method:"POST", body:{email, password}});
+      if(out.res.ok && out.data && out.data.user && Array.isArray(out.data.user.identities) && out.data.user.identities.length === 0){
+        showAuthError("Email ini sudah terdaftar. Coba masuk dengan password-mu."); return false;
+      }
+      if(out.res.ok && !(out.data && out.data.access_token)){
+        // tanpa sesi langsung: coba masuk (akun terkonfirmasi otomatis)
+        out = await sbFetch("/auth/v1/token?grant_type=password", {method:"POST", body:{email, password}});
+        if(!out.res.ok){ showAuthError("Akun dibuat, tapi belum bisa masuk otomatis. Periksa emailmu untuk konfirmasi, lalu masuk."); return false; }
+      }
+    } else {
+      out = await sbFetch("/auth/v1/token?grant_type=password", {method:"POST", body:{email, password}});
+    }
+    if(!out.res.ok || !storeCloudSession(out.data)){
+      showAuthError(authErrorMessage(out.data, out.res.status)); return false;
+    }
+  }catch(e){
+    showAuthError("Tidak bisa menjangkau server. Periksa koneksi internetmu, lalu coba lagi."); return false;
+  } finally {
+    const b = $("#authSubmit");
+    if(b){ b.disabled = false; b.textContent = authMode === "daftar" ? "Daftar & Simpan di Cloud" : "Masuk"; }
+  }
+  cloudReady = false;
+  closeModal();
+  setCloudStatus("syncing");
+  if(ui.view !== "canvas") renderHome();
+  const ok = await runCloudSync(true);
+  toast(ok ? "Masuk berhasil. Project-mu tersinkron di cloud."
+           : "Masuk berhasil, tapi sinkron gagal. Data lokal aman — klik status sinkron untuk coba lagi.", !ok);
+  if(ui.view !== "canvas") renderHome(); else updateAccountUI();
+  return false;
+}
+async function logoutCloud(){
+  if(!cloudSession) return;
+  if(!confirm("Keluar dari DeepRoot?\n\nProject akan disinkronkan dulu ke cloud, lalu salinan lokal di browser ini dihapus (project Contoh tetap ada). Kamu bisa masuk lagi kapan pun untuk mengambilnya kembali.")) return;
+  clearTimeout(cloudSyncTimer);
+  const ok = await runCloudSync(true);
+  if(!ok){
+    toast("Sinkron gagal, jadi belum bisa keluar. Data lokal tidak dihapus — periksa koneksi, lalu coba lagi.", true);
+    updateAccountUI();
+    return;
+  }
+  const uidNow = cloudSession.user.id;
+  try{ await sbFetch("/auth/v1/logout", {method:"POST", token: cloudSession.access_token}); }catch(e){}
+  cloudDeleted = cloudDeleted.filter(t => t.userId && t.userId !== uidNow);
+  saveCloudDeleted();
+  projects = projects.filter(p => p.isExample);
+  saveProjectsLocal();
+  clearCloudSession();
+  ui.view = "home"; ui.projectId = null; saveUI();
+  closeModal(); render();
+  toast("Sudah keluar. Project-mu aman di cloud.");
+}
+async function initCloud(){
+  if(!cloudSession){ setCloudStatus("offline"); return; }
+  setCloudStatus("syncing");
+  const ok = await runCloudSync(true);
+  if(!ok && cloudSession) updateAccountUI();
+}
+
 /* ---------- init ---------- */
 if(!Array.isArray(projects)){
   projects = [exampleProject()];
@@ -4062,7 +4453,11 @@ if(!Array.isArray(projects)){
 }
 if(ui.view === "canvas" && !cur()){ ui.view = "home"; ui.projectId = null; saveUI(); }
 render();
-window.DeepRoot = {get projects(){return projects}, get settings(){return settings}, blueprintMarkdown, blueprintDocHTML, suntzuMarkdown, suntzuDocHTML, exampleProject, blankProject, ensureProject, acceptedFailureModes};
+window.DeepRoot = {get projects(){return projects}, get settings(){return settings},
+  get cloud(){ return {loggedIn: !!cloudSession, email: cloudSession ? cloudSession.user.email : null, status: cloudStatus, lastSyncAt: cloudLastSyncAt}; },
+  syncCloud: manualCloudSync,
+  blueprintMarkdown, blueprintDocHTML, suntzuMarkdown, suntzuDocHTML, exampleProject, blankProject, ensureProject, acceptedFailureModes};
+void initCloud();
 </script>
 
 <script>
